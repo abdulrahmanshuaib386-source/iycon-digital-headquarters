@@ -157,15 +157,20 @@ end
 $policies$;
 
 -- Correct actor ownership checks for activity logs and content inserts.
+drop policy if exists office_responsibilities_insert on public.office_responsibilities;
+create policy office_responsibilities_insert on public.office_responsibilities
+for insert to authenticated
+with check (created_by = auth.uid() and (public.is_office_workspace_member(office_id) or public.has_platform_role('super_admin')));
+
 drop policy if exists office_activity_logs_insert on public.office_activity_logs;
 create policy office_activity_logs_insert on public.office_activity_logs
 for insert to authenticated
-with check (actor_id = auth.uid() and public.is_office_workspace_member(office_id));
+with check (actor_id = auth.uid() and (public.is_office_workspace_member(office_id) or public.has_platform_role('super_admin')));
 
 drop policy if exists office_tasks_insert on public.office_tasks;
 create policy office_tasks_insert on public.office_tasks
 for insert to authenticated
-with check (created_by = auth.uid() and public.is_office_workspace_member(office_id));
+with check (created_by = auth.uid() and (public.is_office_workspace_member(office_id) or public.has_platform_role('super_admin')));
 
 drop policy if exists office_correspondence_insert on public.office_correspondence;
 create policy office_correspondence_insert on public.office_correspondence
@@ -175,7 +180,35 @@ with check (created_by = auth.uid() and public.is_office_workspace_member(office
 drop policy if exists office_documents_insert on public.office_documents;
 create policy office_documents_insert on public.office_documents
 for insert to authenticated
-with check (uploaded_by = auth.uid() and public.is_office_workspace_member(office_id));
+with check (uploaded_by = auth.uid() and (public.is_office_workspace_member(office_id) or public.has_platform_role('super_admin')));
+
+drop policy if exists office_correspondence_read on public.office_correspondence;
+create policy office_correspondence_read on public.office_correspondence
+for select to authenticated
+using (
+  (public.is_office_workspace_member(office_id) and confidentiality = 'office')
+  or (public.has_platform_role('super_admin'))
+  or exists (
+    select 1 from public.office_workspace_members m
+    where m.office_id = office_correspondence.office_id
+      and m.user_id = auth.uid() and m.is_active = true
+      and m.access_level = 'office_head'
+  )
+);
+
+drop policy if exists office_documents_read on public.office_documents;
+create policy office_documents_read on public.office_documents
+for select to authenticated
+using (
+  (public.is_office_workspace_member(office_id) and visibility = 'office')
+  or public.has_platform_role('super_admin')
+  or exists (
+    select 1 from public.office_workspace_members m
+    where m.office_id = office_documents.office_id
+      and m.user_id = auth.uid() and m.is_active = true
+      and m.access_level = 'office_head'
+  )
+);
 
 drop policy if exists office_notifications_read_own on public.office_notifications;
 create policy office_notifications_read_own on public.office_notifications
