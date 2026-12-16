@@ -175,7 +175,7 @@ with check (created_by = auth.uid() and (public.is_office_workspace_member(offic
 drop policy if exists office_correspondence_insert on public.office_correspondence;
 create policy office_correspondence_insert on public.office_correspondence
 for insert to authenticated
-with check (created_by = auth.uid() and public.is_office_workspace_member(office_id));
+with check (created_by = auth.uid() and (public.is_office_workspace_member(office_id) or public.has_platform_role('super_admin')));
 
 drop policy if exists office_documents_insert on public.office_documents;
 create policy office_documents_insert on public.office_documents
@@ -209,6 +209,31 @@ using (
       and m.access_level = 'office_head'
   )
 );
+
+-- Office members and Super Admin can update operational records.
+drop policy if exists office_responsibilities_update on public.office_responsibilities;
+create policy office_responsibilities_update on public.office_responsibilities
+for update to authenticated
+using (public.is_office_workspace_member(office_id) or public.has_platform_role('super_admin'))
+with check (public.is_office_workspace_member(office_id) or public.has_platform_role('super_admin'));
+
+drop policy if exists office_tasks_update on public.office_tasks;
+create policy office_tasks_update on public.office_tasks
+for update to authenticated
+using (public.is_office_workspace_member(office_id) or public.has_platform_role('super_admin'))
+with check (public.is_office_workspace_member(office_id) or public.has_platform_role('super_admin'));
+
+drop policy if exists office_correspondence_update on public.office_correspondence;
+create policy office_correspondence_update on public.office_correspondence
+for update to authenticated
+using (public.is_office_workspace_member(office_id) or public.has_platform_role('super_admin'))
+with check (public.is_office_workspace_member(office_id) or public.has_platform_role('super_admin'));
+
+drop policy if exists office_documents_update on public.office_documents;
+create policy office_documents_update on public.office_documents
+for update to authenticated
+using (public.is_office_workspace_member(office_id) or public.has_platform_role('super_admin'))
+with check (public.is_office_workspace_member(office_id) or public.has_platform_role('super_admin'));
 
 drop policy if exists office_notifications_read_own on public.office_notifications;
 create policy office_notifications_read_own on public.office_notifications
