@@ -1,20 +1,33 @@
-# IYCON Cultural Heritage image and research credits
+# IYCON Cultural Heritage Centre — Iwo-focused sources
 
-The gallery currently embeds images from Wikimedia Commons using the Commons Special:FilePath endpoint. The original media files are hosted by Wikimedia Commons and are not yet copied into this repository's public/images folder. Keep the visible source/credit links in the UI and re-check each file page before downloading, cropping, or redistributing.
+The Cultural Heritage Centre is specifically about **Iwo town and Iwoland**: its history, origin traditions, traditional institution, landmarks, institutions, notable people and visionaries.
 
-| Subject | Commons file/source | Credit/licence shown on source page |
-|---|---|---|
-| Oduduwa statue, Ile-Ife | https://commons.wikimedia.org/wiki/File:Statue_of_Oduduwa,_Ile-Ife.jpg | NDRYMES; CC BY-SA 4.0 |
-| Moremi Ajasoro statue, Ile-Ife | https://commons.wikimedia.org/wiki/File:Moremi_Ajasoro_statue,_Ile_ife.jpg | Eukoha; CC BY-SA 4.0 |
-| Funmilayo Ransome-Kuti | https://commons.wikimedia.org/wiki/Category:Funmilayo_Ransome-Kuti | Verify exact file author/licence on selected file page |
-| Obafemi Awolowo archival portrait | https://commons.wikimedia.org/wiki/File:Portrait_of_Chief_Obafemi_Awolowo.png | Southern Nigerian Defender, 1958; public domain |
-| Wole Soyinka artwork | https://commons.wikimedia.org/wiki/File:A_portrait_of_Wole_Soyinka.jpg | AndeyWiki; CC0; artwork, not a photograph |
+It is not a general Yoruba personality gallery and must not be presented as an Ile-Ife history page. Yoruba history may be used as wider context only where it directly helps explain an Iwo-specific account.
 
-## Research references
-- The Metropolitan Museum of Art, Ife (from ca. 6th Century): https://www.metmuseum.org/essays/ife-from-ca-6th-century
-- Oxford Research Encyclopedia, Precolonial Yoruba States: https://academic.oup.com/edited-volume/61663/chapter-abstract/553412015
-- National Library of Nigeria, Sources of Yoruba History: https://nigeriareposit.nln.gov.ng/items/37fe79d3-1774-4e8f-9180-4ef0154a042b
-- UNESCO World Heritage Centre, Osun-Osogbo Sacred Grove: https://whc.unesco.org/en/list/1118/
-- Wikimedia Commons, Yoruba culture: https://commons.wikimedia.org/wiki/Category:Yoruba_culture
+## Historical and institutional sources
 
-Historical care: Oduduwa and Moremi are presented as figures in Yoruba origin/oral traditions, and the pictures are statues rather than verified historical portraits. Oral tradition, archaeology, and documented modern biography are labelled distinctly in the interface.
+| Source | Use in the archive |
+|---|---|
+| https://www.osunstate.gov.ng/iwo/ | Osun State Government profile of Iwo, including an account of its origin, education and local context. |
+| https://unhabitat.org/sites/default/files/2020/09/iwo_print_final.pdf#page=31 | UN-Habitat Iwo Planning Area report, including history and development. |
+| https://www.osunstate.gov.ng/2017/01/osun-fact-file-iwo/ | Osun State Government fact file on Iwo's markets, landmarks, economy and traditional institution. |
+| https://doi.org/10.4000/afriques.2797 | Akanmu G. Adebayo's academic study of nineteenth-century Iwo, refugee integration and intergroup relations. |
+| https://www.sharia-in-africa.net/media/publications/the-institution-of-sharia-in-oyo-and-osun-states-nigeria/makinde-thesis.pdf#page=89 | Research account discussing Oluwo Momodu (Muhammad) Lamuye and Iwo's nineteenth-century religious/legal history. |
+| https://thenationonlineng.net/osun-monarch-oluwo-dies-at-80/ | Contemporary report on Oba Ashiru Olatubosun Tadese and his reign. |
+| https://nannews.ng/former-vc-other-osun-indigenes-mourn-renowned-agricultural-scientist/ | Nigerian News Agency obituary reporting on an Iwo-born agricultural scientist. Verify full name and identity before expanding the profile. |
+| https://punchng.com/oluwo-calls-for-unity-as-school-honours-iwo-indigenes/ | Contemporary report naming Iwo indigenes recognised by The Wings School. |
+| https://punchng.com/my-reign-has-transformed-iwos-fortune-oluwo/ | Contemporary report on Iwo's Distinguished Role Model Awards and community development. |
+| https://iucat.iu.edu/iub/7028792 | Indiana University catalogue record for Felix O. Lowen's *Odidere: The History of Iwo, Her Monarch, Her People*. This is a catalogue record, not a claim that the book's full text was consulted. |
+
+## Image integrity
+
+- The homepage and heritage feature use the repository's existing `/images/iwo-palace.svg` illustrative artwork. It is labelled as an illustration, not a documentary photograph.
+- The Iwo people cards intentionally use a neutral “portrait pending verification” treatment. No generic Yoruba personality or unrelated Ile-Ife monument is being presented as an Iwo visionary.
+- Add a person's photograph only after verifying identity, Iwo connection, image source, photographer/creator and licence or permission.
+- Prefer photographs of Iwo landmarks and people from official institutions, reputable news sources, or contributors who grant permission. Keep attribution visible beside each image.
+
+## Historical care
+
+The Adekola Telu account is described as an Iwo founding tradition reported by sources, not as an uncontested fact. Distinguish oral tradition, academic research, official government material and contemporary reporting. Also distinguish Iwo town, Iwo Local Government and the wider Iwoland area when describing places or people.
+
+The Iwo Anthem, Iwo Pledge (Ileri) and Oodua anthem text supplied for the project remain in the interface. Do not silently rewrite community-provided cultural texts.
