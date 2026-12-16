@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import "./ExecutiveHeadquarters.css";
 import "./ExecutivePremium.css";
+import ExecutiveOffices from "./executive/ExecutiveOffices";
 
 const initialOffices = [
  ["President","Institutional leadership, representation and strategic direction"],
@@ -56,6 +57,7 @@ export default function ExecutiveHeadquarters({ onBack }) {
    </div>
    <div className="ex-tech-permissions"><b>Technical access boundary</b><p>Designed access: view office directory and operational activity, receive technical/admin alerts, manage approved platform configuration and publish software updates. Sensitive finance records, private executive correspondence, member personal data, appointment decisions and governance approvals remain restricted unless separately authorised. Passwords and authentication secrets are never visible.</p></div>
   </div>
+  <ExecutiveOffices />
   <div className="ex-meeting-launch"><div><span className="ex-kicker">EXECUTIVE COORDINATION</span><h2>Executive Meeting Space</h2><p>A private workspace for executive council meetings, invitations, agendas, minutes and follow-up actions.</p></div><button onClick={()=>setMeetingSpace(!meetingSpace)}>{meetingSpace ? "← Return to Executive Offices" : "Open Meeting Space →"}</button></div>
   {!meetingSpace && <div className="ex-modebar"><div><span className="ex-live-dot"/><b>{adminMode ? "Administrator overview preview" : "Officeholder workspace preview"}</b><small>Interface demonstration · secure sign-in and permissions not connected</small></div><button onClick={()=>{setAdminMode(!adminMode);setView(adminMode?"workspace":"overview");}}>{adminMode ? "Preview officeholder view" : "Return to admin overview"}</button></div>}
   {meetingSpace ? <section className="ex-meeting-room">
