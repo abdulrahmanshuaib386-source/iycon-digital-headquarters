@@ -1,6 +1,9 @@
 -- IYCON Migration 023: operational finance, member avatars and support
 begin;
 
+alter table public.iycon_payment_submissions add column if not exists payment_source text not null default 'member_submission' check(payment_source in ('member_submission','manual_entry'));
+alter table public.iycon_payment_submissions alter column receipt_path drop not null;
+
 insert into public.platform_roles(role_key,role_name,description) values
  ('treasurer','Treasurer','Receives and verifies official payment submissions'),
  ('financial_secretary','Financial Secretary','Maintains financial records and reports'),
@@ -56,6 +59,10 @@ with check (public.has_platform_role('super_admin') or public.has_platform_role(
 drop policy if exists iycon_payments_read on public.iycon_payment_submissions;
 create policy iycon_payments_read on public.iycon_payment_submissions for select to authenticated
 using (user_id=auth.uid() or public.has_platform_role('super_admin') or public.has_platform_role('treasurer') or public.has_platform_role('financial_secretary') or public.has_platform_role('auditor'));
+
+drop policy if exists iycon_payments_manual_entry on public.iycon_payment_submissions;
+create policy iycon_payments_manual_entry on public.iycon_payment_submissions for insert to authenticated
+with check ((public.has_platform_role('super_admin') or public.has_platform_role('treasurer')) and payment_source='manual_entry' and status='paid' and verified_by=auth.uid() and verified_at is not null);
 
 drop policy if exists iycon_payments_submit on public.iycon_payment_submissions;
 create policy iycon_payments_submit on public.iycon_payment_submissions for insert to authenticated
