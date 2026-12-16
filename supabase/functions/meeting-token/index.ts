@@ -60,6 +60,13 @@ Deno.serve(async (req) => {
   }
   if (!allowed) return json({ error: "You are not authorised to enter this meeting." }, 403);
 
+  if (meeting.status === "draft" || meeting.status === "scheduled") {
+    await admin.from("meetings").update({
+      status: "live",
+      call_started_at: new Date().toISOString(),
+    }).eq("id", meeting.id);
+  }
+
   const roomName = meeting.provider_room_name;
   if (!roomName) return json({ error: "This meeting has no conference room assigned." }, 409);
   const token = new AccessToken(livekitApiKey, livekitApiSecret, {
