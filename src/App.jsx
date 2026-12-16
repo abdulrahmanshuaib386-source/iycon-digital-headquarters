@@ -3,8 +3,8 @@ import CulturalHeritage from "./CulturalHeritage.jsx";
 import ConstitutionCentre from "./ConstitutionCentre.jsx";
 import ChatRooms from "./ChatRooms.jsx";
 
-const palaceImage = "https://live.staticflickr.com/5093/5416283347_b3f7b12936_o.jpg";
-const commissioningImage = "https://citymirrornews.com/wp-content/uploads/2026/02/IMG-20260203-WA0021.jpg";
+const palaceImage = "/images/iwo-palace.svg";
+const commissioningImage = "/images/iycon-development-illustration.svg";
 const primaryLinks = ["Home", "Community", "Events", "Projects"];
 const secondaryLinks = ["My Profile", "My Membership", "Departments", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support"];
 
@@ -57,7 +57,7 @@ function App() {
       <div className="drawer-head"><div><span className="eyebrow">YOUR SPACE</span><h2>Account & services</h2></div><button className="close-button" onClick={() => setDrawerOpen(false)}>×</button></div>
       <div className="drawer-identity"><span className="account-avatar big">I</span><div><strong>Welcome to IYCON</strong><small>Sign in to access your account</small></div></div>
       <button className="drawer-signin" onClick={() => select("Sign In")}>Sign in / Create account <span>→</span></button>
-      <p className="drawer-label">MEMBER SERVICES</p>{secondaryLinks.map(item => <button key={item} className="drawer-link" onClick={() => select(item)}>{item}<b>›</b></button>)}
+      <p className="drawer-label">MEMBER SERVICES</p>{secondaryLinks.map(item => <button key={item} className="drawer-link" onClick={() => select(item)}><span className={`drawer-icon drawer-icon-${secondaryLinks.indexOf(item)%8}`}><Icon name={({"My Profile":"users","My Membership":"users2","Departments":"landmark","Finance":"wallet","IYCON Voice":"megaphone","Cultural Heritage":"image","Constitution & Governance":"file","Design & Graphics":"image","Documents":"file","Reports":"calendar","Settings":"zap","Help & Support":"message"})[item] || "file"} size={17}/></span><span className="drawer-link-label">{item}</span><b>›</b></button>)}
       <div className="drawer-note">Institutional access <small>Settings and sign-out options will be available after secure authentication is connected.</small></div>
     </aside>
     <main id="home" className="dashboard" style={{ display: active === "Cultural Heritage" || active === "Constitution & Governance" || active === "Community" ? "none" : undefined }}>
@@ -68,10 +68,10 @@ function App() {
         <div className="identity-panel"><span className="panel-kicker">OUR CULTURAL IDENTITY</span><h3>Our Roots.<br/>Our Identity.<br/>Our Future.</h3><p>Iwo Anthem · Iwo Pledge<br/>Oduduwa Anthem · Our Heritage</p><button onClick={() => select("Cultural Heritage")}>Learn More <Icon name="arrow" size={15}/></button></div>
       </section>
       <section className="metrics-grid" aria-label="Community overview">
-        <article className="metric-card"><span className="metric-icon"><Icon name="users"/></span><div><small>Total Members</small><strong>—</strong><em>Live membership data</em></div></article>
-        <article className="metric-card"><span className="metric-icon"><Icon name="calendar"/></span><div><small>Upcoming Events</small><strong>—</strong><button onClick={() => select("Events")}>View Calendar <Icon name="arrow" size={13}/></button></div></article>
-        <article className="metric-card"><span className="metric-icon"><Icon name="folder"/></span><div><small>Active Projects</small><strong>—</strong><button onClick={() => select("Projects")}>View Projects <Icon name="arrow" size={13}/></button></div></article>
-        <article className="metric-card"><span className="metric-icon"><Icon name="handshake"/></span><div><small>Contributions</small><strong>₦ —</strong><em>Verified records only</em></div></article>
+        <article className="metric-card"><span className="metric-icon metric-icon-members"><Icon name="users"/></span><div><small>Total Members</small><strong>—</strong><em>Live membership data</em></div></article>
+        <article className="metric-card"><span className="metric-icon metric-icon-events"><Icon name="calendar"/></span><div><small>Upcoming Events</small><strong>—</strong><button onClick={() => select("Events")}>View Calendar <Icon name="arrow" size={13}/></button></div></article>
+        <article className="metric-card"><span className="metric-icon metric-icon-projects"><Icon name="folder"/></span><div><small>Active Projects</small><strong>—</strong><button onClick={() => select("Projects")}>View Projects <Icon name="arrow" size={13}/></button></div></article>
+        <article className="metric-card"><span className="metric-icon metric-icon-finance"><Icon name="handshake"/></span><div><small>Contributions</small><strong>₦ —</strong><em>Verified records only</em></div></article>
       </section>
       <div className="dashboard-grid" id="dashboard-content">
         <div className="left-column">
@@ -81,7 +81,7 @@ function App() {
         </div>
         <div className="right-column">
           <section className="panel events-panel"><div className="panel-heading"><div className="heading-title"><span className="heading-icon"><Icon name="calendar"/></span><h2>Upcoming Events</h2></div><button onClick={() => select("Events")}>View Calendar <Icon name="arrow" size={14}/></button></div><div className="empty-state compact"><span className="empty-symbol"><Icon name="calendar" size={18}/></span><div><strong>No events published yet</strong><p>Approved events will be listed here once scheduled.</p></div></div></section>
-          <section className="panel" style={{overflow:"hidden",padding:0}}><div style={{padding:"18px 20px 12px"}}><span className="eyebrow">DEVELOPMENT IN ACTION</span><h2 style={{margin:"6px 0 4px",fontSize:"19px",color:"#102b4e"}}>Oluwo Commissions a New Landmark in Iwo</h2><p style={{margin:0,fontSize:"13px",color:"#66758a"}}>Right Time Shopping Mall · Iwo</p></div><img src={commissioningImage} alt="The Oluwo of Iwo at the commissioning of Right Time Shopping Mall" loading="lazy" style={{display:"block",width:"100%",height:"190px",objectFit:"cover"}}/><div style={{padding:"10px 20px 16px",fontSize:"11px",color:"#718096"}}>Photograph: CityMirrorNews · <a href="https://citymirrornews.com/news/2026/03/oluwo-commissions-right-time-shopping-mall-vip-lounge-game-house-others-in-iwo/" target="_blank" rel="noreferrer" style={{color:"#245b91"}}>Read the commissioning report</a></div></section>
+          <section className="panel" style={{overflow:"hidden",padding:0}}><div style={{padding:"18px 20px 12px"}}><span className="eyebrow">DEVELOPMENT IN ACTION</span><h2 style={{margin:"6px 0 4px",fontSize:"19px",color:"#102b4e"}}>Oluwo Commissions a New Landmark in Iwo</h2><p style={{margin:0,fontSize:"13px",color:"#66758a"}}>Right Time Shopping Mall · Iwo</p></div><img src={commissioningImage} alt="Illustration of a royal project commissioning in Iwo; not a documentary photograph" loading="lazy" style={{display:"block",width:"100%",height:"190px",objectFit:"cover"}}/><div style={{padding:"10px 20px 16px",fontSize:"10px",color:"#718096"}}>Illustrative artwork — not a documentary photograph. <a href="https://citymirrornews.com/news/2026/03/oluwo-commissions-right-time-shopping-mall-vip-lounge-game-house-others-in-iwo/" target="_blank" rel="noreferrer" style={{color:"#245b91"}}>Read the commissioning report</a></div></section>
           <section className="panel quick-panel"><div className="panel-heading"><div className="heading-title"><span className="heading-icon"><Icon name="zap"/></span><h2>Quick Access</h2></div></div><div className="quick-grid">{quick.map(([label,icon,target])=><button className="quick-tile" key={label} onClick={()=>select(target)}><span><Icon name={icon}/></span><b>{label}</b><Icon name="arrow" size={14}/></button>)}</div></section>
           <section className="together-banner"><div><span>ONE PEOPLE. ONE PURPOSE.</span><h2>Stronger Together</h2><p>Building a Greater Iwo.</p></div><div className="hands-art" aria-hidden="true">✦</div></section>
         </div>
