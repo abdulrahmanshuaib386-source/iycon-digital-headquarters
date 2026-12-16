@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import "./ExecutiveHeadquarters.css";
+import "./ExecutivePremium.css";
 
 const initialOffices = [
  ["President","Institutional leadership, representation and strategic direction"],
