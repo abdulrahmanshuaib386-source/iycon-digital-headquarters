@@ -152,21 +152,6 @@ begin
       'create policy %I on public.%I for select to authenticated using (public.is_office_workspace_member(office_id) or public.has_platform_role(''super_admin''))',
       t || '_read', t
     );
-    execute format('drop policy if exists %I on public.%I', t || '_insert', t);
-    execute format(
-      'create policy %I on public.%I for insert to authenticated with check (public.is_office_workspace_member(office_id) and (created_by = auth.uid() or actor_id = auth.uid() or uploaded_by = auth.uid() or created_by is null))',
-      t || '_insert', t
-    );
-    execute format('drop policy if exists %I on public.%I', t || '_update', t);
-    execute format(
-      'create policy %I on public.%I for update to authenticated using (public.is_office_workspace_member(office_id) or public.has_platform_role(''super_admin'')) with check (public.is_office_workspace_member(office_id) or public.has_platform_role(''super_admin''))',
-      t || '_update', t
-    );
-    execute format('drop policy if exists %I on public.%I', t || '_delete', t);
-    execute format(
-      'create policy %I on public.%I for delete to authenticated using (public.has_platform_role(''super_admin''))',
-      t || '_delete', t
-    );
   end loop;
 end
 $policies$;
