@@ -42,11 +42,11 @@ export default function MeetingCentre({ onBack }) {
     if(form.starts_at && form.ends_at && new Date(form.ends_at)<=new Date(form.starts_at)){setError("The end time must be later than the start time.");return;}
     setBusy(true);
     const roomName="iycon-"+crypto.randomUUID();
-    const payload={title:form.title.trim(),description:form.description.trim()||null,meeting_type:form.meeting_type,access_level:form.access_level,modality:form.modality,status:form.starts_at?"scheduled":"draft",starts_at:form.starts_at?new Date(form.starts_at).toISOString():null,ends_at:form.ends_at?new Date(form.ends_at).toISOString():null,timezone:"Africa/Lagos",provider:"other",provider_room_name:roomName,host_id:user.id};
+    const payload={title:form.title.trim(),description:form.description.trim()||null,meeting_type:form.meeting_type,access_level:form.access_level,modality:form.modality,status:form.starts_at?"scheduled":"draft",starts_at:form.starts_at?new Date(form.starts_at).toISOString():null,ends_at:form.ends_at?new Date(form.ends_at).toISOString():null,timezone:"Africa/Lagos",provider:"livekit",provider_room_name:roomName,host_id:user.id};
     const {error:insertError}=await supabase.from("meetings").insert(payload);
     setBusy(false);
     if(insertError){setError(insertError.message);return;}
-    setNotice("Meeting created. Invitees can join once the LiveKit credentials and token service are configured.");
+    setNotice("Meeting created with a LiveKit room. Invitees can join according to the meeting access settings.");
     setForm({title:"",description:"",meeting_type:"community",modality:"video",access_level:"invitation",starts_at:"",ends_at:""});
     setShowCreate(false);loadMeetings();
   };
@@ -158,6 +158,6 @@ export default function MeetingCentre({ onBack }) {
       </form>}
     </section>}
     <section className="iy-meeting-records"><div><span className="iy-meeting-eyebrow">ACCOUNTABILITY & CONTINUITY</span><h2>Every meeting leaves a record.</h2><p>Agendas, attendance, approved minutes, resolutions and assigned actions remain part of IYCON's institutional record — not tied to one officeholder.</p></div><div className="iy-record-pills"><span>Agenda & papers</span><span>Attendance register</span><span>Minutes & resolutions</span><span>Action tracking</span></div></section>
-    <p className="iy-meeting-footnote">Live voice and video are powered by LiveKit. Meeting creation uses the IYCON Supabase database; joining requires the secure meeting-token Edge Function and LiveKit credentials to be configured.</p>
+    <p className="iy-meeting-footnote">Live voice and video are powered by LiveKit. Joining uses a secure, signed meeting token and the meeting access rules.</p>
   </div>;
 }
