@@ -99,4 +99,25 @@ using (bucket_id='iycon-payment-receipts' and (
  (storage.foldername(name))[1]=auth.uid()::text or public.has_platform_role('super_admin') or public.has_platform_role('treasurer')
 ));
 
+create table if not exists public.iycon_support_requests (
+ id uuid primary key default gen_random_uuid(),
+ user_id uuid not null references auth.users(id) on delete cascade,
+ subject text not null,
+ category text not null default 'General',
+ message text not null,
+ status text not null default 'open' check(status in ('open','in_progress','resolved','closed')),
+ created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now()
+);
+alter table public.iycon_support_requests enable row level security;
+drop policy if exists iycon_support_read_own_or_admin on public.iycon_support_requests;
+create policy iycon_support_read_own_or_admin on public.iycon_support_requests for select to authenticated
+using(user_id=auth.uid() or public.has_platform_role('super_admin'));
+drop policy if exists iycon_support_create_own on public.iycon_support_requests;
+create policy iycon_support_create_own on public.iycon_support_requests for insert to authenticated
+with check(user_id=auth.uid());
+drop policy if exists iycon_support_admin_update on public.iycon_support_requests;
+create policy iycon_support_admin_update on public.iycon_support_requests for update to authenticated
+using(public.has_platform_role('super_admin')) with check(public.has_platform_role('super_admin'));
+
 commit;
