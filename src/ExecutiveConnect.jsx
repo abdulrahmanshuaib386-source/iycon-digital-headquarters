@@ -25,7 +25,7 @@ export default function ExecutiveConnect({ onBack }) {
   const loadThreads=async(uid)=>{
     if(!supabase||!uid)return;
     const {data,error}=await supabase.from("executive_contact_threads")
-      .select("*, executive_contact_offices(office_title,office_key), profiles:member_id(display_name,email)")
+      .select("*, executive_contact_offices(office_title,office_key)")
       .order("last_message_at",{ascending:false});
     if(error){setNotice(error.message);return;}
     setThreads(data||[]);
@@ -122,7 +122,7 @@ export default function ExecutiveConnect({ onBack }) {
         <div className="ecc-sidebar-head"><div><small>{mode==="executive"?"OFFICIAL INBOX":"CONTACT AN EXECUTIVE"}</small><h2>{mode==="executive"?"Office Inbox":"Executive Offices"}</h2></div><span>✦</span></div>
         {mode==="executive"?<>
           <div className="ecc-filters">{["all","open","in_progress","resolved"].map(x=><button className={filter===x?"active":""} key={x} onClick={()=>setFilter(x)}>{x==="all"?"All":x.replace("_"," ")}</button>)}</div>
-          <div className="ecc-thread-list">{shownThreads.map(t=><button key={t.id} className={selectedThread?.id===t.id?"ecc-thread active":"ecc-thread"} onClick={()=>setSelectedThread(t)}><b>{t.profiles?.display_name||t.profiles?.email||"Member enquiry"}</b><small>{t.executive_contact_offices?.office_title} · {t.subject}</small><i>{t.status.replace("_"," ")}</i></button>)}{!shownThreads.length&&<p className="ecc-empty-small">No enquiries in this inbox yet.</p>}</div>
+          <div className="ecc-thread-list">{shownThreads.map(t=><button key={t.id} className={selectedThread?.id===t.id?"ecc-thread active":"ecc-thread"} onClick={()=>setSelectedThread(t)}><b>{"Member · "+t.member_id.slice(0,8)}</b><small>{t.executive_contact_offices?.office_title} · {t.subject}</small><i>{t.status.replace("_"," ")}</i></button>)}{!shownThreads.length&&<p className="ecc-empty-small">No enquiries in this inbox yet.</p>}</div>
         </>:<>
           <label className="ecc-search">⌕ <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Find an executive office"/></label>
           <div className="ecc-office-list">{visibleOffices.map(o=><button key={o.id} className={selectedOffice?.id===o.id?"ecc-office active":"ecc-office"} onClick={()=>{setSelectedOffice(o);setSelectedThread(null);setMessages([]);}}><span>{o.office_title.slice(0,1)}</span><div><b>{o.office_title}</b><small>{o.executive_name||"Official office channel"}</small></div><i>›</i></button>)}</div>
@@ -131,7 +131,7 @@ export default function ExecutiveConnect({ onBack }) {
         </>}
       </aside>
       <main className="ecc-chat">
-        {selectedThread?<><div className="ecc-chat-head"><div><span className="ecc-chat-avatar">I</span><div><b>{mode==="executive"?(selectedThread.profiles?.display_name||"Member enquiry"):(selectedThread.executive_contact_offices?.office_title||"Executive Office")}</b><small>{selectedThread.subject} · Private conversation</small></div></div>{mode==="executive"&&<select value={selectedThread.status} onChange={e=>updateStatus(e.target.value)}><option value="open">Open</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option></select>}</div>
+        {selectedThread?<><div className="ecc-chat-head"><div><span className="ecc-chat-avatar">I</span><div><b>{mode==="executive"?("Member · "+selectedThread.member_id.slice(0,8)):(selectedThread.executive_contact_offices?.office_title||"Executive Office")}</b><small>{selectedThread.subject} · Private conversation</small></div></div>{mode==="executive"&&<select value={selectedThread.status} onChange={e=>updateStatus(e.target.value)}><option value="open">Open</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option></select>}</div>
           <div className="ecc-messages">{messages.map(m=><article key={m.id} className={m.sender_id===user.id?"mine":""}><p>{m.body}</p><time>{new Date(m.created_at).toLocaleString()}</time></article>)}{!messages.length&&<div className="ecc-empty"><span>🔐</span><b>This is the beginning of your conversation.</b><small>Only you and authorised office personnel can read these messages.</small></div>}</div>
           <div className="ecc-compose"><textarea rows="2" value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Write an official message…"/><button disabled={!draft.trim()||sending} onClick={sendMessage}>{sending?"Sending…":"Send ↑"}</button></div>
         </>:<div className="ecc-empty ecc-welcome"><span>✉</span><h2>{mode==="executive"?"Select a member enquiry":"Choose an executive office"}</h2><p>{mode==="executive"?"Your office inbox displays conversations assigned to this office.":"Select an office on the left to start a private conversation with its official team."}</p></div>}
