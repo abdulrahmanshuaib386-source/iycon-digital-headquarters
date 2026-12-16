@@ -43,6 +43,8 @@ create index if not exists iycon_payment_submissions_status_idx on public.iycon_
 alter table public.iycon_payment_submissions add column if not exists payment_source text not null default 'member_submission' check(payment_source in ('member_submission','manual_entry'));
 alter table public.iycon_payment_submissions alter column receipt_path drop not null;
 
+grant select,insert,update on public.iycon_bank_accounts to authenticated;
+grant select,insert,update on public.iycon_payment_submissions to authenticated;
 alter table public.iycon_bank_accounts enable row level security;
 alter table public.iycon_payment_submissions enable row level security;
 
@@ -115,6 +117,7 @@ create table if not exists public.iycon_support_requests (
  created_at timestamptz not null default now(),
  updated_at timestamptz not null default now()
 );
+grant select,insert,update on public.iycon_support_requests to authenticated;
 alter table public.iycon_support_requests enable row level security;
 drop policy if exists iycon_support_read_own_or_admin on public.iycon_support_requests;
 create policy iycon_support_read_own_or_admin on public.iycon_support_requests for select to authenticated
