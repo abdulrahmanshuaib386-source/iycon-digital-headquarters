@@ -176,19 +176,19 @@ export default function CulturalHeritage({ onBack }) {
       <article className="heritage-feature-side"><span className="heritage-side-mark">ÌWÒ</span><span className="heritage-centre-kicker">A HOME FOR OUR MEMORY</span><h2>Our story deserves to be documented by us — and checked with care.</h2><p>We preserve Iwo's heritage through credible records, attributed oral histories, verified biographies and photographs of our own town and people.</p><div className="heritage-stats"><div><b>01</b><small>Our history</small></div><div><b>02</b><small>Our visionaries</small></div><div><b>03</b><small>Our future</small></div></div></article>
     </div>
 
-    <section className="heritage-section">
+    <section className="heritage-section" id="iwo-history">
       <div className="heritage-section-heading"><div><span className="heritage-centre-kicker">THE STORY OF OUR TOWN</span><h2>Iwo through the generations</h2><p>Historical accounts and traditions are identified separately. Where accounts differ, the archive will preserve that distinction.</p></div></div>
       <div className="heritage-topic-grid heritage-history-grid">{history.map((item,index)=><article className="heritage-topic-card" key={item.title}><span>{String(index+1).padStart(2,"0")}</span><small>{item.period}</small><h3>{item.title}</h3><p>{item.text}</p></article>)}</div>
     </section>
 
-    <section className="heritage-section">
+    <section className="heritage-section" id="iwo-visionaries">
       <div className="heritage-section-heading"><div><span className="heritage-centre-kicker">PEOPLE WHO SHAPED IWO</span><h2>Iwo visionaries and notable people</h2><p>Profiles are included because sources connect them to Iwo. Portraits are not fabricated; verified photographs will be added with proper credits.</p></div></div>
       <div className="heritage-filters"><input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search Iwo people and biographies…" aria-label="Search Iwo people"/><select value={category} onChange={event=>setCategory(event.target.value)} aria-label="Filter Iwo people">{categories.map(value=><option key={value}>{value}</option>)}</select></div>
       <div className="heritage-people-grid">{filteredPeople.map(person=><article className="heritage-person-card" key={person.name}><div className="heritage-person-image heritage-portrait-pending" role="img" aria-label={`Decorative Iwo archive emblem for ${person.name}`}><span className="heritage-portrait-mark">ÌWÒ</span></div><div className="heritage-person-copy"><small>{person.category}</small><h3>{person.name}</h3><b>{person.role}</b><p>{person.summary}</p><em>{person.status}</em></div></article>)}</div>
       <p className="heritage-image-note">No generic Yoruba personalities are presented as Iwo indigenes. Portraits will only be published after the person, Iwo connection, image source and reuse permission or licence have been checked.</p>
     </section>
 
-    <section className="heritage-section">
+    <section className="heritage-section" id="iwo-landmarks">
       <div className="heritage-section-heading"><div><span className="heritage-centre-kicker">PLACES & INSTITUTIONS</span><h2>Landmarks of Iwo</h2><p>Places that help tell the story of Iwo's traditional authority, learning, commerce and public life.</p></div></div>
       <div className="heritage-topic-grid">{places.map(place=><article className="heritage-topic-card" key={place.title}><span>⌖</span><small>{place.type}</small><h3>{place.title}</h3><p>{place.detail}</p><a href={place.source} target="_blank" rel="noreferrer">Source ↗</a></article>)}</div>
     </section>
@@ -199,7 +199,7 @@ export default function CulturalHeritage({ onBack }) {
       <article className="heritage-lyric-card"><div className="heritage-lyric-heading"><div><span className="heritage-centre-kicker">CULTURAL COLLECTION</span><h2>{active.title}</h2><p>{active.subtitle}</p></div><span className="heritage-seal">I</span></div><div className="heritage-lyric-body"><pre>{active.lyrics}</pre></div><div className="heritage-audio-notice"><span className="heritage-audio-icon">♫</span><div><strong>Official audio recording</strong><p>Audio will be published after an authorised recording is uploaded and approved by the IYCON team.</p></div><span className="heritage-pending">Awaiting audio</span></div></article>
     </section>
 
-    <section className="heritage-section">
+    <section className="heritage-section" id="iwo-sources">
       <div className="heritage-section-heading"><div><span className="heritage-centre-kicker">RESEARCH & REFERENCES</span><h2>Sources behind the archive</h2><p>Start with government, academic, institutional and reputable news sources. Oral history is labelled as oral history.</p></div></div>
       <div className="heritage-sources">{sources.map(source=><a key={source.name} href={source.url} target="_blank" rel="noreferrer"><span>↗</span><div><b>{source.name}</b><small>{source.note}</small></div></a>)}</div>
     </section>
