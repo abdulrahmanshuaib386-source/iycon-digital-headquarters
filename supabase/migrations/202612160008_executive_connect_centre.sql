@@ -109,9 +109,9 @@ for insert to authenticated with check (member_id=auth.uid());
 drop policy if exists executive_contact_threads_update on public.executive_contact_threads;
 create policy executive_contact_threads_update on public.executive_contact_threads
 for update to authenticated using (
-  member_id=auth.uid() or public.is_executive_contact_office_member(office_id)
+  public.is_executive_contact_office_member(office_id)
 ) with check (
-  member_id=auth.uid() or public.is_executive_contact_office_member(office_id)
+  public.is_executive_contact_office_member(office_id)
 );
 
 drop policy if exists executive_contact_messages_read on public.executive_contact_messages;
@@ -122,14 +122,6 @@ create policy executive_contact_messages_send on public.executive_contact_messag
 for insert to authenticated with check (
   sender_id=auth.uid() and public.can_access_executive_contact_thread(thread_id)
 );
-drop policy if exists executive_contact_messages_read_receipt on public.executive_contact_messages;
-create policy executive_contact_messages_read_receipt on public.executive_contact_messages
-for update to authenticated using (
-  public.can_access_executive_contact_thread(thread_id)
-) with check (
-  public.can_access_executive_contact_thread(thread_id)
-);
-
 create or replace function public.touch_executive_contact_thread()
 returns trigger language plpgsql security definer set search_path=public as $$
 begin
@@ -147,7 +139,13 @@ for each row execute function public.touch_executive_contact_thread();
 
 grant select on public.executive_contact_offices to authenticated;
 grant select,insert,update on public.executive_contact_threads to authenticated;
-grant select,insert,update on public.executive_contact_messages to authenticated;
+grant select,insert on public.executive_contact_messages to authenticated;
 grant select,insert,update,delete on public.executive_contact_access to authenticated;
+
+-- Enable live message updates in Supabase Realtime.
+do $ begin
+  alter publication supabase_realtime add table public.executive_contact_messages;
+exception when duplicate_object then null;
+end $;
 
 commit;
