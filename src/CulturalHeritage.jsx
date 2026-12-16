@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import "./CulturalHeritage.css";
 
 const people = [
   {name:"Odùduwà",role:"Founding figure in Yoruba origin traditions",kind:"Ancestral figure",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Statue_of_Oduduwa,_Ile-Ife.jpg",source:"https://commons.wikimedia.org/wiki/File:Statue_of_Oduduwa,_Ile-Ife.jpg",credit:"NDRYMES · Wikimedia Commons · CC BY-SA 4.0",text:"A central figure in Yoruba origin traditions and the sacred kingship of Ilé-Ifẹ̀. Accounts differ: Odùduwà is described in different traditions as a founding ancestor, divine king or deity. The gallery presents a photograph of a statue, not a verified historical portrait."},
