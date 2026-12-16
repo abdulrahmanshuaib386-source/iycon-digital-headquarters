@@ -1,4 +1,5 @@
 import { useState } from "react";
+import CulturalHeritage from "./CulturalHeritage.jsx";
 
 const palaceImage = "https://images.mindtrip.ai/attractions/91b0/212d/2fc1/d858/4e60/9e8e/bf9a/0fa2";
 const primaryLinks = ["Home", "Community", "Events", "Projects"];
@@ -44,7 +45,7 @@ function App() {
   ];
   return <div className="app-shell">
     <header className="utility-header">
-      <a className="identity" href="#home" onClick={() => select("Home")}><span className="seal">I</span><span className="identity-text"><strong>IYCON <small>— IWO COMMUNITY (UK & GLOBAL)</small></strong><em>ONE COMMUNITY. ONE VISION. ONE ORGANISED FUTURE.</em></span></a>
+      <a className="identity" href="#home" onClick={() => select("Home")}><span className="seal">I</span><span className="identity-text"><strong>IYCON <small>— IWO YOUTH COMMUNITY OF NIGERIA</small></strong><em>ONE COMMUNITY. ONE VISION. ONE ORGANISED FUTURE.</em></span></a>
       <nav className="top-links">{primaryLinks.map(item => <button key={item} className={active === item ? "top-link selected" : "top-link"} onClick={() => select(item)}>{item}</button>)}</nav>
       <div className="utility-actions"><label className="search-box"><Icon name="search" size={17}/><input aria-label="Search IYCON" placeholder="Search IYCON..."/></label><button className="header-icon" aria-label="Notifications" onClick={() => select("Notifications")}><Icon name="bell"/><span className="notification-dot"/></button><button className="account-pill" onClick={() => setDrawerOpen(true)}><span className="account-avatar">I</span><span><b>My Account</b><small>Member access</small></span><span className="down">⌄</span></button><button className="mobile-menu" onClick={() => setDrawerOpen(true)} aria-label="Open menu"><Icon name="menu"/></button></div>
     </header>
@@ -56,7 +57,7 @@ function App() {
       <p className="drawer-label">MEMBER SERVICES</p>{secondaryLinks.map(item => <button key={item} className="drawer-link" onClick={() => select(item)}>{item}<b>›</b></button>)}
       <div className="drawer-note">Institutional access <small>Settings and sign-out options will be available after secure authentication is connected.</small></div>
     </aside>
-    <main id="home" className="dashboard">
+    <main id="home" className="dashboard" style={{ display: active === "Cultural Heritage" ? "none" : undefined }}>
       <section className="hero-banner">
         <img src={palaceImage} alt="Entrance to the Oluwo Palace in Iwo" className="hero-photo"/>
         <div className="hero-shade"/>
@@ -82,6 +83,7 @@ function App() {
         </div>
       </div>
     </main>
+    {active === "Cultural Heritage" && <main className="dashboard heritage-centre-page"><CulturalHeritage onBack={() => select("Home")} /></main>}
     <footer className="dashboard-footer"><span>© {new Date().getFullYear()} Iwo Youth Community of Nigeria (IYCON)</span><span>One Community. One Vision. One Organised Future.</span><button onClick={() => select("Help & Support")}>Help & Support</button></footer>
     <nav className="mobile-bottom-nav">{[["Home","⌂"],["Community","◎"],["Events","▦"],["Projects","◇"]].map(([label,icon])=><button key={label} onClick={()=>select(label)} className={active===label?"current":""}><span>{icon}</span>{label}</button>)}<button onClick={()=>setDrawerOpen(true)}><Icon name="menu" size={17}/>Menu</button></nav>
   </div>;
