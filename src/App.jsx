@@ -4,6 +4,7 @@ import HeritageReviewDesk from "./HeritageReviewDesk.jsx";
 import ConstitutionCentre from "./ConstitutionCentre.jsx";
 import ChatRooms from "./ChatRooms.jsx";
 import MeetingCentre from "./MeetingCentre.jsx";
+import FinanceCentre from "./FinanceCentre.jsx";
 import ExecutiveHeadquarters from "./ExecutiveHeadquarters.jsx";
 import ExecutiveOffices from "./executive/ExecutiveOffices.jsx";
 import ExecutiveConnect from "./ExecutiveConnect.jsx";
@@ -152,7 +153,7 @@ function App() {
       <button className="drawer-signin" onClick={async () => { await supabase?.auth.signOut(); setDrawerOpen(false); }}>Sign out of IYCON <span>↗</span></button>
       <div className="drawer-note">Institutional access <small>Settings and sign-out options will be available after secure authentication is connected.</small></div>
     </aside>
-    <main id="home" className="dashboard" style={{ display: active === "Cultural Heritage" || active === "Constitution & Governance" || active === "Community" || active === "Chat Rooms" || active === "Meeting Centre" || active === "Executive Headquarters" || active === "Executive Offices" || active === "Executive Connect" || active === "Heritage Review Desk" || active === "Administration Centre" || active === "Software & Development Office" || ["Sign In","Register","Forgot Password","Member Directory","My Profile","Member Profile"].includes(active) ? "none" : undefined }}>
+    <main id="home" className="dashboard" style={{ display: active === "Cultural Heritage" || active === "Constitution & Governance" || active === "Community" || active === "Chat Rooms" || active === "Meeting Centre" || active === "Finance" || active === "Executive Headquarters" || active === "Executive Offices" || active === "Executive Connect" || active === "Heritage Review Desk" || active === "Administration Centre" || active === "Software & Development Office" || ["Sign In","Register","Forgot Password","Member Directory","My Profile","Member Profile"].includes(active) ? "none" : undefined }}>
       <section className="hero-banner">
         <img src={palaceImage} alt="Illustrative architectural artwork inspired by the Oluwo Palace in Iwo" className="hero-photo"/><span className="hero-art-label">IWOLAND HERITAGE · ILLUSTRATIVE ARTWORK</span>
         <div className="hero-shade"/>
@@ -185,6 +186,7 @@ function App() {
     {active === "Software & Development Office" && <main className="dashboard executive-centre-page"><SoftwareDevelopmentOffice onBack={() => select("Home")} /></main>}
     {active === "Constitution & Governance" && <main className="dashboard constitution-centre-page"><ConstitutionCentre onBack={() => select("Home")} /></main>}
     {active === "Meeting Centre" && <main className="dashboard meeting-centre-page"><MeetingCentre onBack={() => select("Home")} /></main>}
+    {active === "Finance" && <main className="dashboard finance-centre-page"><FinanceCentre onBack={() => select("Home")} /></main>}
     {(active === "Community" || active === "Chat Rooms") && <main className="dashboard chatrooms-centre-page"><ChatRooms onBack={() => select("Home")} onOpenMeetingCentre={() => select("Meeting Centre")} /></main>}
     {active === "Executive Headquarters" && <main className="dashboard executive-centre-page"><ExecutiveHeadquarters onBack={() => select("Home")} /></main>}
     {active === "Executive Offices" && <main className="dashboard executive-offices-page"><ExecutiveOffices onBack={() => select("Home")} /></main>}
