@@ -7,7 +7,7 @@ import ExecutiveHeadquarters from "./ExecutiveHeadquarters.jsx";
 const palaceImage = "/images/iwo-palace.svg";
 const commissioningImage = "/images/iycon-development-illustration.svg";
 const primaryLinks = ["Home", "Community", "Events", "Projects"];
-const secondaryLinks = ["My Profile", "My Membership", "Departments", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support", "Executive Headquarters"];
+const secondaryLinks = ["Chat Rooms", "Executive Headquarters", "My Profile", "My Membership", "Departments", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support"];
 
 function Icon({ name, size = 20 }) {
   const paths = {
@@ -43,7 +43,7 @@ function App() {
     else document.getElementById("dashboard-content")?.scrollIntoView({ behavior: "smooth" });
   };
   const quick = [
-    ["Chat Rooms", "message", "Community"], ["Make Payment", "wallet", "Finance"],
+    ["Chat Rooms", "message", "Chat Rooms"], ["Make Payment", "wallet", "Finance"],
     ["Submit Project", "folder", "Projects"], ["IYCON Voice", "megaphone", "IYCON Voice"],
     ["View Documents", "file", "Documents"], ["Our Gallery", "image", "Cultural Heritage"], ["Constitution & Governance", "landmark", "Constitution & Governance"]
   ];
@@ -61,7 +61,7 @@ function App() {
       <p className="drawer-label">MEMBER SERVICES</p>{secondaryLinks.map(item => <button key={item} className="drawer-link" onClick={() => select(item)}><span className={`drawer-icon drawer-icon-${secondaryLinks.indexOf(item)%8}`}><Icon name={({"Executive Headquarters":"landmark","My Profile":"users","My Membership":"users2","Departments":"landmark","Finance":"wallet","IYCON Voice":"megaphone","Cultural Heritage":"image","Constitution & Governance":"file","Design & Graphics":"image","Documents":"file","Reports":"calendar","Settings":"zap","Help & Support":"message"})[item] || "file"} size={17}/></span><span className="drawer-link-label">{item}</span><b>›</b></button>)}
       <div className="drawer-note">Institutional access <small>Settings and sign-out options will be available after secure authentication is connected.</small></div>
     </aside>
-    <main id="home" className="dashboard" style={{ display: active === "Cultural Heritage" || active === "Constitution & Governance" || active === "Community" || active === "Executive Headquarters" ? "none" : undefined }}>
+    <main id="home" className="dashboard" style={{ display: active === "Cultural Heritage" || active === "Constitution & Governance" || active === "Community" || active === "Chat Rooms" || active === "Executive Headquarters" ? "none" : undefined }}>
       <section className="hero-banner">
         <img src={palaceImage} alt="Illustrative architectural artwork inspired by the Oluwo Palace in Iwo" className="hero-photo"/><span className="hero-art-label">IWOLAND HERITAGE · ILLUSTRATIVE ARTWORK</span>
         <div className="hero-shade"/>
@@ -90,7 +90,7 @@ function App() {
     </main>
     {active === "Cultural Heritage" && <main className="dashboard heritage-centre-page"><CulturalHeritage onBack={() => select("Home")} /></main>}
     {active === "Constitution & Governance" && <main className="dashboard constitution-centre-page"><ConstitutionCentre onBack={() => select("Home")} /></main>}
-    {active === "Community" && <main className="dashboard chatrooms-centre-page"><ChatRooms onBack={() => select("Home")} /></main>}
+    {(active === "Community" || active === "Chat Rooms") && <main className="dashboard chatrooms-centre-page"><ChatRooms onBack={() => select("Home")} /></main>}
     {active === "Executive Headquarters" && <main className="dashboard executive-centre-page"><ExecutiveHeadquarters onBack={() => select("Home")} /></main>}
     <footer className="dashboard-footer"><span className="footer-brand"><span className="footer-brand-icon"><Icon name="landmark" size={18}/></span><span>© {new Date().getFullYear()} Iwo Youth Community of Nigeria (IYCON)</span></span><span className="footer-motto">One Community. One Vision. One Organised Future.</span><button className="footer-help-button" onClick={() => select("Help & Support")}><span className="footer-help-icon"><Icon name="message" size={15}/></span>Help &amp; Support</button></footer>
     <nav className="mobile-bottom-nav">{[["Home","landmark"],["Community","users2"],["Events","calendar"],["Projects","folder"]].map(([label,icon],index)=><button key={label} onClick={()=>select(label)} className={active===label?"current":""}><span className={`mobile-nav-icon mobile-nav-icon-${index}`}><Icon name={icon} size={18}/></span>{label}</button>)}<button onClick={()=>setDrawerOpen(true)}><span className="mobile-nav-icon mobile-nav-icon-menu"><Icon name="menu" size={18}/></span>Menu</button></nav>
