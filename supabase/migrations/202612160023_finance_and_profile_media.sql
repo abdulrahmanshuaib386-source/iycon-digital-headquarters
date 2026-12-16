@@ -1,9 +1,6 @@
 -- IYCON Migration 023: operational finance, member avatars and support
 begin;
 
-alter table public.iycon_payment_submissions add column if not exists payment_source text not null default 'member_submission' check(payment_source in ('member_submission','manual_entry'));
-alter table public.iycon_payment_submissions alter column receipt_path drop not null;
-
 insert into public.platform_roles(role_key,role_name,description) values
  ('treasurer','Treasurer','Receives and verifies official payment submissions'),
  ('financial_secretary','Financial Secretary','Maintains financial records and reports'),
@@ -43,6 +40,8 @@ create table if not exists public.iycon_payment_submissions (
 );
 create index if not exists iycon_payment_submissions_user_idx on public.iycon_payment_submissions(user_id,submitted_at desc);
 create index if not exists iycon_payment_submissions_status_idx on public.iycon_payment_submissions(status,submitted_at desc);
+alter table public.iycon_payment_submissions add column if not exists payment_source text not null default 'member_submission' check(payment_source in ('member_submission','manual_entry'));
+alter table public.iycon_payment_submissions alter column receipt_path drop not null;
 
 alter table public.iycon_bank_accounts enable row level security;
 alter table public.iycon_payment_submissions enable row level security;
