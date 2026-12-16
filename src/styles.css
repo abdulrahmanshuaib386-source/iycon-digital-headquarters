@@ -54,3 +54,39 @@
 .declaration-card .constitution-text{margin-top:12px}
 .declaration-card>strong{display:block;margin-top:10px;color:#315f8c;font-size:9px}
 @media(max-width:680px){.constitution-preamble{padding:16px}.constitution-preamble h2{font-size:18px}.article-content{padding:3px 12px 14px 42px}.constitution-text p{font-size:10px;line-height:1.75}}
+
+
+/* IYCON refreshed colourful navigation and homepage visual system */
+.drawer-link{display:flex!important;align-items:center;gap:11px!important;min-height:48px;padding:7px 10px!important;border-radius:11px!important;margin:3px 0!important;background:transparent!important;transition:background .18s ease,transform .18s ease}
+.drawer-link:hover{background:#f1f6fc!important;transform:translateX(2px)}
+.drawer-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:11px;color:#fff;box-shadow:0 4px 10px #19385818}
+.drawer-icon-0{background:linear-gradient(135deg,#3878d8,#63a7f4)}
+.drawer-icon-1{background:linear-gradient(135deg,#0d9a91,#48c8b3)}
+.drawer-icon-2{background:linear-gradient(135deg,#8a63d2,#b18be9)}
+.drawer-icon-3{background:linear-gradient(135deg,#d78b24,#f4bd55)}
+.drawer-icon-4{background:linear-gradient(135deg,#e05b69,#f18c96)}
+.drawer-icon-5{background:linear-gradient(135deg,#1d9c75,#62c99c)}
+.drawer-icon-6{background:linear-gradient(135deg,#3167a8,#5c9cdb)}
+.drawer-icon-7{background:linear-gradient(135deg,#cf5b9d,#ed91bd)}
+.drawer-link-label{flex:1;text-align:left;font-size:11px;font-weight:700;color:#344e6c}
+.drawer-link>b{font-size:19px;color:#9aabc0}
+.metric-icon-members{background:linear-gradient(135deg,#e6efff,#d5e5ff);color:#326ed0}
+.metric-icon-events{background:linear-gradient(135deg,#e3f8f3,#c9eee5);color:#15977d}
+.metric-icon-projects{background:linear-gradient(135deg,#f1eaff,#e4d9ff);color:#8258c8}
+.metric-icon-finance{background:linear-gradient(135deg,#fff2dc,#ffe2ae);color:#c27a16}
+.quick-tile{border:1px solid #e8edf4!important;border-radius:12px!important;background:#fff!important;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.quick-tile:hover{transform:translateY(-3px);box-shadow:0 9px 20px #1d426b13;border-color:#c8d9ec!important}
+.quick-tile>span{width:39px!important;height:39px!important;border-radius:12px!important;display:grid;place-items:center;color:#fff!important;background:linear-gradient(135deg,#286fc0,#66a9e8)!important}
+.quick-tile:nth-child(2)>span{background:linear-gradient(135deg,#d88a24,#f2bd5c)!important}
+.quick-tile:nth-child(3)>span{background:linear-gradient(135deg,#7b5bc4,#ae91e6)!important}
+.quick-tile:nth-child(4)>span{background:linear-gradient(135deg,#d94f67,#f08a9c)!important}
+.quick-tile:nth-child(5)>span{background:linear-gradient(135deg,#168d83,#54c5b4)!important}
+.quick-tile:nth-child(6)>span{background:linear-gradient(135deg,#29966a,#73c99c)!important}
+.quick-tile:nth-child(7)>span{background:linear-gradient(135deg,#315f9b,#6b9dd3)!important}
+.hero-banner{isolation:isolate}
+.hero-photo{filter:saturate(1.06) contrast(1.02)}
+@media(max-width:680px){
+ .drawer-link{min-height:47px!important;padding:6px 8px!important}
+ .drawer-icon{width:32px;height:32px;flex-basis:32px}
+ .quick-tile>span{width:35px!important;height:35px!important}
+}
