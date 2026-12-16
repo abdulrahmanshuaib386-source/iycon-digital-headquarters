@@ -192,6 +192,19 @@ with check (user_id = auth.uid() and meeting_id is not null);
 -- 4. Attendance register: supports both signed-in members and manual
 --    guest entries (name/phone), as used by MeetingCentre.jsx.
 -- ---------------------------------------------------------------------
+create table if not exists public.meeting_attendance (
+  id uuid primary key default gen_random_uuid(),
+  meeting_id uuid not null references public.meetings(id) on delete cascade,
+  user_id uuid references auth.users(id) on delete cascade,
+  attendee_name text,
+  attendee_phone text,
+  attendance_status text not null default 'present',
+  joined_at timestamptz not null default now(),
+  left_at timestamptz,
+  attendance_source text not null default 'online',
+  recorded_by uuid references auth.users(id) on delete set null
+);
+
 alter table public.meeting_attendance
   alter column user_id drop not null;
 
@@ -468,7 +481,40 @@ using (exists (select 1 from public.meetings m where m.id=meeting_id and (m.host
 with check (exists (select 1 from public.meetings m where m.id=meeting_id and (m.host_id=auth.uid() or public.has_platform_role('super_admin'))));
 
 -- ---------------------------------------------------------------------
--- 9. Ensure Supabase REST can see the repaired foreign-key relationships.
+-- 9. Meeting chat and recording access policies + realtime publication.
+-- ---------------------------------------------------------------------
+drop policy if exists meeting_chat_read_participants on public.meeting_chat_messages;
+create policy meeting_chat_read_participants
+on public.meeting_chat_messages for select to authenticated
+using (public.is_meeting_participant(meeting_id) or public.has_platform_role('super_admin'));
+
+drop policy if exists meeting_chat_send_participants on public.meeting_chat_messages;
+create policy meeting_chat_send_participants
+on public.meeting_chat_messages for insert to authenticated
+with check (sender_id=auth.uid() and public.is_meeting_participant(meeting_id));
+
+drop policy if exists recordings_read_participants on public.meeting_recordings;
+create policy recordings_read_participants
+on public.meeting_recordings for select to authenticated
+using (public.is_meeting_participant(meeting_id) or public.has_platform_role('super_admin'));
+
+drop policy if exists recordings_host_upload on public.meeting_recordings;
+create policy recordings_host_upload
+on public.meeting_recordings for insert to authenticated
+with check (
+  uploaded_by=auth.uid() and consent_confirmed=true
+  and exists (select 1 from public.meetings m where m.id=meeting_id and (m.host_id=auth.uid() or public.has_platform_role('super_admin')))
+);
+
+do $
+begin
+  if exists(select 1 from pg_publication where pubname='supabase_realtime') then
+    begin alter publication supabase_realtime add table public.meeting_chat_messages; exception when duplicate_object then null; end;
+  end if;
+end $;
+
+-- ---------------------------------------------------------------------
+-- 10. Ensure Supabase REST can see the repaired foreign-key relationships.
 -- ---------------------------------------------------------------------
 notify pgrst, 'reload schema';
 
