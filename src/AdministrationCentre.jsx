@@ -1,0 +1,63 @@
+import { useEffect, useState } from "react";
+import { supabase } from "./auth/AuthContext.jsx";
+import "./AdministrationCentre.css";
+
+const OFFICES = [
+ ["president","President"],["vice_president","Vice President"],["general_secretary","General Secretary"],["assistant_general_secretary","Assistant General Secretary"],["financial_secretary","Financial Secretary"],["treasurer","Treasurer"],["public_relations_officer","Public Relations Officer"],["director_media_publicity","Director of Media & Publicity"],["director_welfare","Director of Welfare"],["director_organisation","Director of Organisation"],["director_culture_heritage","Director of Culture & Heritage"],["director_projects_development","Director of Projects & Development"],["software_development_officer","Software & Development Officer"],["director_ict_digital_operations","Director of ICT & Digital Operations"],["auditor","Auditor"]
+];
+export default function AdministrationCentre({onBack}) {
+ const [allowed,setAllowed]=useState(false),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[tab,setTab]=useState("overview"),[notice,setNotice]=useState(""),[appointments,setAppointments]=useState([]),[audit,setAudit]=useState([]);
+ const [form,setForm]=useState({email:"",name:"",office:"software_development_officer",note:""});
+ const [adminForm,setAdminForm]=useState({email:"",name:""});
+ const [adminEmail,setAdminEmail]=useState("");
+ const refresh=async()=>{
+  if(!supabase){setNotice("Supabase connection is unavailable.");setLoading(false);return;}
+  setLoading(true);
+  const {data:{user}}=await supabase.auth.getUser();
+  if(user?.email?.toLowerCase()==="abdulrahmanshuaib386@gmail.com"){
+   const boot=await supabase.rpc("iycon_bootstrap_initial_admin");
+   if(boot.error) console.warn("Initial admin bootstrap:",boot.error.message);
+  }
+  const check=await supabase.rpc("has_platform_role",{required_role:"super_admin"});
+  if(check.error||!check.data){setAllowed(false);setLoading(false);setNotice("This page is restricted to the IYCON Super Administrator account.");return;}
+  setAllowed(true);
+  const [a,l]=await Promise.all([
+   supabase.from("executive_appointment_records").select("*").order("created_at",{ascending:false}),
+   supabase.from("administration_audit_events").select("*").order("created_at",{ascending:false}).limit(40)
+  ]);
+  if(a.error)setNotice(a.error.message);else setAppointments(a.data||[]);
+  if(l.error)setNotice(l.error.message);else setAudit(l.data||[]);
+  setLoading(false);
+ };
+ useEffect(()=>{refresh();},[]);
+ const createAppointment=async e=>{
+  e.preventDefault();setBusy(true);setNotice("");
+  const title=OFFICES.find(x=>x[0]===form.office)?.[1]||form.office;
+  const {error}=await supabase.rpc("iycon_create_appointment",{p_email:form.email,p_office_key:form.office,p_office_title:title,p_name:form.name||null,p_note:form.note||null});
+  setBusy(false);if(error)setNotice(error.message);else{setNotice("Appointment request created. Access remains pending until you confirm it.");setForm({...form,email:"",name:"",note:""});refresh();}
+ };
+ const decide=async(id,decision)=>{
+  const note=window.prompt("Add an optional decision note:")||null;setBusy(true);
+  const {error}=await supabase.rpc("iycon_decide_appointment",{p_appointment_id:id,p_decision:decision,p_note:note});
+  setBusy(false);setNotice(error?error.message:"Appointment updated successfully.");refresh();
+ };
+ const makeAdmin=async e=>{
+  e.preventDefault();setBusy(true);
+  const {error}=await supabase.rpc("iycon_assign_platform_role",{p_email:adminForm.email,p_role_key:"super_admin",p_role_name:"Super Administrator"});
+  setBusy(false);setNotice(error?error.message:"Super Administrator access granted. Share authority only with trusted, formally authorised officers.");if(!error)setAdminForm({email:"",name:""});refresh();
+ };
+ if(loading)return <section className="iy-admin-shell"><p className="iy-admin-loading">Securing the Administration Centre…</p></section>;
+ if(!allowed)return <section className="iy-admin-shell"><button className="iy-admin-back" onClick={onBack}>← Back</button><div className="iy-admin-denied"><span>◈</span><h1>Restricted Institutional Access</h1><p>{notice||"Super Administrator permission is required."}</p></div></section>;
+ const pending=appointments.filter(x=>x.appointment_status==="pending"),confirmed=appointments.filter(x=>x.appointment_status==="confirmed");
+ return <section className="iy-admin-shell">
+  <button className="iy-admin-back" onClick={onBack}>← IYCON Headquarters</button>
+  <header className="iy-admin-hero"><div><span className="iy-admin-kicker">IYCON • INSTITUTIONAL COMMAND</span><h1>Administration <em>Centre</em></h1><p>Governance, appointments, platform authority and institutional accountability — in one secure command space.</p><div className="iy-admin-seal-line"><span>✦</span> FOUNDING SUPER ADMINISTRATOR CONSOLE <span>✦</span></div></div><div className="iy-admin-crest">IYCON<small>ADMINISTRATION<br/>& GOVERNANCE</small></div></header>
+  <nav className="iy-admin-tabs">{[["overview","Overview"],["appointments","Appointments"],["admins","Administrator Access"],["audit","Audit Trail"]].map(([id,label])=><button key={id} className={tab===id?"active":""} onClick={()=>setTab(id)}>{label}</button>)}</nav>
+  {notice&&<div className="iy-admin-notice">{notice}</div>}
+  {tab==="overview"&&<><div className="iy-admin-stats"><article><small>CONFIRMED OFFICEHOLDERS</small><b>{confirmed.length}</b><span>Active appointments</span></article><article><small>PENDING APPOINTMENTS</small><b>{pending.length}</b><span>Awaiting your decision</span></article><article><small>REGISTERED APPOINTMENTS</small><b>{appointments.length}</b><span>All appointment records</span></article><article><small>AUDIT EVENTS</small><b>{audit.length}</b><span>Latest 40 events</span></article></div><div className="iy-admin-columns"><article className="iy-admin-panel"><span className="iy-admin-kicker">EXECUTIVE GOVERNANCE</span><h2>Appointment control</h2><p>Create a formal appointment request, then confirm or reject it. A pending request never grants office access.</p><button className="iy-admin-primary" onClick={()=>setTab("appointments")}>Manage appointments →</button></article><article className="iy-admin-panel"><span className="iy-admin-kicker">INSTITUTIONAL SECURITY</span><h2>Authority with accountability</h2><p>Super Administrator access is separate from technical office duties. Finance, audit and private correspondence remain subject to their own permissions.</p><button className="iy-admin-secondary" onClick={()=>setTab("audit")}>Review audit trail →</button></article></div></>}
+  {tab==="appointments"&&<div className="iy-admin-columns"><article className="iy-admin-panel"><span className="iy-admin-kicker">NEW APPOINTMENT</span><h2>Nominate an officeholder</h2><form className="iy-admin-form" onSubmit={createAppointment}><label>Registered member email<input required type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} placeholder="member@example.com"/></label><label>Full name<input value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Officeholder's name"/></label><label>Executive office<select value={form.office} onChange={e=>setForm({...form,office:e.target.value})}>{OFFICES.map(([key,title])=><option key={key} value={key}>{title}</option>)}</select></label><label>Appointment note<textarea rows="3" value={form.note} onChange={e=>setForm({...form,note:e.target.value})} placeholder="Term, mandate or approval reference"/></label><button className="iy-admin-primary" disabled={busy}>Create pending appointment</button></form></article><article className="iy-admin-panel"><span className="iy-admin-kicker">DECISION QUEUE</span><h2>Pending appointments <b className="iy-admin-count">{pending.length}</b></h2>{pending.length?pending.map(a=><div className="iy-admin-record" key={a.id}><div><b>{a.appointee_name||a.appointee_email}</b><span>{a.office_title} · {a.appointee_email}</span><small>{new Date(a.created_at).toLocaleString()}</small></div><div className="iy-admin-actions"><button onClick={()=>decide(a.id,"confirmed")} disabled={busy}>Confirm</button><button onClick={()=>decide(a.id,"rejected")} disabled={busy}>Reject</button></div></div>):<p className="iy-admin-empty">No pending appointments. The queue is clear.</p>}</article></div>}
+  {tab==="admins"&&<div className="iy-admin-columns"><article className="iy-admin-panel"><span className="iy-admin-kicker">PRIVILEGED ACCESS</span><h2>Appoint another Super Administrator</h2><p>Only use this for a trusted person with formally approved institution-wide authority.</p><form className="iy-admin-form" onSubmit={makeAdmin}><label>Registered account email<input required type="email" value={adminForm.email} onChange={e=>setAdminForm({...adminForm,email:e.target.value})} placeholder="trusted.officer@example.com"/></label><button className="iy-admin-primary" disabled={busy}>Grant Super Administrator role</button></form></article><article className="iy-admin-panel"><span className="iy-admin-kicker">CURRENT REGISTER</span><h2>Confirmed appointments</h2>{confirmed.length?confirmed.map(a=><div className="iy-admin-record" key={a.id}><div><b>{a.appointee_name||a.appointee_email}</b><span>{a.office_title}</span><small>{a.appointee_email}</small></div><span className="iy-admin-status">CONFIRMED</span></div>):<p className="iy-admin-empty">No confirmed appointments have been recorded yet.</p>}</article></div>}
+  {tab==="audit"&&<article className="iy-admin-panel"><span className="iy-admin-kicker">NON-REPUDIABLE RECORD</span><h2>Administrative audit trail</h2>{audit.length?audit.map(x=><div className="iy-admin-record" key={x.id}><div><b>{x.action.replaceAll("_"," ")}</b><span>{x.details?.office_key||x.details?.role_key||"Institutional administration"}</span><small>{new Date(x.created_at).toLocaleString()} · {x.actor_id||"System"}</small></div></div>):<p className="iy-admin-empty">No administrative events recorded yet.</p>}</article>}
+  <footer className="iy-admin-foot">IYCON DIGITAL HEADQUARTERS · ACCESS-CONTROLLED ADMINISTRATION · ALL DECISIONS ARE AUDITABLE</footer>
+ </section>;
+}
