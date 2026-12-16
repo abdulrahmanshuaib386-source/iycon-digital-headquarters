@@ -4,6 +4,12 @@
 
 begin;
 
+alter table public.cultural_heritage_submissions
+  drop constraint if exists cultural_heritage_submissions_status_check;
+alter table public.cultural_heritage_submissions
+  add constraint cultural_heritage_submissions_status_check
+  check (status in ('pending','changes_requested','approved','rejected'));
+
 drop policy if exists "Heritage reviewers can view all submissions" on public.cultural_heritage_submissions;
 create policy "Heritage reviewers can view all submissions"
 on public.cultural_heritage_submissions
@@ -35,7 +41,7 @@ begin
   next_status := case decision
     when 'approve' then 'approved'
     when 'reject' then 'rejected'
-    else 'pending'
+    else 'changes_requested'
   end;
 
   select * into target
@@ -44,7 +50,7 @@ begin
   for update;
 
   if not found then raise exception 'Submission not found'; end if;
-  if target.status <> 'pending' then
+  if target.status not in ('pending','changes_requested') then
     raise exception 'Only pending submissions can be reviewed';
   end if;
 
