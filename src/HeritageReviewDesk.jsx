@@ -17,7 +17,7 @@ export default function HeritageReviewDesk({ onBack }) {
     const { data, error } = await supabase
       .from("cultural_heritage_submissions")
       .select("id,submitted_by,title,caption,location,captured_at,category,media_path,media_type,credit,source_url,created_at")
-      .eq("status", "pending").order("created_at", { ascending: true });
+      .in("status", ["pending", "changes_requested"]).order("created_at", { ascending: true });
     if (error) setMessage(error.message);
     else {
       const enriched = await Promise.all((data || []).map(async item => {
@@ -66,7 +66,7 @@ export default function HeritageReviewDesk({ onBack }) {
       {loading ? <div className="hr-state">Loading submissions…</div> : items.length === 0 ? <div className="hr-empty"><strong>Queue is clear.</strong><p>New member submissions will appear here when they are received.</p></div> :
         <div className="hr-list">{items.map(item => <article className="hr-card" key={item.id}>
           <div className="hr-media">{item.previewUrl ? item.media_type === "video" ? <video src={item.previewUrl} controls /> : <img src={item.previewUrl} alt={item.title} /> : <span>Preview unavailable</span>}</div>
-          <div className="hr-content"><div className="hr-meta"><span>{item.category}</span><span>{new Date(item.created_at).toLocaleString()}</span></div><h2>{item.title}</h2><p>{item.caption}</p>
+          <div className="hr-content"><div className="hr-meta"><span>{item.category} · {item.status === "changes_requested" ? "Changes requested" : "New submission"}</span><span>{new Date(item.created_at).toLocaleString()}</span></div><h2>{item.title}</h2><p>{item.caption}</p>
             <dl><div><dt>Location</dt><dd>{item.location || "Not supplied"}</dd></div><div><dt>Date / period</dt><dd>{item.captured_at || "Not supplied"}</dd></div><div><dt>Credit</dt><dd>{item.credit || "Not supplied"}</dd></div><div><dt>Source / permission</dt><dd>{item.source_url ? <a href={item.source_url} target="_blank" rel="noreferrer">Open source</a> : "No source URL supplied"}</dd></div></dl>
             <label className="hr-note">Editorial note (required for rejection or change request)<textarea value={notes[item.id] || ""} onChange={e => setNotes(v => ({...v,[item.id]:e.target.value}))} placeholder="Explain the decision clearly and respectfully…" /></label>
             <div className="hr-actions"><button disabled={busy===item.id} onClick={() => review(item,"approve")}>Approve & publish</button><button className="hr-change" disabled={busy===item.id || !(notes[item.id] || "").trim()} onClick={() => review(item,"request_changes")}>Request changes</button><button className="hr-reject" disabled={busy===item.id || !(notes[item.id] || "").trim()} onClick={() => review(item,"reject")}>Reject</button></div>
