@@ -1,22 +1,98 @@
 import { useMemo, useState } from "react";
 
 const people = [
-  {name:"Odùduwà",role:"Founding figure in Yoruba origin traditions",kind:"Ancestral figure",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Statue_of_Oduduwa,_Ile-Ife.jpg",source:"https://commons.wikimedia.org/wiki/File:Statue_of_Oduduwa,_Ile-Ife.jpg",credit:"NDRYMES · Wikimedia Commons · CC BY-SA 4.0",text:"A central figure in Yoruba origin traditions and the sacred kingship of Ilé-Ifẹ̀. Accounts differ: Odùduwà is described in different traditions as a founding ancestor, divine king or deity. The gallery presents a photograph of a statue, not a verified historical portrait."},
-  {name:"Queen Mọ́remí Àjàṣorò",role:"Legendary heroine of Ilé-Ifẹ̀",kind:"Courage & sacrifice",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Moremi_Ajasoro_statue,_Ile_ife.jpg",source:"https://commons.wikimedia.org/wiki/File:Moremi_Ajasoro_statue,_Ile_ife.jpg",credit:"Eukoha · Wikimedia Commons · CC BY-SA 4.0",text:"Remembered in Yoruba oral tradition for courage and sacrifice in the defence of Ifẹ̀. Details belong to a celebrated tradition and should not be confused with fully documented modern biography."},
-  {name:"Chief Funmilayo Ransome-Kuti",role:"Educator, organiser and women's rights campaigner",kind:"Civic leadership",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Funmilayo_Ransome-Kuti_(Women_Activist).jpg",source:"https://commons.wikimedia.org/wiki/Category:Funmilayo_Ransome-Kuti",credit:"Wikimedia Commons · see file page for author and licence",text:"A leading Nigerian educator and campaigner who organised women in Abeokuta and challenged colonial taxation and political exclusion. Her work remains an important chapter in Nigerian civic history."},
-  {name:"Chief Obafemi Awolowo",role:"Political leader and public thinker",kind:"Public leadership",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Portrait_of_Chief_Obafemi_Awolowo.png",source:"https://commons.wikimedia.org/wiki/File:Portrait_of_Chief_Obafemi_Awolowo.png",credit:"Southern Nigerian Defender, 1958 · Wikimedia Commons · Public domain",text:"A prominent Yoruba and Nigerian political leader associated with federalism, education and public policy. His legacy is influential and also open to historical debate."},
-  {name:"Professor Wole Soyinka",role:"Writer, playwright and Nobel laureate",kind:"Literature & ideas",image:"https://commons.wikimedia.org/wiki/Special:FilePath/A_portrait_of_Wole_Soyinka.jpg",source:"https://commons.wikimedia.org/wiki/File:A_portrait_of_Wole_Soyinka.jpg",credit:"AndeyWiki · Wikimedia Commons · CC0 · artwork, not a photograph",text:"The first African awarded the Nobel Prize in Literature. His writing, theatre and public commentary have shaped modern African letters. The displayed image is an artwork, not a documentary portrait."}
+  {
+    name: "Adekola Telu",
+    role: "Founder figure in Iwo's origin tradition",
+    category: "Founding tradition",
+    status: "Oral and historical tradition",
+    image: "",
+    summary: "Iwo's founding tradition identifies Adekola Telu as the prince who initiated the earliest settlement. The Osun State profile and the UN-Habitat Iwo Planning Area report both recount a 14th-century migration tradition linking him to Luwo Gbagida of Ile-Ife. This is presented as a tradition recorded by sources, not as an independently settled fact."
+  },
+  {
+    name: "Oba Momodu (Muhammad) Lamuye",
+    role: "19th-century Oluwo of Iwo",
+    category: "Traditional leadership",
+    status: "Academic historical account",
+    image: "",
+    summary: "A thesis on the history of Sharia in Oyo and Osun describes Momodu Lamuye as a devout Muslim who became Oluwo in 1858 and influenced religious and legal practice in Iwo. His reign is an important part of the town's 19th-century history."
+  },
+  {
+    name: "Oba Ashiru Olatubosun Tadese (Ariwajoye I)",
+    role: "Oluwo of Iwo, 1992–2013",
+    category: "Traditional leadership",
+    status: "Contemporary historical reporting",
+    image: "",
+    summary: "Oba Tadese became Oluwo in 1992 after serving as Chairman of Iwo Local Government from 1979 to 1982. Reports on his reign note the establishment of Bowen University in Iwo and the development of the local television service during this period."
+  },
+  {
+    name: "Dr. Atanda",
+    role: "Agricultural scientist and educationist from Iwo",
+    category: "Science and education",
+    status: "Contemporary obituary reporting",
+    image: "",
+    summary: "A Nigerian News Agency obituary describes Dr. Atanda as an Iwo-born agricultural scientist, former senior public-sector agriculture official and consultant to the Food and Agriculture Organization. The full name and detailed dates should be confirmed against the original obituary before a portrait or extended biography is added."
+  },
+  {
+    name: "Prof. Lai Olurode",
+    role: "Academic and community development advocate",
+    category: "Academia and civic leadership",
+    status: "Contemporary reporting — biographical details to expand",
+    image: "",
+    summary: "Punch reporting identifies Prof. Lai Olurode among Iwo's recognised indigenes and highlights his contribution to community development. A fuller profile and verified portrait are pending additional primary or institutional sources."
+  },
+  {
+    name: "Prof. Kudirat Bakare",
+    role: "Academic recognised among Iwo indigenes",
+    category: "Academia and civic leadership",
+    status: "Contemporary reporting — biographical details to expand",
+    image: "",
+    summary: "A Punch report on an Iwo school honouring notable indigenes includes Prof. Kudirat Bakare among the recognised personalities. This archive will add a fuller biography only when reliable institutional details are available."
+  }
 ];
 
-const heritageTopics = [
-  {icon:"⌂",title:"Ilé-Ifẹ̀ and Yoruba origins",text:"Ilé-Ifẹ̀ holds a central place in Yoruba origin traditions and sacred kingship. Archaeology documents an important urban and artistic centre flourishing especially between the 12th and 15th centuries. Oral traditions and archaeological evidence are presented side by side, not treated as identical kinds of evidence."},
-  {icon:"♛",title:"Kingdoms and political systems",text:"Yoruba history includes multiple kingdoms and city-states, including Ọ̀yọ́, Ifẹ̀, Ìjẹ̀bú, Ẹ̀gbá, Ẹ̀kìtì, Ọ̀wọ̀ and others. Their institutions, alliances, trade, diplomacy and conflicts shaped a diverse political landscape—not one single centralised empire."},
-  {icon:"◈",title:"Iwo: our local heritage",text:"Iwo's identity is carried through its people, royal and community institutions, family histories, markets, crafts, language, festivals and living traditions. This section will grow with properly attributed local records and community-approved oral histories."},
-  {icon:"♬",title:"Language, poetry and oral memory",text:"Yorùbá is a tonal language rich in proverbs, praise poetry (oríkì), chants, folktales, praise names and oral histories. Spelling and tone marks matter: contributors should preserve original wording and identify translations."},
-  {icon:"✺",title:"Art, craft and architecture",text:"Ife terracotta and copper-alloy works, carved wood, beadwork, textiles, pottery, metalwork, drums and palace architecture reveal sophisticated artistic traditions and specialised knowledge."},
-  {icon:"◉",title:"Festivals and living traditions",text:"Olọ́jọ́ in Ifẹ̀, Ọ̀ṣun-Òṣogbo, Ẹ̀yọ̀ in Lagos, Ẹ̀gúngún and many town-specific festivals express different histories and community identities. Dates, practices and meanings vary by place and tradition."},
-  {icon:"♨",title:"Food, dress and everyday life",text:"Amàlà, ẹ̀bà, àkàrà, ọ̀bẹ̀ ẹ̀gúsí, ọ̀bẹ̀ ẹ̀fọ́, ìyán, adìrẹ, aṣọ òkè, gele and locally made crafts are part of a diverse living culture. Regional and family practices differ."},
-  {icon:"◎",title:"Music, dance and performance",text:"Dùndún and bàtá drumming, talking-drum poetry, fújì, jùjú, apàlà, highlife and contemporary sounds show how Yoruba creativity continues to evolve across generations and the diaspora."}
+const history = [
+  {
+    period: "Origins and founding traditions",
+    title: "The story of Adekola Telu",
+    text: "One widely published account says Iwo's earliest settlement was initiated by Adekola Telu, a prince associated with Ile-Ife and Luwo Gbagida. The Osun State Government and UN-Habitat both record this account. The archive treats it as an important Iwo origin tradition and keeps room for other oral accounts and future community research."
+  },
+  {
+    period: "19th century",
+    title: "A changing Yoruba city",
+    text: "Academic research describes Iwo as a place shaped by migration, refugee integration, intergroup relations and changing political authority during the nineteenth century. Iwo's history should therefore be understood through its people, compounds, institutions and relationships with neighbouring communities."
+  },
+  {
+    period: "Religion and education",
+    title: "A town shaped by learning and faith",
+    text: "The UN-Habitat planning report records the growth of Islam and Christianity in Iwo, including the role of missionary schools. The Osun State profile documents the historic Baptist educational presence and the development of institutions including Bowen University."
+  },
+  {
+    period: "Modern Iwo",
+    title: "Institutions, enterprise and community leadership",
+    text: "Iwo's modern story includes its traditional institution, markets, schools, universities, public institutions, professional associations and the work of indigenes at home and in the diaspora. This timeline will expand as verifiable records and community archives are collected."
+  }
+];
+
+const places = [
+  { title: "Oluwo Palace", type: "Traditional institution", detail: "The palace is the seat of the Oluwo and a central institution in Iwo's traditional and civic life.", source: "https://unhabitat.org/sites/default/files/2020/09/abridged_report_state_of_osun_structure_plans_project.pdf#page=64" },
+  { title: "Odo-Ori Market", type: "Commerce and community", detail: "Identified by the Osun State Government as a major market attracting traders from within and outside the state.", source: "https://www.osunstate.gov.ng/2017/01/osun-fact-file-iwo/" },
+  { title: "Bowen University", type: "Education", detail: "A major educational institution located in Iwo, on the historic site of the former Baptist College.", source: "https://www.osunstate.gov.ng/iwo/" },
+  { title: "Sharia College of Nigeria", type: "Education and legal history", detail: "Listed among Iwo's important landmarks in the Osun State Government's Iwo fact file.", source: "https://www.osunstate.gov.ng/2017/01/osun-fact-file-iwo/" },
+  { title: "Iwo railway corridor", type: "Transport and commerce", detail: "The Osun State fact file notes the railway route from Ibadan passing through Iwo and its historical economic importance.", source: "https://www.osunstate.gov.ng/2017/01/osun-fact-file-iwo/" }
+];
+
+const sources = [
+  { name: "Osun State Government — Iwo profile", url: "https://www.osunstate.gov.ng/iwo/", note: "Official state profile, origin account, education and local context." },
+  { name: "UN-Habitat — Iwo Planning Area report", url: "https://unhabitat.org/sites/default/files/2020/09/iwo_print_final.pdf#page=31", note: "Planning report with a section on Iwo's history and development." },
+  { name: "Osun State Government — Osun Fact File: Iwo", url: "https://www.osunstate.gov.ng/2017/01/osun-fact-file-iwo/", note: "Iwo's markets, landmarks, economic and traditional institutions." },
+  { name: "Akanmu G. Adebayo — Iwo: A reevaluation of refugee integration", url: "https://doi.org/10.4000/afriques.2797", note: "Academic study of nineteenth-century Iwo, migration and intergroup relations." },
+  { name: "The Institution of Sharia in Oyo and Osun States, Nigeria", url: "https://www.sharia-in-africa.net/media/publications/the-institution-of-sharia-in-oyo-and-osun-states-nigeria/makinde-thesis.pdf#page=89", note: "Research account of Oba Momodu (Muhammad) Lamuye and Iwo in the nineteenth century." },
+  { name: "The Nation — Oba Ashiru Olatubosun Tadese", url: "https://thenationonlineng.net/osun-monarch-oluwo-dies-at-80/", note: "Contemporary report on the late Oluwo's life and reign." },
+  { name: "Nigerian News Agency — Former VC, others mourn renowned agricultural scientist", url: "https://nannews.ng/former-vc-other-osun-indigenes-mourn-renowned-agricultural-scientist/", note: "Obituary reporting on an Iwo-born agricultural scientist; verify full identity before expanding profile." },
+  { name: "Punch — Iwo indigenes honoured by The Wings School", url: "https://punchng.com/oluwo-calls-for-unity-as-school-honours-iwo-indigenes/", note: "Contemporary reporting naming recognised Iwo indigenes." },
+  { name: "Punch — Iwo's Distinguished Role Model Awards", url: "https://punchng.com/my-reign-has-transformed-iwos-fortune-oluwo/", note: "Contemporary reporting on academics and community development awardees." },
+  { name: "Indiana University catalogue — Odidere: The History of Iwo", url: "https://iucat.iu.edu/iub/7028792", note: "Bibliographic record for Felix O. Lowen's book on Iwo, its monarch and people." }
 ];
 
 const collections = [
@@ -45,7 +121,7 @@ emi ko je gbagbe Iwo Olodo oba,
 ki Olorun ko ranmi lowo
 
 Amin!`},
-  {id:"oduduwa",title:"Oduduwa National Anthem",subtitle:"A tribute to Oodua identity, unity and progress",lyrics:`ISE WA FUN'LE WA
+  {id:"oduduwa",title:"Oduduwa National Anthem",subtitle:"The Oodua text supplied for the collection",lyrics:`ISE WA FUN'LE WA
 FUN ILE IBI WA
 KA GBEGA (3x)
 F'AYE RII
@@ -70,64 +146,61 @@ IWO NI IMOLE
 OGO ADULAWO`}
 ];
 
-const sources = [
-  {name:"The Metropolitan Museum of Art — Ife (from ca. 6th Century)",url:"https://www.metmuseum.org/essays/ife-from-ca-6th-century",note:"Ife archaeology, art and cultural significance."},
-  {name:"Oxford Research Encyclopedia — Precolonial Yoruba States",url:"https://academic.oup.com/edited-volume/61663/chapter-abstract/553412015",note:"Political history and Yoruba state systems."},
-  {name:"National Library of Nigeria — Sources of Yoruba History",url:"https://nigeriareposit.nln.gov.ng/items/37fe79d3-1774-4e8f-9180-4ef0154a042b",note:"Oral traditions, archaeology, art, language and historical methods."},
-  {name:"Wikimedia Commons — Yoruba culture",url:"https://commons.wikimedia.org/wiki/Category:Yoruba_culture",note:"Community-contributed images; each file has its own licence."},
-  {name:"UNESCO World Heritage Centre — Osun-Osogbo Sacred Grove",url:"https://whc.unesco.org/en/list/1118/",note:"World Heritage context for a major Yoruba cultural landscape."}
-];
-
 export default function CulturalHeritage({ onBack }) {
   const [selected, setSelected] = useState("iwo");
   const [query, setQuery] = useState("");
-  const [kind, setKind] = useState("All");
-  const active = collections.find((item) => item.id === selected) || collections[0];
-  const kinds = ["All", ...new Set(people.map(person => person.kind))];
+  const [category, setCategory] = useState("All");
+  const active = collections.find(item => item.id === selected) || collections[0];
+  const categories = ["All", ...new Set(people.map(person => person.category))];
   const filteredPeople = useMemo(() => people.filter(person =>
-    (kind === "All" || person.kind === kind) &&
-    (person.name + " " + person.role + " " + person.text).toLowerCase().includes(query.toLowerCase())
-  ), [kind, query]);
+    (category === "All" || person.category === category) &&
+    (person.name + " " + person.role + " " + person.summary).toLowerCase().includes(query.toLowerCase())
+  ), [category, query]);
 
   return <section className="heritage-centre">
     <div className="heritage-centre-top">
       <button className="heritage-back" onClick={onBack}>← Back to dashboard</button>
-      <span className="heritage-centre-kicker">IWO YOUTH COMMUNITY OF NIGERIA · CULTURAL ARCHIVE</span>
-      <h1>Our Heritage. Our Identity. Our Legacy.</h1>
-      <p>Discover Iwo, Yoruba history, the people who shaped our story, and the traditions we carry forward.</p>
-      <div className="heritage-hero-tags"><span>ÌWÒ</span><span>YORÙBÁ</span><span>HISTORY</span><span>ART & CULTURE</span></div>
+      <span className="heritage-centre-kicker">IYCON · IWO HISTORY & CULTURAL ARCHIVE</span>
+      <h1>Iwo: Our History. Our Visionaries. Our Legacy.</h1>
+      <p>A growing archive dedicated to Iwo town, its people, traditional institutions, landmarks, ideas and the generations shaping its future.</p>
+      <div className="heritage-hero-tags"><span>IWO HISTORY</span><span>OUR PEOPLE</span><span>VISIONARIES</span><span>IWOLAND</span></div>
     </div>
 
     <div className="heritage-feature-grid">
-      <article className="heritage-feature-main">
-        <img src={people[0].image} alt="Statue representing Oduduwa in Ile-Ife" />
-        <div className="heritage-feature-overlay"><span>ANCESTRAL TRADITIONS</span><h2>Odùduwà and the story of Ilé-Ifẹ̀</h2><p>A foundational figure in Yoruba origin traditions. The image is a statue, not a verified portrait.</p><a href={people[0].source} target="_blank" rel="noreferrer">Image details & licence ↗</a></div>
+      <article className="heritage-feature-main heritage-iwo-feature">
+        <img src="/images/iwo-palace.svg" alt="Illustrative artwork inspired by the Oluwo Palace in Iwo" />
+        <div className="heritage-feature-overlay"><span>THE ROYAL INSTITUTION OF IWO</span><h2>The Oluwo Palace</h2><p>A central institution in Iwo's history, traditional leadership and community identity.</p><a href="https://unhabitat.org/sites/default/files/2020/09/abridged_report_state_of_osun_structure_plans_project.pdf#page=64" target="_blank" rel="noreferrer">View documented palace reference ↗</a></div>
       </article>
-      <article className="heritage-feature-side"><span className="heritage-side-mark">IYCON</span><span className="heritage-centre-kicker">A LIVING ARCHIVE</span><h2>Remember where we come from. Build what comes next.</h2><p>Our culture is not only the past. It lives in our language, values, creativity, institutions and everyday community life.</p><div className="heritage-stats"><div><b>01</b><small>Our roots</small></div><div><b>02</b><small>Our people</small></div><div><b>03</b><small>Our future</small></div></div></article>
+      <article className="heritage-feature-side"><span className="heritage-side-mark">ÌWÒ</span><span className="heritage-centre-kicker">A HOME FOR OUR MEMORY</span><h2>Our story deserves to be documented by us — and checked with care.</h2><p>We preserve Iwo's heritage through credible records, attributed oral histories, verified biographies and photographs of our own town and people.</p><div className="heritage-stats"><div><b>01</b><small>Our history</small></div><div><b>02</b><small>Our visionaries</small></div><div><b>03</b><small>Our future</small></div></div></article>
     </div>
 
     <section className="heritage-section">
-      <div className="heritage-section-heading"><div><span className="heritage-centre-kicker">PEOPLE & LEGACIES</span><h2>Yoruba visionaries and heritage figures</h2><p>Historical leaders, cultural icons and figures remembered in oral tradition.</p></div></div>
-      <div className="heritage-filters"><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search people and stories…" aria-label="Search heritage figures"/><select value={kind} onChange={event => setKind(event.target.value)} aria-label="Filter heritage figures">{kinds.map(value => <option key={value}>{value}</option>)}</select></div>
-      <div className="heritage-people-grid">{filteredPeople.map(person => <article className="heritage-person-card" key={person.name}><a className="heritage-person-image" href={person.source} target="_blank" rel="noreferrer"><img src={person.image} alt={person.name} loading="lazy"/><span>VIEW IMAGE SOURCE ↗</span></a><div className="heritage-person-copy"><small>{person.kind}</small><h3>{person.name}</h3><b>{person.role}</b><p>{person.text}</p><a href={person.source} target="_blank" rel="noreferrer">Image credit & licence ↗</a></div></article>)}</div>
-      <p className="heritage-image-note">Image integrity: Odùduwà and Mọ́remí are represented by monuments/statues. Wole Soyinka is shown as an artwork. These are not presented as authenticated portraits. Each image links to its source and licence information.</p>
+      <div className="heritage-section-heading"><div><span className="heritage-centre-kicker">THE STORY OF OUR TOWN</span><h2>Iwo through the generations</h2><p>Historical accounts and traditions are identified separately. Where accounts differ, the archive will preserve that distinction.</p></div></div>
+      <div className="heritage-topic-grid heritage-history-grid">{history.map((item,index)=><article className="heritage-topic-card" key={item.title}><span>{String(index+1).padStart(2,"0")}</span><small>{item.period}</small><h3>{item.title}</h3><p>{item.text}</p></article>)}</div>
     </section>
 
     <section className="heritage-section">
-      <div className="heritage-section-heading"><div><span className="heritage-centre-kicker">EXPLORE THE CULTURE</span><h2>Explore Yoruba heritage</h2><p>A broad introduction to the history, institutions and living culture of Yorubaland.</p></div></div>
-      <div className="heritage-topic-grid">{heritageTopics.map(topic => <article className="heritage-topic-card" key={topic.title}><span>{topic.icon}</span><h3>{topic.title}</h3><p>{topic.text}</p></article>)}</div>
+      <div className="heritage-section-heading"><div><span className="heritage-centre-kicker">PEOPLE WHO SHAPED IWO</span><h2>Iwo visionaries and notable people</h2><p>Profiles are included because sources connect them to Iwo. Portraits are not fabricated; verified photographs will be added with proper credits.</p></div></div>
+      <div className="heritage-filters"><input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search Iwo people and biographies…" aria-label="Search Iwo people"/><select value={category} onChange={event=>setCategory(event.target.value)} aria-label="Filter Iwo people">{categories.map(value=><option key={value}>{value}</option>)}</select></div>
+      <div className="heritage-people-grid">{filteredPeople.map(person=><article className="heritage-person-card" key={person.name}><div className="heritage-person-image heritage-portrait-pending"><span className="heritage-portrait-mark">ÌWÒ</span><small>PORTRAIT PENDING VERIFICATION</small></div><div className="heritage-person-copy"><small>{person.category}</small><h3>{person.name}</h3><b>{person.role}</b><p>{person.summary}</p><em>{person.status}</em></div></article>)}</div>
+      <p className="heritage-image-note">No generic Yoruba personalities are presented as Iwo indigenes. Portraits will only be published after the person, Iwo connection, image source and reuse permission or licence have been checked.</p>
+    </section>
+
+    <section className="heritage-section">
+      <div className="heritage-section-heading"><div><span className="heritage-centre-kicker">PLACES & INSTITUTIONS</span><h2>Landmarks of Iwo</h2><p>Places that help tell the story of Iwo's traditional authority, learning, commerce and public life.</p></div></div>
+      <div className="heritage-topic-grid">{places.map(place=><article className="heritage-topic-card" key={place.title}><span>⌖</span><small>{place.type}</small><h3>{place.title}</h3><p>{place.detail}</p><a href={place.source} target="_blank" rel="noreferrer">Source ↗</a></article>)}</div>
     </section>
 
     <section className="heritage-section heritage-song-section">
-      <div className="heritage-section-heading"><div><span className="heritage-centre-kicker">SONGS, PLEDGES & SHARED MEMORY</span><h2>Our cultural collection</h2><p>Preserving the supplied Iwo and Oodua texts without silently rewriting them.</p></div></div>
-      <div className="heritage-tabs" role="tablist" aria-label="Cultural collections">{collections.map(item => <button key={item.id} role="tab" aria-selected={selected === item.id} className={selected === item.id ? "heritage-tab active" : "heritage-tab"} onClick={() => setSelected(item.id)}>{item.title}</button>)}</div>
-      <article className="heritage-lyric-card"><div className="heritage-lyric-heading"><div><span className="heritage-centre-kicker">CULTURAL COLLECTION</span><h2>{active.title}</h2><p>{active.subtitle}</p></div><span className="heritage-seal">I</span></div><div className="heritage-lyric-body"><pre>{active.lyrics}</pre></div><div className="heritage-audio-notice"><span className="heritage-audio-icon">♫</span><div><strong>Official audio recording</strong><p>The recording will be published after it has been uploaded and approved by the authorised IYCON team.</p></div><span className="heritage-pending">Awaiting audio</span></div></article>
+      <div className="heritage-section-heading"><div><span className="heritage-centre-kicker">OUR SHARED MEMORY</span><h2>Iwo songs and pledges</h2><p>The Iwo Anthem and Iwo Pledge supplied for this archive are preserved as provided.</p></div></div>
+      <div className="heritage-tabs" role="tablist" aria-label="Cultural collections">{collections.map(item=><button key={item.id} role="tab" aria-selected={selected===item.id} className={selected===item.id?"heritage-tab active":"heritage-tab"} onClick={()=>setSelected(item.id)}>{item.title}</button>)}</div>
+      <article className="heritage-lyric-card"><div className="heritage-lyric-heading"><div><span className="heritage-centre-kicker">CULTURAL COLLECTION</span><h2>{active.title}</h2><p>{active.subtitle}</p></div><span className="heritage-seal">I</span></div><div className="heritage-lyric-body"><pre>{active.lyrics}</pre></div><div className="heritage-audio-notice"><span className="heritage-audio-icon">♫</span><div><strong>Official audio recording</strong><p>Audio will be published after an authorised recording is uploaded and approved by the IYCON team.</p></div><span className="heritage-pending">Awaiting audio</span></div></article>
     </section>
 
     <section className="heritage-section">
-      <div className="heritage-section-heading"><div><span className="heritage-centre-kicker">RESEARCH & REFERENCES</span><h2>Learn from trusted sources</h2><p>Historical accounts are cross-checked. Oral traditions are identified as traditions, not presented as uncontested fact.</p></div></div>
-      <div className="heritage-sources">{sources.map(source => <a key={source.name} href={source.url} target="_blank" rel="noreferrer"><span>↗</span><div><b>{source.name}</b><small>{source.note}</small></div></a>)}</div>
+      <div className="heritage-section-heading"><div><span className="heritage-centre-kicker">RESEARCH & REFERENCES</span><h2>Sources behind the archive</h2><p>Start with government, academic, institutional and reputable news sources. Oral history is labelled as oral history.</p></div></div>
+      <div className="heritage-sources">{sources.map(source=><a key={source.name} href={source.url} target="_blank" rel="noreferrer"><span>↗</span><div><b>{source.name}</b><small>{source.note}</small></div></a>)}</div>
     </section>
-    <footer className="heritage-centre-note"><strong>Respect, accuracy and community stewardship</strong><p>This is an educational cultural archive, not a declaration that all Yoruba communities share identical customs or origin accounts. IYCON can expand it with reviewed local histories, elders’ oral testimonies, approved recordings and properly licensed photographs. Corrections and additional sources should be reviewed before publication.</p></footer>
+    <footer className="heritage-centre-note"><strong>Our memory. Our responsibility.</strong><p>This centre is specifically about Iwo town and Iwoland. It is not a general Yoruba gallery and it is not an Ile-Ife history page. The archive distinguishes Iwo town, Iwo Local Government and the wider Iwoland area where relevant. New biographies, oral testimonies and photographs should be reviewed, attributed and verified before publication.</p></footer>
   </section>;
 }
