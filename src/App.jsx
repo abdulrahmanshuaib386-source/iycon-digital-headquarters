@@ -125,7 +125,7 @@ function App() {
         ? <Register onBack={() => select("Sign In")} onSignIn={() => select("Sign In")} onRegistered={() => select("Sign In")} />
         : active === "Forgot Password"
           ? <ForgotPassword onBack={() => select("Sign In")} onSignIn={() => select("Sign In")} />
-          : <SignIn onBack={() => {}} onRegister={() => select("Register")} onForgot={() => select("Forgot Password")} onSignedIn={() => select("Home")} />}
+          : <SignIn onBack={() => {}} onRegister={() => select("Register")} onForgot={() => select("Forgot Password")} onSignedIn={() => { setActive("Home"); window.location.hash = "/home"; }} />}
     </div>;
   }
 
@@ -146,6 +146,7 @@ function App() {
       <div className="drawer-identity"><span className="account-avatar big">I</span><div><strong>Welcome to IYCON</strong><small>Sign in to access your account</small></div></div>
       <button className="drawer-signin" onClick={() => select("Sign In")}>Sign in / Create account <span>→</span></button>
       <p className="drawer-label">MEMBER SERVICES</p>{secondaryLinks.map(item => <button key={item} className="drawer-link" onClick={() => select(item)}><span className={`drawer-icon drawer-icon-${secondaryLinks.indexOf(item)%8}`}><Icon name={({"Executive Headquarters":"landmark","Executive Offices":"landmark","Executive Connect":"message","My Profile":"users","My Membership":"users2","Departments":"landmark","Finance":"wallet","IYCON Voice":"megaphone","Cultural Heritage":"image","Constitution & Governance":"file","Design & Graphics":"image","Documents":"file","Reports":"calendar","Settings":"zap","Help & Support":"message"})[item] || "file"} size={17}/></span><span className="drawer-link-label">{item}</span><b>›</b></button>)}
+      <button className="drawer-signin" onClick={async () => { await supabase?.auth.signOut(); setDrawerOpen(false); }}>Sign out of IYCON <span>↗</span></button>
       <div className="drawer-note">Institutional access <small>Settings and sign-out options will be available after secure authentication is connected.</small></div>
     </aside>
     <main id="home" className="dashboard" style={{ display: active === "Cultural Heritage" || active === "Constitution & Governance" || active === "Community" || active === "Chat Rooms" || active === "Meeting Centre" || active === "Executive Headquarters" || active === "Executive Offices" || active === "Executive Connect" || ["Sign In","Register","Forgot Password","Member Directory","My Profile","Member Profile"].includes(active) ? "none" : undefined }}>
