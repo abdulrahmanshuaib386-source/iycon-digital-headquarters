@@ -90,3 +90,10 @@
  .drawer-icon{width:32px;height:32px;flex-basis:32px}
  .quick-tile>span{width:35px!important;height:35px!important}
 }
+
+.top-link{display:inline-flex;align-items:center;gap:7px}
+.top-link-icon{width:25px;height:25px;border-radius:8px;display:grid;place-items:center;color:#fff;background:#397bc0}
+.top-icon-1{background:#179d87}.top-icon-2{background:#d58b2d}.top-icon-3{background:#8260c7}
+.top-link.selected .top-link-icon{box-shadow:0 3px 9px #19385828}
+.hero-art-label{position:absolute;left:20px;bottom:14px;z-index:2;padding:6px 9px;border-radius:20px;background:#102e55c9;color:#fff;font-size:7px;font-weight:900;letter-spacing:1px}
+@media(max-width:900px){.top-link-icon{width:22px;height:22px}}
