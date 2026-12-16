@@ -157,13 +157,15 @@ export default function CulturalHeritage({ onBack }) {
     (person.name + " " + person.role + " " + person.summary).toLowerCase().includes(query.toLowerCase())
   ), [category, query]);
 
+  const jumpTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+
   return <section className="heritage-centre">
     <div className="heritage-centre-top">
       <button className="heritage-back" onClick={onBack}>← Back to dashboard</button>
       <span className="heritage-centre-kicker">IYCON · IWO HISTORY & CULTURAL ARCHIVE</span>
       <h1>Iwo: Our History. Our Visionaries. Our Legacy.</h1>
       <p>A growing archive dedicated to Iwo town, its people, traditional institutions, landmarks, ideas and the generations shaping its future.</p>
-      <div className="heritage-hero-tags"><span>IWO HISTORY</span><span>OUR PEOPLE</span><span>VISIONARIES</span><span>IWOLAND</span></div>
+      <nav className="heritage-jump-nav" aria-label="Explore Iwo heritage">{[["Iwo History","iwo-history"],["Visionaries","iwo-visionaries"],["Landmarks","iwo-landmarks"],["Songs & Pledges","iwo-songs"],["Sources","iwo-sources"]].map(([label,id])=><button type="button" key={id} onClick={()=>jumpTo(id)}>{label}<span>↘</span></button>)}</nav>
     </div>
 
     <div className="heritage-feature-grid">
@@ -182,7 +184,7 @@ export default function CulturalHeritage({ onBack }) {
     <section className="heritage-section">
       <div className="heritage-section-heading"><div><span className="heritage-centre-kicker">PEOPLE WHO SHAPED IWO</span><h2>Iwo visionaries and notable people</h2><p>Profiles are included because sources connect them to Iwo. Portraits are not fabricated; verified photographs will be added with proper credits.</p></div></div>
       <div className="heritage-filters"><input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search Iwo people and biographies…" aria-label="Search Iwo people"/><select value={category} onChange={event=>setCategory(event.target.value)} aria-label="Filter Iwo people">{categories.map(value=><option key={value}>{value}</option>)}</select></div>
-      <div className="heritage-people-grid">{filteredPeople.map(person=><article className="heritage-person-card" key={person.name}><div className="heritage-person-image heritage-portrait-pending"><span className="heritage-portrait-mark">ÌWÒ</span><small>PORTRAIT PENDING VERIFICATION</small></div><div className="heritage-person-copy"><small>{person.category}</small><h3>{person.name}</h3><b>{person.role}</b><p>{person.summary}</p><em>{person.status}</em></div></article>)}</div>
+      <div className="heritage-people-grid">{filteredPeople.map(person=><article className="heritage-person-card" key={person.name}><div className="heritage-person-image heritage-portrait-pending" role="img" aria-label={`Decorative Iwo archive emblem for ${person.name}`}><span className="heritage-portrait-mark">ÌWÒ</span></div><div className="heritage-person-copy"><small>{person.category}</small><h3>{person.name}</h3><b>{person.role}</b><p>{person.summary}</p><em>{person.status}</em></div></article>)}</div>
       <p className="heritage-image-note">No generic Yoruba personalities are presented as Iwo indigenes. Portraits will only be published after the person, Iwo connection, image source and reuse permission or licence have been checked.</p>
     </section>
 
@@ -191,7 +193,7 @@ export default function CulturalHeritage({ onBack }) {
       <div className="heritage-topic-grid">{places.map(place=><article className="heritage-topic-card" key={place.title}><span>⌖</span><small>{place.type}</small><h3>{place.title}</h3><p>{place.detail}</p><a href={place.source} target="_blank" rel="noreferrer">Source ↗</a></article>)}</div>
     </section>
 
-    <section className="heritage-section heritage-song-section">
+    <section className="heritage-section heritage-song-section" id="iwo-songs">
       <div className="heritage-section-heading"><div><span className="heritage-centre-kicker">OUR SHARED MEMORY</span><h2>Iwo songs and pledges</h2><p>The Iwo Anthem and Iwo Pledge supplied for this archive are preserved as provided.</p></div></div>
       <div className="heritage-tabs" role="tablist" aria-label="Cultural collections">{collections.map(item=><button key={item.id} role="tab" aria-selected={selected===item.id} className={selected===item.id?"heritage-tab active":"heritage-tab"} onClick={()=>setSelected(item.id)}>{item.title}</button>)}</div>
       <article className="heritage-lyric-card"><div className="heritage-lyric-heading"><div><span className="heritage-centre-kicker">CULTURAL COLLECTION</span><h2>{active.title}</h2><p>{active.subtitle}</p></div><span className="heritage-seal">I</span></div><div className="heritage-lyric-body"><pre>{active.lyrics}</pre></div><div className="heritage-audio-notice"><span className="heritage-audio-icon">♫</span><div><strong>Official audio recording</strong><p>Audio will be published after an authorised recording is uploaded and approved by the IYCON team.</p></div><span className="heritage-pending">Awaiting audio</span></div></article>
