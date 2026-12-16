@@ -5,6 +5,13 @@ import ChatRooms from "./ChatRooms.jsx";
 import ExecutiveHeadquarters from "./ExecutiveHeadquarters.jsx";
 import ExecutiveOffices from "./executive/ExecutiveOffices.jsx";
 import ExecutiveConnect from "./ExecutiveConnect.jsx";
+import SignIn from "./auth/SignIn.jsx";
+import Register from "./auth/Register.jsx";
+import ForgotPassword from "./auth/ForgotPassword.jsx";
+import MemberDirectory from "./auth/MemberDirectory.jsx";
+import MemberProfile from "./auth/MemberProfile.jsx";
+import PublicProfile from "./auth/PublicProfile.jsx";
+import "./auth/auth.css";
 
 const palaceImage = "/images/iwo-palace.svg";
 const commissioningImage = "/images/iycon-development-illustration.svg";
@@ -37,7 +44,7 @@ function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [active, setActive] = useState("Home");
   const [track, setTrack] = useState("Iwo Anthem");
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(false);\n  const [profileUserId, setProfileUserId] = useState(null);
   const select = (item) => {
     setActive(item);
     setDrawerOpen(false);
@@ -63,7 +70,7 @@ function App() {
       <p className="drawer-label">MEMBER SERVICES</p>{secondaryLinks.map(item => <button key={item} className="drawer-link" onClick={() => select(item)}><span className={`drawer-icon drawer-icon-${secondaryLinks.indexOf(item)%8}`}><Icon name={({"Executive Headquarters":"landmark","Executive Offices":"landmark","Executive Connect":"message","My Profile":"users","My Membership":"users2","Departments":"landmark","Finance":"wallet","IYCON Voice":"megaphone","Cultural Heritage":"image","Constitution & Governance":"file","Design & Graphics":"image","Documents":"file","Reports":"calendar","Settings":"zap","Help & Support":"message"})[item] || "file"} size={17}/></span><span className="drawer-link-label">{item}</span><b>›</b></button>)}
       <div className="drawer-note">Institutional access <small>Settings and sign-out options will be available after secure authentication is connected.</small></div>
     </aside>
-    <main id="home" className="dashboard" style={{ display: active === "Cultural Heritage" || active === "Constitution & Governance" || active === "Community" || active === "Chat Rooms" || active === "Executive Headquarters" || active === "Executive Offices" || active === "Executive Connect" ? "none" : undefined }}>
+    <main id="home" className="dashboard" style={{ display: active === "Cultural Heritage" || active === "Constitution & Governance" || active === "Community" || active === "Chat Rooms" || active === "Executive Headquarters" || active === "Executive Offices" || active === "Executive Connect" || ["Sign In","Register","Forgot Password","Member Directory","My Profile","Member Profile"].includes(active) ? "none" : undefined }}>
       <section className="hero-banner">
         <img src={palaceImage} alt="Illustrative architectural artwork inspired by the Oluwo Palace in Iwo" className="hero-photo"/><span className="hero-art-label">IWOLAND HERITAGE · ILLUSTRATIVE ARTWORK</span>
         <div className="hero-shade"/>
