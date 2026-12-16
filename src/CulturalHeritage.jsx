@@ -62,7 +62,8 @@ const sources = [
  {name:"Premium Times — What Iwo residents want from government",url:"https://www.premiumtimesng.com/regional/ssouth-west/902620-osun-2026-what-iwo-residents-want-from-govt-as-state-holds-governorship-poll.html",note:"July 2026 reporting on residents' priorities and development expectations."},
  {name:"Nigerian News Agency — Agricultural scientist obituary",url:"https://nannews.ng/former-vc-other-osun-indigenes-mourn-renowned-agricultural-scientist/",note:"Contemporary obituary reporting about an Iwo-born agricultural scientist."},
  {name:"The Guardian — Scholars and role models from Iwo",url:"https://guardian.ng/news/oluwo-olurode-provost-urge-scholars-to-inspire-younger-ones/",note:"Reporting identifying public scholars and education leaders connected with Iwo."},
- {name:"Osun State Government — Installation of the Oluwo",url:"https://www.osunstate.gov.ng/2016/01/photo-news-aregbesola-presents-staff-office-oluwo-oba-abdul-rasheed-adewale-akanbi-2/",note:"Official photo-news record of the 2016 presentation of staff of office."}
+ {name:"Osun State Government — Installation of the Oluwo",url:"https://www.osunstate.gov.ng/2016/01/photo-news-aregbesola-presents-staff-office-oluwo-oba-abdul-rasheed-adewale-akanbi-2/",note:"Official photo-news record of the 2016 presentation of staff of office."},
+ {name:"Smithsonian — Iwo photographic collection, c. 1959",url:"https://collections.si.edu/search/results.htm?q=%22Government+and+politics+--+chiefs%22",note:"The Smithsonian catalogue records 159 photographs associated with Iwo. Reproduction requires permission from the Royal Anthropological Institute; individual identities must be checked before assigning portraits."}
 ];
 
 const collections = [
