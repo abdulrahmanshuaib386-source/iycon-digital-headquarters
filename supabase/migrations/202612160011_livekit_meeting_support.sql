@@ -22,15 +22,4 @@ CREATE INDEX IF NOT EXISTS meetings_live_status_idx
   ON public.meetings(status, starts_at)
   WHERE status IN ('scheduled', 'live');
 
--- Ensure participants can update only their own invitation response.
--- Existing host-management policies remain responsible for invitations.
-DROP POLICY IF EXISTS "meeting_participant_respond_own"
-  ON public.meeting_participants;
-
-CREATE POLICY "meeting_participant_respond_own"
-ON public.meeting_participants
-FOR UPDATE TO authenticated
-USING (user_id = auth.uid())
-WITH CHECK (user_id = auth.uid());
-
 COMMIT;
