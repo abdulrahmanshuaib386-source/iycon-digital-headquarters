@@ -35,8 +35,8 @@ function App() {
   const select = (item) => {
     setActive(item);
     setDrawerOpen(false);
-    if (item !== "Home") document.getElementById("dashboard-content")?.scrollIntoView({ behavior: "smooth" });
-    else window.scrollTo({ top: 0, behavior: "smooth" });
+    if (item === "Home" || item === "Cultural Heritage") window.scrollTo({ top: 0, behavior: "smooth" });
+    else document.getElementById("dashboard-content")?.scrollIntoView({ behavior: "smooth" });
   };
   const quick = [
     ["Chat Rooms", "message", "Community"], ["Make Payment", "wallet", "Finance"],
