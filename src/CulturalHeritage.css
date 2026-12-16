@@ -21,3 +21,84 @@
 .heritage-section[id]{scroll-margin-top:90px}
 .heritage-portrait-pending{min-height:220px}
 @media(max-width:600px){.heritage-jump-nav{gap:7px}.heritage-jump-nav button{padding:9px 12px;font-size:10px}}
+
+
+/* Cultural Heritage multi-page archive */
+.heritage-page-nav{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 16px;margin:0 0 24px;scrollbar-width:thin}
+.heritage-page-nav button{flex:0 0 auto;border:1px solid #dce8e2;background:#fff;color:#285c50;border-radius:12px;padding:11px 13px;font-size:11px;font-weight:800;display:flex;align-items:center;gap:12px;cursor:pointer}
+.heritage-page-nav button span{color:#bd914b}
+.heritage-page-nav button.active{background:#0d493c;color:#fff;border-color:#0d493c;box-shadow:0 8px 22px #0d493c22}
+.heritage-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:26px 0}
+.heritage-overview-card{position:relative;text-align:left;display:grid;gap:8px;min-height:112px;padding:18px;border:1px solid #e0eae5;border-radius:15px;background:#fff;color:#164438;cursor:pointer}
+.heritage-overview-card>span{font-size:10px;font-weight:900;color:#b48643;letter-spacing:1px}
+.heritage-overview-card>b{font-size:15px}
+.heritage-overview-card>small{font-size:10px;color:#74877e}
+.heritage-overview-card>strong{position:absolute;right:16px;top:17px;color:#b48643}
+.heritage-editorial-note,.heritage-development-intro{padding:22px 24px;border:1px solid #e0eae4;border-left:4px solid #b98d4c;border-radius:14px;background:#f6faf7;margin:24px 0}
+.heritage-editorial-note b{font-size:13px;color:#174c3d}
+.heritage-editorial-note p,.heritage-development-intro p{font-size:12px;line-height:1.85;color:#64766f;margin:8px 0 0}
+.heritage-storyline{position:relative;display:grid;gap:0;margin:26px 0}
+.heritage-story-chapter{display:grid;grid-template-columns:54px 1fr;gap:18px;position:relative;padding:0 0 28px}
+.heritage-story-chapter:not(:last-child):before{content:"";position:absolute;left:25px;top:45px;bottom:0;width:1px;background:#d7e5dc}
+.heritage-story-number{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:#0e4b3e;color:#f2d49b;font-weight:900;font-size:13px;z-index:1}
+.heritage-story-chapter>div{padding:4px 0 0}
+.heritage-story-chapter small,.heritage-topic-card small{font-size:9px;letter-spacing:1.2px;text-transform:uppercase;font-weight:900;color:#b18443}
+.heritage-story-chapter h3{font-size:20px;color:#174639;margin:7px 0}
+.heritage-story-chapter p{font-size:13px;line-height:1.95;color:#61736b;margin:0;max-width:900px}
+.heritage-war-lead{padding:28px;border-radius:18px;background:linear-gradient(135deg,#103f36,#17644f);color:#fff;margin:20px 0}
+.heritage-war-lead h3{font-size:22px;line-height:1.35;margin:0 0 12px;max-width:700px}
+.heritage-war-lead p{font-size:13px;line-height:1.9;color:#d7e9e1;margin:0;max-width:900px}
+.heritage-source-inline{font-size:12px;color:#61766d;margin-top:20px}
+.heritage-source-inline a,.heritage-topic-card a,.heritage-project-card a,.heritage-royal-feature a{color:#a4752f;font-weight:800}
+.heritage-person-image{height:205px;background:linear-gradient(135deg,#e5eee8,#cdded4);display:grid;place-items:center;overflow:hidden}
+.heritage-person-image img{width:100%;height:100%;object-fit:cover;object-position:center 25%}
+.heritage-portrait-mark{font-size:42px;font-weight:900;color:#28634f;letter-spacing:5px}
+.heritage-yoruba-context{display:grid;grid-template-columns:minmax(180px,280px) 1fr;gap:22px;align-items:center;background:#f5f8f5;border:1px solid #e1e9e3;border-radius:17px;padding:18px;margin:26px 0}
+.heritage-yoruba-context img{width:100%;height:210px;object-fit:cover;border-radius:12px}
+.heritage-yoruba-context h3{font-size:20px;color:#174638;margin:9px 0}
+.heritage-yoruba-context p{font-size:12px;line-height:1.85;color:#66776e}
+.heritage-royal-feature{display:grid;grid-template-columns:minmax(180px,320px) 1fr;gap:24px;align-items:center;padding:20px;background:#f5f8f5;border:1px solid #e1e9e3;border-radius:18px;margin:20px 0}
+.heritage-royal-feature img{width:100%;height:270px;object-fit:cover;object-position:center 20%;border-radius:13px}
+.heritage-royal-feature small{font-size:9px;letter-spacing:1.5px;color:#b18443;font-weight:900}
+.heritage-royal-feature h3{font-size:23px;color:#16483a;margin:10px 0}
+.heritage-royal-feature p{font-size:12px;line-height:1.85;color:#63756c}
+.heritage-project-card{padding:21px;border:1px solid #e0eae4;border-radius:15px;background:#fff}
+.heritage-project-card h3{font-size:16px;color:#16483b;margin:8px 0}
+.heritage-project-card p{font-size:12px;line-height:1.8;color:#66776f}
+.heritage-project-status{display:inline-block;background:#fff4df;color:#89632d;padding:7px 9px;border-radius:20px;font-size:9px;font-weight:900;line-height:1.5}
+.heritage-development-intro h3{font-size:21px;color:#174b3d;margin:0}
+.heritage-development-needs{margin:28px 0}
+.heritage-development-needs h3{font-size:18px;color:#174b3d}
+.heritage-development-needs>div{display:flex;flex-wrap:wrap;gap:9px}
+.heritage-development-needs span{padding:9px 12px;border-radius:22px;background:#eaf3ed;color:#32614e;font-size:10px;font-weight:800}
+.heritage-upload-form{padding:22px;background:#f5f9f6;border:1px solid #dce8df;border-radius:18px;margin:20px 0 30px}
+.heritage-upload-title{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:18px}
+.heritage-upload-title h3{font-size:18px;color:#16483a;margin:0}
+.heritage-upload-title span{font-size:9px;font-weight:900;letter-spacing:1px;color:#98713c}
+.heritage-upload-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.heritage-upload-grid label{display:grid;gap:7px;font-size:11px;font-weight:800;color:#315b4b}
+.heritage-upload-grid input,.heritage-upload-grid textarea,.heritage-upload-grid select{width:100%;box-sizing:border-box;border:1px solid #d7e3da;border-radius:9px;padding:11px;background:#fff;color:#27463b;font:inherit;font-size:12px;min-height:42px}
+.heritage-upload-grid textarea{resize:vertical;line-height:1.6}
+.heritage-upload-grid label small{font-size:9px;color:#7a8c82;font-weight:500}
+.heritage-upload-wide{grid-column:1/-1}
+.heritage-consent{display:flex;gap:9px;align-items:flex-start;font-size:10px;line-height:1.6;color:#66786f;margin:16px 0}
+.heritage-consent input{margin-top:2px}
+.heritage-submit{border:0;border-radius:10px;background:#0e4c3e;color:#fff;padding:13px 18px;font-size:11px;font-weight:900;cursor:pointer}
+.heritage-submit:disabled{opacity:.6;cursor:wait}
+.heritage-upload-notice{font-size:11px;line-height:1.7;color:#315c49;background:#e8f2eb;border-radius:9px;padding:11px 13px}
+.heritage-gallery-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 0 14px}
+.heritage-gallery-heading h3{margin:0;color:#17483b;font-size:18px}
+.heritage-gallery-heading span{font-size:10px;color:#718279}
+.heritage-media-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.heritage-media-card{overflow:hidden;border:1px solid #e1e9e3;border-radius:14px;background:#fff}
+.heritage-media-card img,.heritage-media-card video{display:block;width:100%;height:190px;object-fit:cover;background:#102f28}
+.heritage-media-card>div{padding:14px}
+.heritage-media-card small,.heritage-media-card span{font-size:9px;color:#a0783d;font-weight:800}
+.heritage-media-card h4{font-size:14px;color:#19493c;margin:7px 0}
+.heritage-media-card p{font-size:11px;line-height:1.7;color:#68786f}
+.heritage-gallery-empty{padding:28px;text-align:center;border:1px dashed #cbdcd0;border-radius:14px;background:#f8faf8}
+.heritage-gallery-empty b{color:#17483b}
+.heritage-gallery-empty p{font-size:11px;color:#6b7b73}
+.heritage-centre-note button{margin-top:8px;border:0;background:#e8f1eb;color:#245d49;border-radius:9px;padding:10px 14px;font-size:10px;font-weight:900}
+@media(max-width:800px){.heritage-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.heritage-media-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.heritage-upload-title,.heritage-gallery-heading{align-items:flex-start;flex-direction:column}}
+@media(max-width:560px){.heritage-overview-grid,.heritage-media-grid,.heritage-upload-grid{grid-template-columns:1fr}.heritage-upload-wide{grid-column:auto}.heritage-yoruba-context,.heritage-royal-feature{grid-template-columns:1fr}.heritage-yoruba-context img{height:220px}.heritage-royal-feature img{height:300px}.heritage-story-chapter{grid-template-columns:42px 1fr;gap:12px}.heritage-story-number{width:40px;height:40px}.heritage-story-chapter:not(:last-child):before{left:19px;top:38px}.heritage-story-chapter h3{font-size:17px}.heritage-upload-form{padding:15px}.heritage-gallery-heading span{line-height:1.5}}
