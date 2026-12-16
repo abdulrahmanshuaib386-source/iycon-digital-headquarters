@@ -16,7 +16,7 @@ import "./auth/auth.css";
 const palaceImage = "/images/iwo-palace.svg";
 const commissioningImage = "/images/iycon-development-illustration.svg";
 const primaryLinks = ["Home", "Community", "Events", "Projects"];
-const secondaryLinks = ["Chat Rooms", "Executive Connect", "Executive Headquarters", "Executive Offices", "My Profile", "My Membership", "Departments", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support"];
+const secondaryLinks = ["Chat Rooms", "Executive Connect", "Executive Headquarters", "Executive Offices", "Member Directory", "My Profile", "My Membership", "Departments", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support"];
 
 function Icon({ name, size = 20 }) {
   const paths = {
@@ -103,6 +103,12 @@ function App() {
     {active === "Executive Headquarters" && <main className="dashboard executive-centre-page"><ExecutiveHeadquarters onBack={() => select("Home")} /></main>}
     {active === "Executive Offices" && <main className="dashboard executive-offices-page"><ExecutiveOffices onBack={() => select("Home")} /></main>}
     {active === "Executive Connect" && <main className="dashboard executive-connect-page"><ExecutiveConnect onBack={() => select("Home")} /></main>}
+    {active === "Sign In" && <SignIn onBack={() => select("Home")} onRegister={() => select("Register")} onForgot={() => select("Forgot Password")} onSignedIn={() => select("My Profile")} />}
+    {active === "Register" && <Register onBack={() => select("Home")} onSignIn={() => select("Sign In")} onRegistered={() => select("My Profile")} />}
+    {active === "Forgot Password" && <ForgotPassword onBack={() => select("Home")} onSignIn={() => select("Sign In")} />}
+    {active === "Member Directory" && <MemberDirectory onBack={() => select("Home")} onOpenProfile={(id) => { setProfileUserId(id); select("Member Profile"); }} />}
+    {active === "My Profile" && <MemberProfile onBack={() => select("Home")} />}
+    {active === "Member Profile" && <PublicProfile userId={profileUserId} onBack={() => select("Member Directory")} />}
     <footer className="dashboard-footer"><span className="footer-brand"><span className="footer-brand-icon"><Icon name="landmark" size={18}/></span><span>© {new Date().getFullYear()} Iwo Youth Community of Nigeria (IYCON)</span></span><span className="footer-motto">One Community. One Vision. One Organised Future.</span><button className="footer-help-button" onClick={() => select("Help & Support")}><span className="footer-help-icon"><Icon name="message" size={15}/></span>Help &amp; Support</button></footer>
     <nav className="mobile-bottom-nav">{[["Home","landmark"],["Community","users2"],["Events","calendar"],["Projects","folder"]].map(([label,icon],index)=><button key={label} onClick={()=>select(label)} className={active===label?"current":""}><span className={`mobile-nav-icon mobile-nav-icon-${index}`}><Icon name={icon} size={18}/></span>{label}</button>)}<button onClick={()=>setDrawerOpen(true)}><span className="mobile-nav-icon mobile-nav-icon-menu"><Icon name="menu" size={18}/></span>Menu</button></nav>
   </div>;
