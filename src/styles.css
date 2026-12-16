@@ -167,3 +167,58 @@
 .ex-notification-preview p{font-size:8px;line-height:1.7;color:#567695;margin:0}
 .ex-notification-preview>span{font-size:7px;color:#9a8a70}
 @media(max-width:700px){.ex-tech-console{padding:14px}.ex-tech-console-head{align-items:flex-start;flex-direction:column}.ex-tech-grid{grid-template-columns:1fr 1fr}.ex-tech-grid article{min-height:100px}.ex-activity-strip{align-items:flex-start;flex-direction:column}.ex-notification-preview{padding:12px}}
+
+
+/* IYCON Executive Meeting Space */
+.ex-meeting-launch{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:15px 0;padding:17px 19px;background:#fff;border:1px solid #dfe8f1;border-radius:13px}
+.ex-meeting-launch h2{font:800 18px Manrope;color:#1e4265;margin:5px 0}
+.ex-meeting-launch p{font-size:9px;color:#8091a4;margin:0}
+.ex-meeting-launch>button{border:0;border-radius:9px;background:#1d5d96;color:#fff;padding:11px 15px;font-size:9px;font-weight:900;white-space:nowrap}
+.ex-meeting-room{margin:15px 0 22px}
+.ex-meeting-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:23px 25px;border-radius:14px;background:linear-gradient(115deg,#102c4e,#205d91);color:#fff}
+.ex-meeting-hero>div:first-child>span{font-size:8px;font-weight:900;letter-spacing:1.5px;color:#b9d5ee}
+.ex-meeting-hero h2{font:800 25px Manrope;margin:8px 0}
+.ex-meeting-hero p{font-size:10px;line-height:1.7;color:#e0ebf5;margin:0;max-width:520px}
+.ex-meeting-mark{width:78px;height:78px;flex:0 0 78px;border:1px solid #ffffff70;border-radius:50%;display:grid;place-content:center;text-align:center;font:900 15px Manrope}
+.ex-meeting-mark small{font:700 6px "DM Sans";letter-spacing:1px;margin-top:3px}
+.ex-meeting-guidance{padding:13px 16px;margin:11px 0 14px;background:#eef5fb;border:1px solid #dbe8f4;border-radius:10px}
+.ex-meeting-guidance b{font-size:9px;color:#315d83}
+.ex-meeting-guidance p{font-size:8px;line-height:1.7;color:#748ba1;margin:5px 0 0}
+.ex-meeting-columns{display:grid;grid-template-columns:minmax(260px,.82fr) minmax(0,1.18fr);gap:13px;align-items:start}
+.ex-meeting-create,.ex-meeting-list{padding:17px;background:#fff;border:1px solid #e0e8f0;border-radius:12px}
+.ex-meeting-create h3,.ex-meeting-list h3{font:800 15px Manrope;color:#294b6b;margin:6px 0 14px}
+.ex-meeting-create form{display:flex;flex-direction:column;gap:10px}
+.ex-meeting-create label{display:flex;flex-direction:column;gap:5px;font-size:8px;font-weight:800;color:#637d97}
+.ex-meeting-create input,.ex-meeting-create select,.ex-meeting-create textarea{width:100%;min-width:0;border:1px solid #dce5ee;border-radius:8px;padding:10px;font:10px "DM Sans",sans-serif;color:#355574;background:#fff;outline:none}
+.ex-meeting-create textarea{resize:vertical;line-height:1.6}
+.ex-meeting-form-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.ex-meeting-create form>button{border:0;border-radius:8px;background:#1d5d96;color:#fff;padding:11px 13px;font-size:9px;font-weight:900}
+.ex-meeting-notice{padding:9px;background:#fff7e9;border-radius:8px;color:#89672f;font-size:8px;line-height:1.6}
+.ex-meeting-list-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ex-meeting-list-head h3{margin-bottom:0}
+.ex-meeting-list-head>b{font-size:7px;letter-spacing:.8px;color:#6887a5;background:#edf4fb;padding:7px 9px;border-radius:20px}
+.ex-meeting-empty{display:flex;align-items:center;flex-direction:column;text-align:center;padding:26px 10px;margin-top:14px;border:1px dashed #d8e3ed;border-radius:10px;background:#f9fbfd}
+.ex-meeting-empty>span{font-size:25px;color:#6b94b8}
+.ex-meeting-empty>b{font-size:9px;color:#526f8a;margin-top:8px}
+.ex-meeting-empty p{font-size:8px;color:#91a0af;margin:5px 0 0}
+.ex-meeting-card{display:flex;align-items:flex-start;gap:11px;padding:13px 0;border-bottom:1px solid #edf1f5}
+.ex-meeting-date{width:48px;flex:0 0 48px;padding:8px 4px;text-align:center;border-radius:9px;background:#edf4fb;color:#2d679c}
+.ex-meeting-date b{display:block;font:800 18px Manrope}
+.ex-meeting-date small{font-size:7px}
+.ex-meeting-details{flex:1;min-width:0}
+.ex-meeting-details>span{font-size:7px;font-weight:900;letter-spacing:.7px;color:#7892aa;text-transform:uppercase}
+.ex-meeting-details h4{font:800 11px Manrope;color:#315574;margin:4px 0}
+.ex-meeting-details>p{font-size:8px;color:#8394a5;margin:0}
+.ex-meeting-details details{margin-top:8px}
+.ex-meeting-details summary{font-size:8px;font-weight:800;color:#346b9e;cursor:pointer}
+.ex-agenda-text{white-space:pre-wrap;font-size:8px;line-height:1.7;color:#72879c;background:#f7f9fc;padding:9px;border-radius:7px}
+.ex-meeting-status{font-size:7px;font-weight:900;color:#28815d;background:#e7f6ee;padding:6px 8px;border-radius:20px;white-space:nowrap}
+.ex-meeting-records{margin-top:17px;padding-top:14px;border-top:1px solid #e9eef3}
+.ex-meeting-records h4{font:800 11px Manrope;color:#315574;margin:0 0 8px}
+.ex-meeting-records>div{display:flex;align-items:center;gap:9px;padding:8px 0}
+.ex-meeting-records>div>span{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:#edf4fb;color:#346b9e}
+.ex-meeting-records p{display:flex;flex-direction:column;gap:3px;margin:0}
+.ex-meeting-records b{font-size:8px;color:#496783}
+.ex-meeting-records small{font-size:7px;color:#8a9aab}
+.ex-meeting-footnote{margin-top:12px;padding:10px 12px;border-left:3px solid #d6a24c;background:#fff8eb;border-radius:7px;color:#8a795d;font-size:8px;line-height:1.7}
+@media(max-width:700px){.ex-meeting-launch{align-items:flex-start;flex-direction:column}.ex-meeting-launch>button{width:100%}.ex-meeting-hero{padding:19px}.ex-meeting-hero h2{font-size:21px}.ex-meeting-mark{width:62px;height:62px;flex-basis:62px;font-size:12px}.ex-meeting-columns{grid-template-columns:1fr}.ex-meeting-create,.ex-meeting-list{padding:14px}.ex-meeting-card{gap:8px}.ex-meeting-status{font-size:6px}}
