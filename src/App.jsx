@@ -90,8 +90,8 @@ function App() {
     {active === "Cultural Heritage" && <main className="dashboard heritage-centre-page"><CulturalHeritage onBack={() => select("Home")} /></main>}
     {active === "Constitution & Governance" && <main className="dashboard constitution-centre-page"><ConstitutionCentre onBack={() => select("Home")} /></main>}
     {active === "Community" && <main className="dashboard chatrooms-centre-page"><ChatRooms onBack={() => select("Home")} /></main>}
-    <footer className="dashboard-footer"><span>© {new Date().getFullYear()} Iwo Youth Community of Nigeria (IYCON)</span><span>One Community. One Vision. One Organised Future.</span><button onClick={() => select("Help & Support")}>Help & Support</button></footer>
-    <nav className="mobile-bottom-nav">{[["Home","⌂"],["Community","◎"],["Events","▦"],["Projects","◇"]].map(([label,icon])=><button key={label} onClick={()=>select(label)} className={active===label?"current":""}><span>{icon}</span>{label}</button>)}<button onClick={()=>setDrawerOpen(true)}><Icon name="menu" size={17}/>Menu</button></nav>
+    <footer className="dashboard-footer"><span className="footer-brand"><span className="footer-brand-icon"><Icon name="landmark" size={18}/></span><span>© {new Date().getFullYear()} Iwo Youth Community of Nigeria (IYCON)</span></span><span className="footer-motto">One Community. One Vision. One Organised Future.</span><button className="footer-help-button" onClick={() => select("Help & Support")}><span className="footer-help-icon"><Icon name="message" size={15}/></span>Help &amp; Support</button></footer>
+    <nav className="mobile-bottom-nav">{[["Home","landmark"],["Community","users2"],["Events","calendar"],["Projects","folder"]].map(([label,icon],index)=><button key={label} onClick={()=>select(label)} className={active===label?"current":""}><span className={`mobile-nav-icon mobile-nav-icon-${index}`}><Icon name={icon} size={18}/></span>{label}</button>)}<button onClick={()=>setDrawerOpen(true)}><span className="mobile-nav-icon mobile-nav-icon-menu"><Icon name="menu" size={18}/></span>Menu</button></nav>
   </div>;
 }
 export default App;
