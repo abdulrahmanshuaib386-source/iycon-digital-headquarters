@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import CulturalHeritage from "./CulturalHeritage.jsx";
 import ConstitutionCentre from "./ConstitutionCentre.jsx";
 import ChatRooms from "./ChatRooms.jsx";
@@ -42,15 +42,31 @@ function Icon({ name, size = 20 }) {
 }
 
 function App() {
+  const routeName = () => {
+    const slug = window.location.hash.replace(/^#\/?/, "");
+    if (!slug) return "Home";
+    const value = decodeURIComponent(slug).replace(/-/g, " ").toLowerCase();
+    const routes = ["Home", "Community", "Events", "Projects", "Chat Rooms", "Meeting Centre", "Executive Connect", "Executive Headquarters", "Executive Offices", "Member Directory", "My Profile", "My Membership", "Departments", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support", "Sign In", "Register", "Forgot Password", "Notifications"];
+    return routes.find(item => item.toLowerCase() === value) || "Home";
+  };
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [active, setActive] = useState("Home");
+  const [active, setActive] = useState(routeName);
   const [track, setTrack] = useState("Iwo Anthem");
-  const [playing, setPlaying] = useState(false);\n  const [profileUserId, setProfileUserId] = useState(null);
+  const [playing, setPlaying] = useState(false);
+  const [profileUserId, setProfileUserId] = useState(null);
+
+  useEffect(() => {
+    const syncRoute = () => setActive(routeName());
+    window.addEventListener("hashchange", syncRoute);
+    return () => window.removeEventListener("hashchange", syncRoute);
+  }, []);
+
   const select = (item) => {
     setActive(item);
     setDrawerOpen(false);
-    if (item === "Home" || item === "Cultural Heritage" || item === "Constitution & Governance" || item === "Community") window.scrollTo({ top: 0, behavior: "smooth" });
-    else document.getElementById("dashboard-content")?.scrollIntoView({ behavior: "smooth" });
+    const slug = item.toLowerCase().replace(/\s+/g, "-");
+    if (window.location.hash !== `#/${slug}`) window.location.hash = `/${slug}`;
+    window.scrollTo({ top: 0, behavior: "auto" });
   };
   const quick = [
     ["Chat Rooms", "message", "Chat Rooms"], ["Meeting Centre", "calendar", "Meeting Centre"], ["Make Payment", "wallet", "Finance"],
