@@ -1,6 +1,7 @@
 import { useState } from "react";
 import CulturalHeritage from "./CulturalHeritage.jsx";
 import ConstitutionCentre from "./ConstitutionCentre.jsx";
+import ChatRooms from "./ChatRooms.jsx";
 
 const palaceImage = "https://live.staticflickr.com/5093/5416283347_b3f7b12936_o.jpg";
 const commissioningImage = "https://citymirrornews.com/wp-content/uploads/2026/02/IMG-20260203-WA0021.jpg";
@@ -37,7 +38,7 @@ function App() {
   const select = (item) => {
     setActive(item);
     setDrawerOpen(false);
-    if (item === "Home" || item === "Cultural Heritage" || item === "Constitution & Governance") window.scrollTo({ top: 0, behavior: "smooth" });
+    if (item === "Home" || item === "Cultural Heritage" || item === "Constitution & Governance" || item === "Community") window.scrollTo({ top: 0, behavior: "smooth" });
     else document.getElementById("dashboard-content")?.scrollIntoView({ behavior: "smooth" });
   };
   const quick = [
@@ -59,7 +60,7 @@ function App() {
       <p className="drawer-label">MEMBER SERVICES</p>{secondaryLinks.map(item => <button key={item} className="drawer-link" onClick={() => select(item)}>{item}<b>›</b></button>)}
       <div className="drawer-note">Institutional access <small>Settings and sign-out options will be available after secure authentication is connected.</small></div>
     </aside>
-    <main id="home" className="dashboard" style={{ display: active === "Cultural Heritage" || active === "Constitution & Governance" ? "none" : undefined }}>
+    <main id="home" className="dashboard" style={{ display: active === "Cultural Heritage" || active === "Constitution & Governance" || active === "Community" ? "none" : undefined }}>
       <section className="hero-banner">
         <img src={palaceImage} alt="Entrance to the Oluwo Palace in Iwo" className="hero-photo"/>
         <div className="hero-shade"/>
@@ -88,6 +89,7 @@ function App() {
     </main>
     {active === "Cultural Heritage" && <main className="dashboard heritage-centre-page"><CulturalHeritage onBack={() => select("Home")} /></main>}
     {active === "Constitution & Governance" && <main className="dashboard constitution-centre-page"><ConstitutionCentre onBack={() => select("Home")} /></main>}
+    {active === "Community" && <main className="dashboard chatrooms-centre-page"><ChatRooms onBack={() => select("Home")} /></main>}
     <footer className="dashboard-footer"><span>© {new Date().getFullYear()} Iwo Youth Community of Nigeria (IYCON)</span><span>One Community. One Vision. One Organised Future.</span><button onClick={() => select("Help & Support")}>Help & Support</button></footer>
     <nav className="mobile-bottom-nav">{[["Home","⌂"],["Community","◎"],["Events","▦"],["Projects","◇"]].map(([label,icon])=><button key={label} onClick={()=>select(label)} className={active===label?"current":""}><span>{icon}</span>{label}</button>)}<button onClick={()=>setDrawerOpen(true)}><Icon name="menu" size={17}/>Menu</button></nav>
   </div>;
