@@ -97,3 +97,25 @@
 .top-link.selected .top-link-icon{box-shadow:0 3px 9px #19385828}
 .hero-art-label{position:absolute;left:20px;bottom:14px;z-index:2;padding:6px 9px;border-radius:20px;background:#102e55c9;color:#fff;font-size:7px;font-weight:900;letter-spacing:1px}
 @media(max-width:900px){.top-link-icon{width:22px;height:22px}}
+
+/* Attractive branded footer and colourful mobile navigation icons */
+.dashboard-footer{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.footer-brand{display:inline-flex;align-items:center;gap:9px}
+.footer-brand-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;color:#fff;background:linear-gradient(135deg,#174c85,#438ed1);box-shadow:0 4px 10px #174c8525}
+.footer-motto{font-weight:700;letter-spacing:.15px}
+.footer-help-button{display:inline-flex!important;align-items:center;gap:8px;border:1px solid #dce8f5!important;border-radius:22px!important;padding:8px 13px!important;background:#f7faff!important;color:#245b91!important;font-weight:750;transition:all .18s ease}
+.footer-help-button:hover{background:#eaf3ff!important;transform:translateY(-2px)}
+.footer-help-icon{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#d85b83,#f29ab3)}
+.mobile-nav-icon{width:31px;height:31px;border-radius:10px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#347bc4,#69a9e8);box-shadow:0 3px 8px #183b5d20}
+.mobile-nav-icon-1{background:linear-gradient(135deg,#119b8c,#55c9b6)}
+.mobile-nav-icon-2{background:linear-gradient(135deg,#d58a2b,#f2bf63)}
+.mobile-nav-icon-3{background:linear-gradient(135deg,#805bc4,#b08ee7)}
+.mobile-nav-icon-menu{background:linear-gradient(135deg,#d45d82,#ee9bb5)}
+.mobile-bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.mobile-bottom-nav button.current .mobile-nav-icon{outline:2px solid #9fc7f1;outline-offset:2px;transform:translateY(-2px)}
+@media(max-width:680px){
+ .dashboard-footer{justify-content:center;text-align:center;gap:10px;padding-bottom:76px}
+ .footer-brand{justify-content:center;width:100%}
+ .footer-motto{width:100%;font-size:10px}
+ .footer-help-button{margin:0 auto}
+}
