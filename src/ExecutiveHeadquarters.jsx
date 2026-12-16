@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import "./ExecutiveHeadquarters.css";
 import "./ExecutivePremium.css";
 import ExecutiveOffices from "./executive/ExecutiveOffices";
 
