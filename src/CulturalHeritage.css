@@ -102,3 +102,5 @@
 .heritage-centre-note button{margin-top:8px;border:0;background:#e8f1eb;color:#245d49;border-radius:9px;padding:10px 14px;font-size:10px;font-weight:900}
 @media(max-width:800px){.heritage-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.heritage-media-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.heritage-upload-title,.heritage-gallery-heading{align-items:flex-start;flex-direction:column}}
 @media(max-width:560px){.heritage-overview-grid,.heritage-media-grid,.heritage-upload-grid{grid-template-columns:1fr}.heritage-upload-wide{grid-column:auto}.heritage-yoruba-context,.heritage-royal-feature{grid-template-columns:1fr}.heritage-yoruba-context img{height:220px}.heritage-royal-feature img{height:300px}.heritage-story-chapter{grid-template-columns:42px 1fr;gap:12px}.heritage-story-number{width:40px;height:40px}.heritage-story-chapter:not(:last-child):before{left:19px;top:38px}.heritage-story-chapter h3{font-size:17px}.heritage-upload-form{padding:15px}.heritage-gallery-heading span{line-height:1.5}}
+
+.heritage-image-credit{display:inline-block;margin-top:5px;color:#9a7138;font-size:10px;font-weight:800;text-decoration:underline}
