@@ -14,7 +14,7 @@ const OFFICE_DATA = [
   ["Director of Organisation","Coordination, mobilisation and operational planning","Operations"],
   ["Director of Culture & Heritage","Iwo heritage, cultural programmes and identity","Culture"],
   ["Director of Projects & Development","Project proposals, delivery and progress reporting","Development"],
-  ["Software and Development Officer","Digital headquarters, software development, technical operations and system support","Technology"],
+  ["Software & Development Officer","Digital headquarters, software development, technical operations and system support","Technology"],
   ["Auditor","Independent review, controls and audit reporting","Audit"]
 ];
 
@@ -34,7 +34,7 @@ export default function ExecutiveOffices({ onBack }) {
   const [activeModule, setActiveModule] = useState("Overview");
   const [search, setSearch] = useState("");
   const [group, setGroup] = useState("All offices");
-  const [officeholders, setOfficeholders] = useState({});
+  const [officeholders, setOfficeholders] = useState({13:{name:"AbdulRahman Shuaib",status:"Confirmed"}});
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState({name:"",email:"",status:"Pending appointment"});
   const offices = useMemo(() => OFFICE_DATA.map(([title,responsibility,department],index) => ({
@@ -77,7 +77,7 @@ export default function ExecutiveOffices({ onBack }) {
         <span className="iy-office-dept">{office.department.toUpperCase()}</span><h3>{office.title}</h3><p>{office.responsibility}</p>
         <div className="iy-office-card-foot"><span className="iy-office-avatar">{office.name?office.name.trim().charAt(0).toUpperCase():"＋"}</span><span><b>{office.name||"Officeholder not entered"}</b><small>{office.name?office.email||"Email not entered":"Awaiting approved appointment"}</small></span><i>→</i></div>
       </button>)}</div>
-      <p className="iy-office-disclaimer">The 14 entries are a proposed working directory. Confirm titles and mandates against the adopted Constitution and formally approved structure before appointments are recorded.</p>
+      <p className="iy-office-disclaimer">The Software & Development Officer appointment is reflected in this directory as confirmed. The officeholder display is currently a frontend record; account-linked assignment and workspace permissions still need to be saved and enforced through Supabase.</p>
     </> : <>
       <button className="iy-office-back" onClick={()=>setSelected(null)}>← All executive offices</button>
       <div className="iy-office-workspace-head"><div><span className="iy-office-eyebrow">{selected.department.toUpperCase()} • OFFICIAL WORKSPACE</span><h2>{selected.title}</h2><p>{selected.responsibility}</p></div><span className={selected.name?"iy-office-filled":"iy-office-vacant"}>{selected.status||"Vacant"}</span></div>
