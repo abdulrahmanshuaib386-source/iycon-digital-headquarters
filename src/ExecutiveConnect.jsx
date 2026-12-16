@@ -83,11 +83,17 @@ export default function ExecutiveConnect({ onBack }) {
   const startConversation=async()=>{
     if(!selectedOffice||!subject.trim())return;
     setNotice("");
-    const {data,error}=await supabase.from("executive_contact_threads").upsert({
+    const {data:existing,error:lookupError}=await supabase.from("executive_contact_threads")
+      .select("*").eq("office_id",selectedOffice.id).eq("member_id",user.id)
+      .eq("subject",subject.trim()).maybeSingle();
+    if(lookupError){setNotice(lookupError.message);return;}
+    if(existing){setSelectedThread(existing);return;}
+    const {data,error}=await supabase.from("executive_contact_threads").insert({
       office_id:selectedOffice.id,member_id:user.id,subject:subject.trim()
-    },{onConflict:"office_id,member_id,subject"}).select().single();
+    }).select().single();
     if(error){setNotice(error.message);return;}
-    await loadThreads(user.id);setSelectedThread(data);
+    setSelectedThread(data);
+    await loadThreads(user.id);
   };
 
   const sendMessage=async()=>{
