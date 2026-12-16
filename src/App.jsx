@@ -2,6 +2,7 @@ import { useState } from "react";
 import CulturalHeritage from "./CulturalHeritage.jsx";
 import ConstitutionCentre from "./ConstitutionCentre.jsx";
 import ChatRooms from "./ChatRooms.jsx";
+import MeetingCentre from "./MeetingCentre.jsx";
 import ExecutiveHeadquarters from "./ExecutiveHeadquarters.jsx";
 import ExecutiveOffices from "./executive/ExecutiveOffices.jsx";
 import ExecutiveConnect from "./ExecutiveConnect.jsx";
@@ -16,7 +17,7 @@ import "./auth/auth.css";
 const palaceImage = "/images/iwo-palace.svg";
 const commissioningImage = "/images/iycon-development-illustration.svg";
 const primaryLinks = ["Home", "Community", "Events", "Projects"];
-const secondaryLinks = ["Chat Rooms", "Executive Connect", "Executive Headquarters", "Executive Offices", "Member Directory", "My Profile", "My Membership", "Departments", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support"];
+const secondaryLinks = ["Chat Rooms", "Meeting Centre", "Executive Connect", "Executive Headquarters", "Executive Offices", "Member Directory", "My Profile", "My Membership", "Departments", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support"];
 
 function Icon({ name, size = 20 }) {
   const paths = {
@@ -52,7 +53,7 @@ function App() {
     else document.getElementById("dashboard-content")?.scrollIntoView({ behavior: "smooth" });
   };
   const quick = [
-    ["Chat Rooms", "message", "Chat Rooms"], ["Make Payment", "wallet", "Finance"],
+    ["Chat Rooms", "message", "Chat Rooms"], ["Meeting Centre", "calendar", "Meeting Centre"], ["Make Payment", "wallet", "Finance"],
     ["Submit Project", "folder", "Projects"], ["IYCON Voice", "megaphone", "IYCON Voice"],
     ["View Documents", "file", "Documents"], ["Our Gallery", "image", "Cultural Heritage"], ["Constitution & Governance", "landmark", "Constitution & Governance"]
   ];
@@ -70,7 +71,7 @@ function App() {
       <p className="drawer-label">MEMBER SERVICES</p>{secondaryLinks.map(item => <button key={item} className="drawer-link" onClick={() => select(item)}><span className={`drawer-icon drawer-icon-${secondaryLinks.indexOf(item)%8}`}><Icon name={({"Executive Headquarters":"landmark","Executive Offices":"landmark","Executive Connect":"message","My Profile":"users","My Membership":"users2","Departments":"landmark","Finance":"wallet","IYCON Voice":"megaphone","Cultural Heritage":"image","Constitution & Governance":"file","Design & Graphics":"image","Documents":"file","Reports":"calendar","Settings":"zap","Help & Support":"message"})[item] || "file"} size={17}/></span><span className="drawer-link-label">{item}</span><b>›</b></button>)}
       <div className="drawer-note">Institutional access <small>Settings and sign-out options will be available after secure authentication is connected.</small></div>
     </aside>
-    <main id="home" className="dashboard" style={{ display: active === "Cultural Heritage" || active === "Constitution & Governance" || active === "Community" || active === "Chat Rooms" || active === "Executive Headquarters" || active === "Executive Offices" || active === "Executive Connect" || ["Sign In","Register","Forgot Password","Member Directory","My Profile","Member Profile"].includes(active) ? "none" : undefined }}>
+    <main id="home" className="dashboard" style={{ display: active === "Cultural Heritage" || active === "Constitution & Governance" || active === "Community" || active === "Chat Rooms" || active === "Meeting Centre" || active === "Executive Headquarters" || active === "Executive Offices" || active === "Executive Connect" || ["Sign In","Register","Forgot Password","Member Directory","My Profile","Member Profile"].includes(active) ? "none" : undefined }}>
       <section className="hero-banner">
         <img src={palaceImage} alt="Illustrative architectural artwork inspired by the Oluwo Palace in Iwo" className="hero-photo"/><span className="hero-art-label">IWOLAND HERITAGE · ILLUSTRATIVE ARTWORK</span>
         <div className="hero-shade"/>
@@ -99,6 +100,7 @@ function App() {
     </main>
     {active === "Cultural Heritage" && <main className="dashboard heritage-centre-page"><CulturalHeritage onBack={() => select("Home")} /></main>}
     {active === "Constitution & Governance" && <main className="dashboard constitution-centre-page"><ConstitutionCentre onBack={() => select("Home")} /></main>}
+    {active === "Meeting Centre" && <main className="dashboard meeting-centre-page"><MeetingCentre onBack={() => select("Home")} /></main>}
     {(active === "Community" || active === "Chat Rooms") && <main className="dashboard chatrooms-centre-page"><ChatRooms onBack={() => select("Home")} /></main>}
     {active === "Executive Headquarters" && <main className="dashboard executive-centre-page"><ExecutiveHeadquarters onBack={() => select("Home")} /></main>}
     {active === "Executive Offices" && <main className="dashboard executive-offices-page"><ExecutiveOffices onBack={() => select("Home")} /></main>}
