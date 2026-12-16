@@ -117,7 +117,7 @@ OGO ADULAWO`}
 ];
 
 export default function CulturalHeritage({ onBack }) {
- const [page,setPage]=useState("overview");
+ const [page,setPage]=useState(()=>new URLSearchParams(window.location.search).get("heritage")||"overview");
  const [selected,setSelected]=useState("iwo");
  const [query,setQuery]=useState("");
  const [category,setCategory]=useState("All");
@@ -128,9 +128,11 @@ export default function CulturalHeritage({ onBack }) {
  const [form,setForm]=useState({title:"",caption:"",location:"",date:"",category:"Historical photograph",credit:"",source_url:""});
  const [file,setFile]=useState(null);
  const active=collections.find(item=>item.id===selected)||collections[0];
+ const navigateHeritage=(next)=>{setPage(next);const url=new URL(window.location.href);if(next==="overview")url.searchParams.delete("heritage");else url.searchParams.set("heritage",next);window.history.pushState({heritage:next},"",url);setNotice("");window.scrollTo({top:0,behavior:"smooth"});};
  const categories=["All",...new Set(people.map(person=>person.category))];
  const filteredPeople=useMemo(()=>people.filter(person=>(category==="All"||person.category===category)&&(person.name+" "+person.role+" "+person.summary).toLowerCase().includes(query.toLowerCase())),[category,query]);
 
+ useEffect(()=>{const sync=()=>setPage(new URLSearchParams(window.location.search).get("heritage")||"overview");window.addEventListener("popstate",sync);return()=>window.removeEventListener("popstate",sync);},[]);
  useEffect(()=>{if(page!=="gallery"||!supabase)return;let alive=true;(async()=>{setLoadingMedia(true);const {data,error}=await supabase.from("cultural_heritage_submissions").select("id,title,caption,location,captured_at,category,media_path,media_type,credit,source_url,created_at").eq("status","approved").order("created_at",{ascending:false});if(!alive)return;if(error){setNotice("Gallery records could not be loaded. Apply the Cultural Heritage database migration and check access policies.");setMedia([]);}else{const rows=await Promise.all((data||[]).map(async row=>{const {data:signed}=await supabase.storage.from("cultural-heritage").createSignedUrl(row.media_path,3600);return {...row,url:signed?.signedUrl||""};}));if(alive)setMedia(rows);}setLoadingMedia(false);})();return()=>{alive=false};},[page]);
 
  const submitMedia=async e=>{e.preventDefault();setNotice("");if(!supabase){setNotice("Supabase is not configured. Contact the IYCON administrator.");return;}if(!file){setNotice("Choose a photograph or video first.");return;}if(file.size>50*1024*1024){setNotice("The selected file is larger than 50 MB.");return;}setUploading(true);try{const {data:{user}}=await supabase.auth.getUser();if(!user)throw new Error("Please sign in again before submitting.");const ext=file.name.split(".").pop()?.toLowerCase()||"bin";const path=user.id+"/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;const {error:uploadError}=await supabase.storage.from("cultural-heritage").upload(path,file,{upsert:false,contentType:file.type});if(uploadError)throw uploadError;const {error:insertError}=await supabase.from("cultural_heritage_submissions").insert({submitted_by:user.id,title:form.title.trim(),caption:form.caption.trim(),location:form.location.trim()||null,captured_at:form.date||null,category:form.category,media_path:path,media_type:file.type.startsWith("video/")?"video":"image",credit:form.credit.trim()||null,source_url:form.source_url.trim()||null,status:"pending"});if(insertError){await supabase.storage.from("cultural-heritage").remove([path]);throw insertError;}setForm({title:"",caption:"",location:"",date:"",category:"Historical photograph",credit:"",source_url:""});setFile(null);e.target.reset();setNotice("Your contribution has been submitted for editorial review. It will appear in the gallery only after approval.");}catch(error){setNotice(error.message||"Upload failed. Please try again.");}finally{setUploading(false);}};
@@ -144,14 +146,14 @@ export default function CulturalHeritage({ onBack }) {
    <h1>{page==="overview"?"Iwo: Our History, Identity & Future":pageTitle}</h1>
    <p>A carefully sourced archive of Iwo town and Iwoland — its beginnings, people, royal institution, culture, landmarks and development.</p>
   </div>
-  <nav className="heritage-page-nav" aria-label="Cultural Heritage pages">{pages.map(([id,label])=><button key={id} className={page===id?"active":""} onClick={()=>{setPage(id);setNotice("");window.scrollTo({top:0,behavior:"smooth"});}}>{label}<span>↗</span></button>)}</nav>
+  <nav className="heritage-page-nav" aria-label="Cultural Heritage pages">{pages.map(([id,label])=><button key={id} className={page===id?"active":""} onClick={()=>navigateHeritage(id)}>{label}<span>↗</span></button>)}</nav>
 
   {page==="overview"&&<>
    <div className="heritage-feature-grid">
     <article className="heritage-feature-main heritage-iwo-feature"><img src="https://pbs.twimg.com/media/GUxO9f2WQAAvWzl.jpg" alt="Road infrastructure work in Iwo, Osun State" /><div className="heritage-feature-overlay"><span>THE STORY OF IWOLAND</span><h2>Rooted in history. Moving towards tomorrow.</h2><p>From the stories of settlement to the people building Iwo's next chapter.</p></div></article>
     <article className="heritage-feature-side"><span className="heritage-side-mark">ÌWÒ</span><span className="heritage-centre-kicker">OUR MEMORY, OUR RESPONSIBILITY</span><h2>History is more than names. It is the story of a people.</h2><p>Explore the journeys, conflicts, institutions, enterprise and everyday lives that shaped Iwo.</p><div className="heritage-stats"><div><b>01</b><small>Origins</small></div><div><b>02</b><small>People</small></div><div><b>03</b><small>Future</small></div></div></article>
    </div>
-   <div className="heritage-overview-grid">{pages.slice(1).map(([id,label],i)=><button key={id} onClick={()=>setPage(id)} className="heritage-overview-card"><span>{String(i+1).padStart(2,"0")}</span><b>{label}</b><small>Explore this chapter</small><strong>→</strong></button>)}</div>
+   <div className="heritage-overview-grid">{pages.slice(1).map(([id,label],i)=><button key={id} onClick={()=>navigateHeritage(id)} className="heritage-overview-card"><span>{String(i+1).padStart(2,"0")}</span><b>{label}</b><small>Explore this chapter</small><strong>→</strong></button>)}</div>
    <div className="heritage-editorial-note"><b>Our editorial promise</b><p>We distinguish documented facts from oral traditions, government announcements from verified delivery, and historical photographs from illustrative artwork. This is a history of Iwo and Iwoland — not a general history of Ile-Ife.</p></div>
   </>}
 
