@@ -10,6 +10,6 @@
 .heritage-topic-card a{display:inline-block;margin-top:10px;color:#197057;font-size:9px;font-weight:900;text-decoration:none}
 .heritage-person-copy em{display:block;margin-top:9px;color:#9a783e;font-size:9px;font-style:normal;line-height:1.5}
 .heritage-portrait-pending{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(circle at 50% 35%,#e6f0e9 0,#d6e5dc 55%,#c7d9ce 100%);color:#286b58}
-.heritage-portrait-pending .heritage-portrait-mark{display:grid;place-items:center;width:78px;height:78px;border:1px solid #a9c5b5;border-radius:50%;font:800 28px Manrope;color:#286b58;background:#ffffff70}
+.heritage-portrait-pending .heritage-portrait-mark{position:static;display:grid;place-items:center;width:78px;height:78px;border:1px solid #a9c5b5;border-radius:50%;font:800 28px Manrope;color:#286b58;background:#ffffff70}
 .heritage-portrait-pending small{font-size:8px;font-weight:900;letter-spacing:1.2px}
 @media(max-width:600px){.heritage-history-grid{grid-template-columns:1fr}}
