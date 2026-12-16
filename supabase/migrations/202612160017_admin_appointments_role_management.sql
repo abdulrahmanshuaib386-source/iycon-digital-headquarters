@@ -68,9 +68,13 @@ begin
   on conflict (role_key) do update set role_name=excluded.role_name
   returning id into v_role;
   if v_role is null then select id into v_role from public.platform_roles where role_key='super_admin'; end if;
-  insert into public.user_role_assignments(user_id,role_id,scope_type,scope_id,assigned_by)
-  values (v_user,v_role,'global',null,v_user)
-  on conflict do nothing;
+  if not exists (
+    select 1 from public.user_role_assignments
+    where user_id=v_user and role_id=v_role and scope_type='global' and scope_id is null and revoked_at is null
+  ) then
+    insert into public.user_role_assignments(user_id,role_id,scope_type,scope_id,assigned_by)
+    values (v_user,v_role,'global',null,v_user);
+  end if;
   insert into public.administration_audit_events(actor_id,action,target_user_id,details)
   values(v_user,'initial_super_admin_bootstrap',v_user,jsonb_build_object('email','abdulrahmanshuaib386@gmail.com'));
   return jsonb_build_object('success',true,'role','super_admin');
@@ -134,6 +138,7 @@ begin
     when 'director_organisation' then 'director_organisation'
     when 'director_culture_heritage' then 'director_culture_heritage'
     when 'director_projects_development' then 'director_projects_development'
+    when 'director_ict_digital_operations' then 'director_ict_digital_operations'
     when 'auditor' then 'auditor'
     else null end;
   if v_role_key is not null then
@@ -143,8 +148,13 @@ begin
       on conflict(role_key) do update set role_name=excluded.role_name
       returning id into v_role;
       if v_role is null then select id into v_role from public.platform_roles where role_key=v_role_key; end if;
-      insert into public.user_role_assignments(user_id,role_id,scope_type,scope_id,assigned_by)
-      values(a.appointee_user_id,v_role,'global',null,auth.uid());
+      if not exists (
+        select 1 from public.user_role_assignments
+        where user_id=a.appointee_user_id and role_id=v_role and scope_type='global' and scope_id is null and revoked_at is null
+      ) then
+        insert into public.user_role_assignments(user_id,role_id,scope_type,scope_id,assigned_by)
+        values(a.appointee_user_id,v_role,'global',null,auth.uid());
+      end if;
     else
       update public.user_role_assignments ura set revoked_at=now()
       from public.platform_roles pr
@@ -170,8 +180,13 @@ begin
   on conflict(role_key) do update set role_name=excluded.role_name
   returning id into v_role;
   if v_role is null then select id into v_role from public.platform_roles where role_key=lower(trim(p_role_key)); end if;
-  insert into public.user_role_assignments(user_id,role_id,scope_type,scope_id,assigned_by)
-  values(v_user,v_role,'global',null,auth.uid());
+  if not exists (
+    select 1 from public.user_role_assignments
+    where user_id=v_user and role_id=v_role and scope_type='global' and scope_id is null and revoked_at is null
+  ) then
+    insert into public.user_role_assignments(user_id,role_id,scope_type,scope_id,assigned_by)
+    values(v_user,v_role,'global',null,auth.uid());
+  end if;
   insert into public.administration_audit_events(actor_id,action,target_user_id,details)
   values(auth.uid(),'platform_role_assigned',v_user,jsonb_build_object('role_key',p_role_key));
   return jsonb_build_object('success',true,'role_key',p_role_key);
