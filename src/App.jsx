@@ -12,6 +12,7 @@ import ForgotPassword from "./auth/ForgotPassword.jsx";
 import MemberDirectory from "./auth/MemberDirectory.jsx";
 import MemberProfile from "./auth/MemberProfile.jsx";
 import PublicProfile from "./auth/PublicProfile.jsx";
+import { supabase } from "./auth/AuthContext.jsx";
 import "./auth/auth.css";
 
 const palaceImage = "/images/iwo-palace.svg";
@@ -54,20 +55,80 @@ function App() {
   const [track, setTrack] = useState("Iwo Anthem");
   const [playing, setPlaying] = useState(false);
   const [profileUserId, setProfileUserId] = useState(null);
+  const [session, setSession] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
 
   useEffect(() => {
-    const syncRoute = () => setActive(routeName());
-    window.addEventListener("hashchange", syncRoute);
-    return () => window.removeEventListener("hashchange", syncRoute);
+    if (!supabase) {
+      setSession(null);
+      setAuthReady(true);
+      return;
+    }
+    let mounted = true;
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!mounted) return;
+      if (error) console.error("Unable to restore IYCON session:", error);
+      const currentSession = data?.session || null;
+      setSession(currentSession);
+      setActive(currentSession ? routeName() : "Sign In");
+      setAuthReady(true);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (!mounted) return;
+      setSession(nextSession);
+      if (!nextSession) {
+        setActive("Sign In");
+        if (window.location.hash !== "#/sign-in") window.location.hash = "/sign-in";
+      } else if (event === "SIGNED_IN") {
+        setActive("Home");
+        if (window.location.hash !== "#/home") window.location.hash = "/home";
+      }
+    });
+    return () => {
+      mounted = false;
+      listener?.subscription?.unsubscribe();
+    };
   }, []);
 
+  useEffect(() => {
+    if (!authReady) return;
+    const syncRoute = () => {
+      const requested = routeName();
+      if (!session) {
+        setActive("Sign In");
+        if (!["Sign In", "Register", "Forgot Password"].includes(requested)) window.location.hash = "/sign-in";
+        return;
+      }
+      setActive(["Sign In", "Register", "Forgot Password"].includes(requested) ? "Home" : requested);
+    };
+    window.addEventListener("hashchange", syncRoute);
+    syncRoute();
+    return () => window.removeEventListener("hashchange", syncRoute);
+  }, [authReady, session]);
+
   const select = (item) => {
+    const authPages = ["Sign In", "Register", "Forgot Password"];
+    if (authReady && !session && !authPages.includes(item)) item = "Sign In";
+    if (authReady && session && authPages.includes(item)) item = "Home";
     setActive(item);
     setDrawerOpen(false);
     const slug = item.toLowerCase().replace(/\s+/g, "-");
     if (window.location.hash !== `#/${slug}`) window.location.hash = `/${slug}`;
     window.scrollTo({ top: 0, behavior: "auto" });
   };
+
+  if (!authReady) return <div className="iy-auth-loading" role="status">Securing your IYCON member space…</div>;
+
+  if (!session) {
+    return <div className="iy-auth-gate">
+      {active === "Register"
+        ? <Register onBack={() => select("Sign In")} onSignIn={() => select("Sign In")} onRegistered={() => select("Sign In")} />
+        : active === "Forgot Password"
+          ? <ForgotPassword onBack={() => select("Sign In")} onSignIn={() => select("Sign In")} />
+          : <SignIn onBack={() => {}} onRegister={() => select("Register")} onForgot={() => select("Forgot Password")} onSignedIn={() => select("Home")} />}
+    </div>;
+  }
+
   const quick = [
     ["Chat Rooms", "message", "Chat Rooms"], ["Meeting Centre", "calendar", "Meeting Centre"], ["Make Payment", "wallet", "Finance"],
     ["Submit Project", "folder", "Projects"], ["IYCON Voice", "megaphone", "IYCON Voice"],
