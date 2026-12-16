@@ -16,6 +16,7 @@ import ForgotPassword from "./auth/ForgotPassword.jsx";
 import MemberDirectory from "./auth/MemberDirectory.jsx";
 import MemberProfile from "./auth/MemberProfile.jsx";
 import PublicProfile from "./auth/PublicProfile.jsx";
+import MemberServices from "./MemberServices.jsx";
 import { supabase } from "./auth/AuthContext.jsx";
 import "./auth/auth.css";
 
@@ -153,7 +154,7 @@ function App() {
       <button className="drawer-signin" onClick={async () => { await supabase?.auth.signOut(); setDrawerOpen(false); }}>Sign out of IYCON <span>↗</span></button>
       <div className="drawer-note">Institutional access <small>Settings and sign-out options will be available after secure authentication is connected.</small></div>
     </aside>
-    <main id="home" className="dashboard" style={{ display: active === "Cultural Heritage" || active === "Constitution & Governance" || active === "Community" || active === "Chat Rooms" || active === "Meeting Centre" || active === "Finance" || active === "Executive Headquarters" || active === "Executive Offices" || active === "Executive Connect" || active === "Heritage Review Desk" || active === "Administration Centre" || active === "Software & Development Office" || ["Sign In","Register","Forgot Password","Member Directory","My Profile","Member Profile"].includes(active) ? "none" : undefined }}>
+    <main id="home" className="dashboard" style={{ display: active === "Cultural Heritage" || active === "Constitution & Governance" || active === "Community" || active === "Chat Rooms" || active === "Meeting Centre" || active === "Finance" || active === "Executive Headquarters" || active === "Executive Offices" || active === "Executive Connect" || active === "Heritage Review Desk" || active === "Administration Centre" || active === "Software & Development Office" || ["Sign In","Register","Forgot Password","Member Directory","My Profile","Member Profile","Documents","Reports","Settings","Help & Support"].includes(active) ? "none" : undefined }}>
       <section className="hero-banner">
         <img src={palaceImage} alt="Illustrative architectural artwork inspired by the Oluwo Palace in Iwo" className="hero-photo"/><span className="hero-art-label">IWOLAND HERITAGE · ILLUSTRATIVE ARTWORK</span>
         <div className="hero-shade"/>
@@ -197,6 +198,7 @@ function App() {
     {active === "Member Directory" && <MemberDirectory onBack={() => select("Home")} onOpenProfile={(id) => { setProfileUserId(id); select("Member Profile"); }} />}
     {active === "My Profile" && <MemberProfile onBack={() => select("Home")} />}
     {active === "Member Profile" && <PublicProfile userId={profileUserId} onBack={() => select("Member Directory")} />}
+    {["Documents","Reports","Settings","Help & Support"].includes(active) && <main className="dashboard member-services-page"><MemberServices page={active} onBack={() => select("Home")} onNavigate={select} /></main>}
     <footer className="dashboard-footer"><span className="footer-brand"><span className="footer-brand-icon"><Icon name="landmark" size={18}/></span><span>© {new Date().getFullYear()} Iwo Youth Community of Nigeria (IYCON)</span></span><span className="footer-motto">One Community. One Vision. One Organised Future.</span><button className="footer-help-button" onClick={() => select("Help & Support")}><span className="footer-help-icon"><Icon name="message" size={15}/></span>Help &amp; Support</button></footer>
     <nav className="mobile-bottom-nav">{[["Home","landmark"],["Community","users2"],["Events","calendar"],["Projects","folder"]].map(([label,icon],index)=><button key={label} onClick={()=>select(label)} className={active===label?"current":""}><span className={`mobile-nav-icon mobile-nav-icon-${index}`}><Icon name={icon} size={18}/></span>{label}</button>)}<button onClick={()=>setDrawerOpen(true)}><span className="mobile-nav-icon mobile-nav-icon-menu"><Icon name="menu" size={18}/></span>Menu</button></nav>
   </div>;
