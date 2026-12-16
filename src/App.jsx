@@ -181,7 +181,7 @@ function App() {
     {active === "Heritage Review Desk" && <main className="dashboard heritage-centre-page"><HeritageReviewDesk onBack={() => select("Home")} /></main>}
     {active === "Constitution & Governance" && <main className="dashboard constitution-centre-page"><ConstitutionCentre onBack={() => select("Home")} /></main>}
     {active === "Meeting Centre" && <main className="dashboard meeting-centre-page"><MeetingCentre onBack={() => select("Home")} /></main>}
-    {(active === "Community" || active === "Chat Rooms") && <main className="dashboard chatrooms-centre-page"><ChatRooms onBack={() => select("Home")} /></main>}
+    {(active === "Community" || active === "Chat Rooms") && <main className="dashboard chatrooms-centre-page"><ChatRooms onBack={() => select("Home")} onOpenMeetingCentre={() => select("Meeting Centre")} /></main>}
     {active === "Executive Headquarters" && <main className="dashboard executive-centre-page"><ExecutiveHeadquarters onBack={() => select("Home")} /></main>}
     {active === "Executive Offices" && <main className="dashboard executive-offices-page"><ExecutiveOffices onBack={() => select("Home")} /></main>}
     {active === "Executive Connect" && <main className="dashboard executive-connect-page"><ExecutiveConnect onBack={() => select("Home")} /></main>}
