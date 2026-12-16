@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import "./ChatRooms.css";
 
 const initialMoments = [
  {id:1,kind:"MCM",title:"MCM · Celebrating our young men",author:"IYCON Community",date:"Community feature",caption:"A space to celebrate our people, their stories and positive contributions.",src:"",reactions:{"❤️":12,"👏":8,"🔥":5}},
