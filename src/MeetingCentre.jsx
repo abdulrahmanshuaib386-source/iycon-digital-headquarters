@@ -173,6 +173,7 @@ export default function MeetingCentre({ onBack, active = true }) {
   const stats=[["Total meetings",meetings.length],["Upcoming",meetings.filter(m=>["draft","scheduled"].includes(m.status)).length],["Live now",meetings.filter(m=>m.status==="live").length],["Past records",meetings.filter(m=>["completed","cancelled"].includes(m.status)).length]];
 
   useEffect(()=>{document.body.classList.toggle("iylys-call-expanded",!!session&&expanded);return()=>document.body.classList.remove("iylys-call-expanded");},[session,expanded]);
+  useEffect(()=>{const sync=()=>{if(!document.fullscreenElement)setExpanded(false);};document.addEventListener("fullscreenchange",sync);return()=>document.removeEventListener("fullscreenchange",sync);},[]);
 
   const maximizeCall=async()=>{setMinimized(false);if(!active){window.location.hash="/meeting-centre";}setExpanded(true);try{await document.documentElement.requestFullscreen?.();}catch{}};
   const minimizeCall=()=>{setExpanded(false);setMinimized(true);if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});};
