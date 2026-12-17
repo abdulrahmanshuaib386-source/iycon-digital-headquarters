@@ -19,6 +19,7 @@ import PublicProfile from "./auth/PublicProfile.jsx";
 import MemberServices from "./MemberServices.jsx";
 import IYCONAI from "./IYCONAI.jsx";
 import EventsCentre from "./EventsCentre.jsx";
+import FaceOfWeek from "./FaceOfWeek.jsx";
 import { supabase } from "./auth/AuthContext.jsx";
 import "./auth/auth.css";
 
@@ -68,6 +69,7 @@ function CommunityHome({onNavigate}) {
     <div className="iy-home-hero"><span className="iy-home-kicker">IWO YOUTH COMMUNITY OF NIGERIA</span><h1>One Community.<br/><em>One Vision.</em></h1><p>Welcome to IYCON Digital Headquarters — connect with members, follow our activities, preserve our heritage and build the future of Iwo together.</p><div className="iy-home-actions"><button onClick={()=>onNavigate("Events")}>Explore community events</button><button onClick={()=>onNavigate("Meeting Centre")}>Meeting register</button></div></div>
     <div className="iy-home-section-head"><div><span>COMMUNITY LIFE</span><h2>What's happening at IYCON</h2><p>Updates, official highlights and shared community moments.</p></div><button onClick={()=>onNavigate("Events")}>All events →</button></div>
     <div className="iy-home-grid"><article><b>Upcoming & past events</b><p>Discover programmes, meetings, cultural activities and completed community events.</p><button onClick={()=>onNavigate("Events")}>View events →</button></article><article><b>Community conversations</b><p>Connect with members and participate in community discussions.</p><button onClick={()=>onNavigate("Chat Rooms")}>Open chat rooms →</button></article><article><b>Official meeting register</b><p>Access meeting schedules, approved records, minutes and published highlights.</p><button onClick={()=>onNavigate("Meeting Centre")}>Open register →</button></article></div>
+    <FaceOfWeek />
     <div className="iy-home-section-head"><div><span>OFFICIAL RECORDS</span><h2>Meeting highlights</h2><p>Published highlights from IYCON meetings appear here for every member.</p></div><button onClick={()=>onNavigate("Meeting Centre")}>Meeting register →</button></div>
     {highlights.length?<div className="iy-home-highlights">{highlights.map(h=><article key={h.id}><small>OFFICIAL MEETING HIGHLIGHT</small><h3>{h.title}</h3><p>{h.summary}</p><time>{h.published_at?new Date(h.published_at).toLocaleDateString():"Published"}</time></article>)}</div>:<div className="iy-home-empty">No meeting highlights have been published yet. Approved highlights will automatically appear here.</div>}
     <div className="iy-home-section-head"><div><span>COMMUNITY GALLERY</span><h2>Recent moments</h2></div><button onClick={()=>onNavigate("Chat Rooms")}>Open gallery →</button></div>
@@ -101,7 +103,7 @@ function App() {
       return;
     }
     let mounted = true;
-    supabase.auth.getSession().then(({ data, error }) => {
+    supabase.auth.getSession().then(async ({ data, error }) => {
       if (!mounted) return;
       if (error) console.error("Unable to restore IYCON session:", error);
       const currentSession = data?.session || null;
