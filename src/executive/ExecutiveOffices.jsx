@@ -62,7 +62,7 @@ export default function ExecutiveOffices({ onBack }) {
     if (!selected?.id) return () => { alive = false; };
     setLoading(true); setError(""); setNotice("");
     loadOfficeRecords(selected.id)
-      .then(data => { if(alive) setRecords(data); })
+      .then(data => { if(alive) { setRecords(data); if(data.warnings?.length) setError(data.warnings.join(" | ")); } })
       .catch(e => { if(alive) setError(e.message || "Could not load office records."); })
       .finally(() => { if(alive) setLoading(false); });
     return () => { alive = false; };
