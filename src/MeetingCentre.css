@@ -99,3 +99,5 @@ body.iylys-call-expanded .iy-livekit-room:has(.iylys-room){inset:0!important;wid
  .iylys-control-buttons button.iylys-leave{grid-column:span 3}
  .iylys-pip{gap:6px;padding:8px}.iylys-pip button{padding:7px}
 }
+
+.iy-meeting-global-host:empty{display:none!important}
