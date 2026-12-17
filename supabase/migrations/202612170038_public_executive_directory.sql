@@ -4,6 +4,12 @@
 
 BEGIN;
 
+-- The original appointment table (Migration 017) did not include these
+-- optional display/reference fields. Add them safely before using them below.
+ALTER TABLE public.executive_appointment_records
+  ADD COLUMN IF NOT EXISTS tenure_label text,
+  ADD COLUMN IF NOT EXISTS appointment_reference text;
+
 CREATE OR REPLACE FUNCTION public.iycon_public_executive_roster()
 RETURNS TABLE (
   appointment_id uuid,
@@ -39,6 +45,7 @@ AS $$
     a.appointment_status,
     CASE
       WHEN a.appointment_status = 'confirmed'
+        AND (a.starts_at IS NULL OR a.starts_at <= now())
         AND (a.ends_at IS NULL OR a.ends_at::date >= CURRENT_DATE)
         THEN 'current'
       ELSE 'past'
@@ -50,6 +57,7 @@ AS $$
   ORDER BY
     CASE
       WHEN a.appointment_status = 'confirmed'
+        AND (a.starts_at IS NULL OR a.starts_at <= now())
         AND (a.ends_at IS NULL OR a.ends_at::date >= CURRENT_DATE)
         THEN 0 ELSE 1
     END,
