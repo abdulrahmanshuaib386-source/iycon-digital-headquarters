@@ -37,6 +37,67 @@ const TOOLKIT = {
 
 const EMPTY_ENTRY = { title:"", details:"", owner:"", due:"", confidentiality:"Office", priority:"normal", direction:"internal", recipient:"", reference_number:"" };
 
+function OfficePerformanceDashboard({ records, office }) {
+  const tasks = records.tasks || [];
+  const completed = tasks.filter(t => t.status === "completed").length;
+  const open = tasks.filter(t => !["completed","cancelled"].includes(t.status)).length;
+  const now = new Date();
+  const overdue = tasks.filter(t => t.due_at && new Date(t.due_at) < now && !["completed","cancelled"].includes(t.status)).length;
+  const completion = tasks.length ? Math.round(completed / tasks.length * 100) : 0;
+  const upcoming = (records.meetings || []).filter(m => m.starts_at && new Date(m.starts_at) >= now && m.status !== "cancelled").length;
+  const pendingCorrespondence = (records.correspondence || []).filter(c => !["completed","closed","resolved","sent"].includes(String(c.status || "").toLowerCase())).length;
+  const activeResponsibilities = (records.responsibilities || []).filter(r => r.is_active !== false).length;
+  const cards = [
+    ["Total tasks", tasks.length, "All recorded assignments"],
+    ["Completed", completed, "Tasks marked completed"],
+    ["Open work", open, "Tasks still requiring action"],
+    ["Overdue", overdue, "Past due and not completed"],
+    ["Completion rate", completion + "%", "Completed tasks ÷ all tasks"],
+    ["Upcoming meetings", upcoming, "Scheduled future meetings"],
+    ["Pending correspondence", pendingCorrespondence, "Items awaiting closure"],
+    ["Active responsibilities", activeResponsibilities, "Current office duties"]
+  ];
+  const exportReport = () => {
+    const rows = [
+      ["IYCON OFFICE PERFORMANCE REPORT"],
+      ["Office", office.office_name],
+      ["Generated", now.toLocaleString()],
+      [],
+      ["PERFORMANCE METRIC","VALUE"],
+      ...cards.map(([label,value]) => [label,value]),
+      [],
+      ["TASK TITLE","STATUS","PRIORITY","ASSIGNED TO","DUE DATE"],
+      ...tasks.map(t => [t.title,t.status,t.priority,t.assigned_to || "Unassigned",t.due_at || ""]),
+      [],
+      ["CORRESPONDENCE","STATUS","DIRECTION","REFERENCE"],
+      ...(records.correspondence || []).map(c => [c.subject,c.status,c.direction,c.reference_number || ""]),
+      [],
+      ["MEETING","STATUS","MODE","STARTS"],
+      ...(records.meetings || []).map(m => [m.title,m.status,m.meeting_mode,m.starts_at])
+    ];
+    const csv = rows.map(row => row.map(value => '"' + String(value ?? "").replace(/"/g,'""') + '"').join(",")).join("\n");
+    const blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = (office.office_key || "iycon-office") + "-performance-report.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+  return <div className="iy-office-performance">
+    <div className="iy-office-performance-heading">
+      <div><span className="iy-office-eyebrow">OFFICE INTELLIGENCE</span><h3>Performance overview</h3><p>Live indicators calculated from this office's recorded work.</p></div>
+      <button type="button" onClick={exportReport}>↓ Export office report (CSV)</button>
+    </div>
+    <div className="iy-office-performance-grid">{cards.map(([label,value,description])=><article key={label}><small>{label}</small><b>{value}</b><span>{description}</span></article>)}</div>
+    <div className="iy-office-performance-lower">
+      <section><div className="iy-office-performance-title"><b>Task completion</b><strong>{completion}%</strong></div><div className="iy-office-progress"><span style={{width:completion+"%"}} /></div><p>{completed} completed out of {tasks.length} recorded tasks.</p></section>
+      <section><b>Work requiring attention</b><ul><li>{overdue} overdue task(s)</li><li>{pendingCorrespondence} correspondence item(s) not closed</li><li>{open} open or in-progress task(s)</li></ul></section>
+    </div>
+    <div className="iy-office-performance-foot">Report scope: {office.office_name}. Metrics reflect records visible to your authorised account. This dashboard does not independently assess the quality of an officer's work.</div>
+  </div>;
+}
+
 export default function ExecutiveOffices({ onBack }) {
   const [repository,setRepository] = useState({ user:null, superAdmin:false, offices:[], memberships:[], appointments:[] });
   const [selected,setSelected] = useState(null);
@@ -241,9 +302,7 @@ export default function ExecutiveOffices({ onBack }) {
         <main className="iy-office-content">
           <div className="iy-office-content-title"><div><span className="iy-office-eyebrow">{selected.office_name.toUpperCase()}</span><h3>{activeModule}</h3></div><span className="iy-office-preview-tag">LIVE DATABASE</span></div>
           {loading ? <div className="iy-office-no-records">Loading office records…</div> : <>
-            {activeModule==="Overview" && <div className="iy-office-summary-grid">
-              {[["Responsibilities",count("responsibilities")],["Tasks & Assignments",count("tasks")],["Correspondence",count("correspondence")],["Documents",count("documents")],["Activity records",count("activities")],["Notifications",count("notifications")]].map(([label,value])=><article key={label}><b>{label}</b><span>{value} database records</span></article>)}
-            </div>}
+            {activeModule==="Overview" && <OfficePerformanceDashboard records={records} office={selected} />}
             {["Responsibilities","Tasks & Assignments","Correspondence"].includes(activeModule) && <form className="iy-office-action-form" onSubmit={addRecord}>
               <label>{activeModule==="Correspondence"?"Subject":"Title"}<input required value={entry.title} onChange={e=>setEntry({...entry,title:e.target.value})} placeholder="Enter a clear title"/></label>
               <label>Details<textarea rows="3" value={entry.details} onChange={e=>setEntry({...entry,details:e.target.value})} placeholder="Describe the work, purpose, decision or follow-up required."/></label>
