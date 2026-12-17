@@ -52,9 +52,10 @@ export async function loadOfficeRecords(officeId) {
     db.from("office_correspondence").select("*").eq("office_id", officeId).order("created_at", { ascending: false }),
     db.from("office_documents").select("*").eq("office_id", officeId).order("created_at", { ascending: false }),
     db.from("office_activity_logs").select("*").eq("office_id", officeId).order("created_at", { ascending: false }).limit(50),
-    db.from("office_notifications").select("*").eq("office_id", officeId).order("created_at", { ascending: false }).limit(50)
+    db.from("office_notifications").select("*").eq("office_id", officeId).order("created_at", { ascending: false }).limit(50),
+    db.from("office_meetings").select("*").eq("office_id", officeId).order("starts_at", { ascending: true })
   ]);
-  const labels = ["responsibilities","tasks","correspondence","documents","activities","notifications"];
+  const labels = ["responsibilities","tasks","correspondence","documents","activities","notifications","meetings"];
   const result = {};
   const warnings = [];
   requests.forEach((response, index) => {
@@ -122,4 +123,79 @@ export async function markOfficeNotificationRead(notificationId) {
   const db = requireClient();
   const { error } = await db.from("office_notifications").update({ read_at: new Date().toISOString() }).eq("id", notificationId);
   if (error) throw error;
+}
+
+
+export async function uploadOfficeDocument({ office, user, file, title, description, documentType, visibility }) {
+  const db = requireClient();
+  if (!file) throw new Error("Choose a file to upload.");
+  if (file.size > 50 * 1024 * 1024) throw new Error("The maximum file size is 50 MB.");
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const folder = visibility === "restricted" ? "restricted" : "general";
+  const storagePath = office.id + "/" + folder + "/" + crypto.randomUUID() + "-" + safeName;
+  const { error: uploadError } = await db.storage.from("iycon-office-documents").upload(storagePath, file, {
+    contentType: file.type || "application/octet-stream",
+    upsert: false
+  });
+  if (uploadError) throw uploadError;
+  const { data, error } = await db.from("office_documents").insert({
+    office_id: office.id,
+    title: title || file.name,
+    description: description || null,
+    document_type: documentType || "general",
+    storage_path: storagePath,
+    file_name: file.name,
+    mime_type: file.type || null,
+    file_size: file.size,
+    visibility: folder,
+    uploaded_by: user.id
+  }).select("*").single();
+  if (error) {
+    await db.storage.from("iycon-office-documents").remove([storagePath]);
+    throw error;
+  }
+  await db.from("office_activity_logs").insert({
+    office_id: office.id, actor_id: user.id, activity_type: "document_uploaded",
+    description: "Uploaded office document: " + (title || file.name),
+    target_type: "office_documents", target_id: data.id,
+    metadata: { file_name: file.name, visibility: folder }
+  });
+  return data;
+}
+
+export async function getOfficeDocumentUrl(storagePath) {
+  const db = requireClient();
+  const { data, error } = await db.storage.from("iycon-office-documents").createSignedUrl(storagePath, 300);
+  if (error) throw error;
+  return data.signedUrl;
+}
+
+export async function createOfficeMeeting({ office, user, meeting }) {
+  const db = requireClient();
+  const { data, error } = await db.from("office_meetings").insert({
+    office_id: office.id,
+    title: meeting.title,
+    agenda: meeting.details || null,
+    meeting_type: meeting.meeting_type || "office",
+    meeting_mode: meeting.meeting_mode || "online",
+    meeting_link: meeting.meeting_link || null,
+    location: meeting.location || null,
+    starts_at: new Date(meeting.starts_at).toISOString(),
+    ends_at: meeting.ends_at ? new Date(meeting.ends_at).toISOString() : null,
+    created_by: user.id
+  }).select("*").single();
+  if (error) throw error;
+  await db.from("office_activity_logs").insert({
+    office_id: office.id, actor_id: user.id, activity_type: "meeting_scheduled",
+    description: "Scheduled office meeting: " + meeting.title,
+    target_type: "office_meetings", target_id: data.id
+  });
+  return data;
+}
+
+export async function updateOfficeMeeting(meetingId, changes) {
+  const db = requireClient();
+  const { data, error } = await db.from("office_meetings").update(changes).eq("id", meetingId).select("*").single();
+  if (error) throw error;
+  return data;
 }
