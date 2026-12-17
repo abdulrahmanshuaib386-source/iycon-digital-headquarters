@@ -26,7 +26,7 @@ import IwoAnthem from "./IwoAnthem.jsx";
 import { supabase } from "./auth/AuthContext.jsx";
 import "./auth/auth.css";
 
-const palaceImage = "/images/iwo-palace.svg";
+const palaceImage = "https://upload.wikimedia.org/wikipedia/commons/b/b4/King%27s_palace_in_Iwo.jpg";
 const commissioningImage = "/images/iycon-development-illustration.svg";
 const primaryLinks = ["Community", "Events", "Projects", "IYCON AI"];
 const secondaryLinks = ["IYCON AI", "Chat Rooms", "Events", "Meeting Register", "Meeting Centre", "Executive Connect", "Executive Headquarters", "Executive Offices", "Member Directory", "My Profile", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support", "Heritage Review Desk", "Administration Centre", "Software & Development Office"];
