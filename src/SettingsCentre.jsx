@@ -26,7 +26,21 @@ export default function SettingsCentre({ onBack, onNavigate }) {
   const [password,setPassword] = useState("");
   const [busy,setBusy] = useState(false);
   const [notice,setNotice] = useState("");
-  const [loading,setLoading] = useState(true);\n  const [pushBusy,setPushBusy] = useState(false);\n  const [pushStatus,setPushStatus] = useState("");\n  const [pushSupported,setPushSupported] = useState(false);\n  const [pushEnabled,setPushEnabled] = useState(false);\n  const [pushDeviceCount,setPushDeviceCount] = useState(0);
+  const [loading,setLoading] = useState(true);
+  const [pushBusy,setPushBusy] = useState(false);
+  const [pushStatus,setPushStatus] = useState("");
+  const [pushSupported,setPushSupported] = useState(false);
+  const [pushEnabled,setPushEnabled] = useState(false);
+  const [pushDeviceCount,setPushDeviceCount] = useState(0);
+
+  useEffect(() => {
+    setPushSupported(
+      typeof window !== "undefined" &&
+      "serviceWorker" in navigator &&
+      "PushManager" in window &&
+      "Notification" in window
+    );
+  }, []);
 
   useEffect(() => {
     let live = true;
@@ -37,7 +51,9 @@ export default function SettingsCentre({ onBack, onNavigate }) {
       if (u) {
         const { data, error } = await supabase.from("iycon_member_settings").select("notification_preferences,privacy_preferences").eq("user_id",u.id).maybeSingle();
         if (!live) return;
-        const { data: pushRows } = await supabase.from("iycon_push_subscriptions").select("endpoint,is_active").eq("user_id",u.id).eq("is_active",true);\n        if (live) { setPushDeviceCount((pushRows || []).length); const reg = await navigator.serviceWorker?.getRegistration("/"); const sub = await reg?.pushManager?.getSubscription(); setPushEnabled(!!sub); }\n        if (data) setPrefs({
+        const { data: pushRows } = await supabase.from("iycon_push_subscriptions").select("endpoint,is_active").eq("user_id",u.id).eq("is_active",true);
+        if (live) { setPushDeviceCount((pushRows || []).length); const reg = await navigator.serviceWorker?.getRegistration("/"); const sub = await reg?.pushManager?.getSubscription(); setPushEnabled(!!sub); }
+        if (data) setPrefs({
           notifications:{...defaults.notifications,...(data.notification_preferences||{})},
           privacy:{...defaults.privacy,...(data.privacy_preferences||{})}
         });
