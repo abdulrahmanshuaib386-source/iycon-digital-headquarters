@@ -20,6 +20,7 @@ import MemberServices from "./MemberServices.jsx";
 import IYCONAI from "./IYCONAI.jsx";
 import EventsCentre from "./EventsCentre.jsx";
 import FaceOfWeek from "./FaceOfWeek.jsx";
+import IYCONPublicLibrary from "./IYCONPublicLibrary.jsx";
 import { supabase } from "./auth/AuthContext.jsx";
 import "./auth/auth.css";
 
@@ -261,7 +262,8 @@ function App() {
     {active === "Member Directory" && <MemberDirectory onBack={() => select("Community")} onOpenProfile={(id) => { setProfileUserId(id); select("Member Profile"); }} />}
     {active === "My Profile" && <MemberProfile onBack={() => select("Community")} />}
     {active === "Member Profile" && <PublicProfile userId={profileUserId} onBack={() => select("Member Directory")} />}
-    {["Documents","Reports","Settings","Help & Support"].includes(active) && <main className="dashboard member-services-page"><MemberServices page={active} onBack={() => select("Community")} onNavigate={select} /></main>}
+    {active === "Documents" && <main className="dashboard member-services-page"><IYCONPublicLibrary onBack={() => select("Community")} /></main>}
+    {["Reports","Settings","Help & Support"].includes(active) && <main className="dashboard member-services-page"><MemberServices page={active} onBack={() => select("Community")} onNavigate={select} /></main>}
     {active !== "Community" && active !== "Chat Rooms" && <footer className="dashboard-footer"><span className="footer-brand"><span className="footer-brand-icon"><Icon name="landmark" size={18}/></span><span>© {new Date().getFullYear()} Iwo Youth Community of Nigeria (IYCON)</span></span><span className="footer-motto">One Community. One Vision. One Organised Future.</span><button className="footer-help-button" onClick={() => select("Help & Support")}><span className="footer-help-icon"><Icon name="message" size={15}/></span>Help &amp; Support</button></footer>}
     {active !== "Community" && active !== "Chat Rooms" && <nav className="mobile-bottom-nav">{[["Community","users2"],["Events","calendar"],["Projects","folder"]].map(([label,icon],index)=><button key={label} onClick={()=>select(label)} className={active===label?"current":""}><span className={`mobile-nav-icon mobile-nav-icon-${index}`}><Icon name={icon} size={18}/></span>{label}</button>)}<button onClick={()=>setDrawerOpen(true)}><span className="mobile-nav-icon mobile-nav-icon-menu"><Icon name="menu" size={18}/></span>Menu</button></nav>}
   </div>;
