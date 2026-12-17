@@ -19,6 +19,7 @@ import PublicProfile from "./auth/PublicProfile.jsx";
 import MemberServices from "./MemberServices.jsx";
 import IYCONAI from "./IYCONAI.jsx";
 import SettingsCentre from "./SettingsCentre.jsx";
+import NotificationCentre from "./NotificationCentre.jsx";
 import EventsCentre from "./EventsCentre.jsx";
 import FaceOfWeek from "./FaceOfWeek.jsx";
 import FaceOfWeekManager from "./FaceOfWeekManager.jsx";
@@ -142,6 +143,7 @@ function App() {
   const [authReady, setAuthReady] = useState(false);
   const [memberProfile, setMemberProfile] = useState(null);
   const [isSoftwareOfficer, setIsSoftwareOfficer] = useState(false);
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
 
   useEffect(() => {
     if (!supabase) {
@@ -187,6 +189,21 @@ function App() {
       listener?.subscription?.unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    if (!session?.user?.id || !supabase) { setUnreadNotifications(0); return; }
+    const uid = session.user.id;
+    let alive = true;
+    const refresh = async () => {
+      const { count, error } = await supabase.from("iycon_notifications").select("id", { count: "exact", head: true }).eq("user_id", uid).is("read_at", null);
+      if (alive && !error) setUnreadNotifications(count || 0);
+    };
+    refresh();
+    const channel = supabase.channel("iycon-header-notification-count-" + uid)
+      .on("postgres_changes", { event: "*", schema: "public", table: "iycon_notifications", filter: "user_id=eq." + uid }, refresh)
+      .subscribe();
+    return () => { alive = false; supabase.removeChannel(channel); };
+  }, [session?.user?.id]);
 
   useEffect(() => {
     if (!authReady) return;
@@ -235,7 +252,7 @@ function App() {
     <header className="utility-header">
       <a className="identity" href="#community" onClick={() => select("Community")}><span className="seal">I</span><span className="identity-text"><strong>IYCON <small>— IWO YOUTH COMMUNITY OF NIGERIA</small></strong><em>ONE COMMUNITY. ONE VISION. ONE ORGANISED FUTURE.</em></span></a>
       <nav className="top-links iy-header-icon-nav" aria-label="Main navigation">{primaryLinks.map(item => <button key={item.route} aria-label={item.label} title={item.label} className={active === item.route ? "top-link selected iy-header-icon-link" : "top-link iy-header-icon-link"} onClick={() => select(item.route)}><span className="iy-header-nav-icon"><Icon name={item.icon} size={19}/></span><span className="iy-header-nav-label">{item.label}</span></button>)}</nav>
-      <div className="utility-actions"><label className="search-box"><Icon name="search" size={17}/><input aria-label="Search IYCON" placeholder="Search IYCON..."/></label><div className="iy-header-quick-wrap"><button className={"iy-header-quick-button iy-header-icon-only "+(quickMenuOpen?"active":"")} onClick={()=>setQuickMenuOpen(v=>!v)} aria-label="Quick access" title="Quick access" aria-expanded={quickMenuOpen}><Icon name="apps" size={22}/></button>{quickMenuOpen&&<div className="iy-header-quick-menu"><div className="iy-header-quick-title"><b>Important destinations</b><small>Quick access across IYCON</small></div>{quick.map(([label,icon,destination])=><button key={destination} onClick={()=>{setQuickMenuOpen(false);select(destination);}}><Icon name={icon} size={16}/><span>{label}</span><b>›</b></button>)}</div>}</div><button className="header-icon iy-meet-executives-button" aria-label="Meet the Executives" title="Meet the Executives" onClick={() => select("Meet the Executives")}><Icon name="users2" size={20}/></button><button className="header-icon" aria-label="Notifications" onClick={() => select("Notifications")}><Icon name="bell"/><span className="notification-dot"/></button><button className="account-pill" onClick={() => setDrawerOpen(true)}>{memberProfile?.avatar_url ? <img className="account-avatar" src={memberProfile.avatar_url} alt="Profile"/> : <span className="account-avatar">{(memberProfile?.full_name||memberProfile?.display_name||"M").trim().charAt(0).toUpperCase()}</span>}<span><b>{memberProfile?.full_name||memberProfile?.display_name||"My Account"}</b><small>Signed in</small></span><span className="down">⌄</span></button><button className="mobile-menu" onClick={() => setDrawerOpen(true)} aria-label="Open menu"><Icon name="menu"/></button></div>
+      <div className="utility-actions"><label className="search-box"><Icon name="search" size={17}/><input aria-label="Search IYCON" placeholder="Search IYCON..."/></label><div className="iy-header-quick-wrap"><button className={"iy-header-quick-button iy-header-icon-only "+(quickMenuOpen?"active":"")} onClick={()=>setQuickMenuOpen(v=>!v)} aria-label="Quick access" title="Quick access" aria-expanded={quickMenuOpen}><Icon name="apps" size={22}/></button>{quickMenuOpen&&<div className="iy-header-quick-menu"><div className="iy-header-quick-title"><b>Important destinations</b><small>Quick access across IYCON</small></div>{quick.map(([label,icon,destination])=><button key={destination} onClick={()=>{setQuickMenuOpen(false);select(destination);}}><Icon name={icon} size={16}/><span>{label}</span><b>›</b></button>)}</div>}</div><button className="header-icon iy-meet-executives-button" aria-label="Meet the Executives" title="Meet the Executives" onClick={() => select("Meet the Executives")}><Icon name="users2" size={20}/></button><button className="header-icon iy-notification-bell" aria-label={"Notifications"+(unreadNotifications?" ("+unreadNotifications+" unread)":"")} onClick={() => select("Notifications")}><Icon name="bell"/>{unreadNotifications>0&&<span className="iy-notification-count">{unreadNotifications>99?"99+":unreadNotifications}</span>}</button><button className="account-pill" onClick={() => setDrawerOpen(true)}>{memberProfile?.avatar_url ? <img className="account-avatar" src={memberProfile.avatar_url} alt="Profile"/> : <span className="account-avatar">{(memberProfile?.full_name||memberProfile?.display_name||"M").trim().charAt(0).toUpperCase()}</span>}<span><b>{memberProfile?.full_name||memberProfile?.display_name||"My Account"}</b><small>Signed in</small></span><span className="down">⌄</span></button><button className="mobile-menu" onClick={() => setDrawerOpen(true)} aria-label="Open menu"><Icon name="menu"/></button></div>
     </header>
     {drawerOpen && <button className="drawer-scrim" aria-label="Close menu" onClick={() => setDrawerOpen(false)}/>}
     <aside className={drawerOpen ? "account-drawer open" : "account-drawer"} aria-hidden={!drawerOpen}>
@@ -269,6 +286,7 @@ function App() {
     {active === "Member Profile" && <PublicProfile userId={profileUserId} onBack={() => select("Member Directory")} />}
     {active === "Documents" && <main className="dashboard member-services-page"><IYCONPublicLibrary onBack={() => select("Community")} /></main>}
     {active === "Settings" && <main className="dashboard settings-centre-page"><SettingsCentre onBack={() => select("Community")} onNavigate={select} /></main>}
+    {active === "Notifications" && <main className="dashboard"><NotificationCentre onBack={() => select("Community")} onOpenChat={() => select("Communication Centre")} /></main>}
     {["Reports","Help & Support","IYCON Voice","Design & Graphics"].includes(active) && <main className="dashboard member-services-page"><MemberServices page={active} onBack={() => select("Community")} onNavigate={select} /></main>}
     {active !== "IYCON AI" && <button type="button" className="iycon-floating-ai" onClick={() => select("IYCON AI")} aria-label="Open IYCON AI"><span className="iycon-floating-ai-icon">✦</span><span className="iycon-floating-ai-copy"><b>IYCON AI</b><small>Ask your community assistant</small></span></button>}
     {active !== "Community" && active !== "Communication Centre" && <footer className="dashboard-footer"><span className="footer-brand"><span className="footer-brand-icon"><Icon name="landmark" size={18}/></span><span>© {new Date().getFullYear()} Iwo Youth Community of Nigeria (IYCON)</span></span><span className="footer-motto">One Community. One Vision. One Organised Future.</span><button className="footer-help-button" onClick={() => select("Help & Support")}><span className="footer-help-icon"><Icon name="message" size={15}/></span>Help &amp; Support</button></footer>}
