@@ -78,7 +78,7 @@ RETURNS uuid
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public, auth
-AS $
+AS $$
 DECLARE
   v_user uuid;
   v_id uuid;
@@ -125,7 +125,7 @@ BEGIN
 
   RETURN v_id;
 END;
-$;
+$$;
 
 REVOKE ALL ON FUNCTION public.iycon_create_appointment_with_tenure(text,text,text,text,text,text,date,date,text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.iycon_create_appointment_with_tenure(text,text,text,text,text,text,date,date,text) TO authenticated;
