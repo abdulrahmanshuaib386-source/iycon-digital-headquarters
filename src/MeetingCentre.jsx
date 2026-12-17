@@ -13,7 +13,9 @@ export default function MeetingCentre({ onBack }) {
   const [notice,setNotice]=useState("");
   const [showCreate,setShowCreate]=useState(false);
   const [busy,setBusy]=useState(false);
-  const [session,setSession]=useState(null);\n  const [connectionState,setConnectionState]=useState("connecting");\n  const [callError,setCallError]=useState("");
+  const [session,setSession]=useState(null);
+  const [connectionState,setConnectionState]=useState("connecting");
+  const [callError,setCallError]=useState("");
   const [form,setForm]=useState({title:"",description:"",meeting_type:"community",modality:"video",access_level:"invitation",starts_at:"",ends_at:""});
   const [filter,setFilter]=useState("all");
   const [recordMeeting,setRecordMeeting]=useState(null);
