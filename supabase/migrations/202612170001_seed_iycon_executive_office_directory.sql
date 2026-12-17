@@ -56,17 +56,22 @@ begin
     end if;
 
     execute format(
-      'insert into public.executive_offices
-        (office_key, office_name, description, responsibilities, display_order, is_active)
-       values (%L, %L, %L, %s, %s, true)
-       on conflict (office_key) do update set
-         office_name=excluded.office_name,
-         description=excluded.description,
-         responsibilities=excluded.responsibilities,
-         display_order=excluded.display_order,
-         is_active=true',
-      r.office_key, r.office_name, r.description, v_resp_expr, r.display_order
+      'update public.executive_offices
+       set office_name=%L, description=%L, responsibilities=%s,
+           display_order=%s, is_active=true
+       where office_key=%L',
+      r.office_name, r.description, v_resp_expr, r.display_order, r.office_key
     );
+    get diagnostics v_rows = row_count;
+
+    if v_rows = 0 then
+      execute format(
+        'insert into public.executive_offices
+          (office_key, office_name, description, responsibilities, display_order, is_active)
+         values (%L, %L, %L, %s, %s, true)',
+        r.office_key, r.office_name, r.description, v_resp_expr, r.display_order
+      );
+    end if;
   end loop;
 end $$;
 
