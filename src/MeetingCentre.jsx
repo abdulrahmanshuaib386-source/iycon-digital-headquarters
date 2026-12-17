@@ -182,7 +182,8 @@ export default function MeetingCentre({ onBack, active = true }) {
     <MeetingRoomExperience meeting={session.meeting} connectionState={connectionState} callError={callError} showConnectionAlert={showConnectionAlert} dismissAlert={()=>setShowConnectionAlert(false)} alertDetails={alertDetails} setAlertDetails={setAlertDetails} expanded={expanded} minimized={minimized} pipPosition={pipPosition} setPipPosition={setPipPosition} onMinimize={minimizeCall} onMaximize={maximizeCall} onLeave={()=>{setSession(null);setMinimized(false);setExpanded(false);setCallError("");setConnectionState("connecting");}} />
   </LiveKitRoom>;
 
-  if(!active)return null;\n  return <div className="iy-meeting-centre">
+  if(!active)return null;
+  return <div className="iy-meeting-centre">
     <section className="iy-meeting-hero">
       <button className="iy-meeting-back" onClick={onBack}>← Back to Dashboard</button>
       <div className="iy-meeting-hero-content"><div><span className="iy-meeting-eyebrow">IYCON DIGITAL HEADQUARTERS · CONFERENCING</span><h1>Meeting Centre</h1><p>A secure space for community gatherings, committee sessions and executive meetings — in voice or video.</p><div className="iy-meeting-hero-tags"><span>● Private meeting rooms</span><span>HD voice & video</span><span>Meeting records</span></div></div><div className="iy-meeting-hero-art"> <span>◉</span><small>CONNECT<br/>WITH PURPOSE</small></div></div>
