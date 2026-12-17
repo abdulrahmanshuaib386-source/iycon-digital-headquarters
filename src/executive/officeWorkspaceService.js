@@ -1,4 +1,4 @@
-import { supabase } from "../auth/AuthContext.js";
+import { supabase } from "../auth/AuthContext.jsx";
 
 const requireClient = () => {
   if (!supabase) throw new Error("Supabase is not configured. Check VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.");
