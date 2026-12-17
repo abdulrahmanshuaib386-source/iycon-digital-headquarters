@@ -8,7 +8,7 @@ const stamp=s=>s?new Date(s).toLocaleString([],{dateStyle:"medium",timeStyle:"sh
 export default function ChatRooms({onBack,onOpenMeetingCentre,onOpenAI,onOpenProfile}){
  const [user,setUser]=useState(null),[profile,setProfile]=useState(null),[tab,setTab]=useState("community"),[directory,setDirectory]=useState([]),[rooms,setRooms]=useState([]),[active,setActive]=useState(null),[messages,setMessages]=useState([]),[draft,setDraft]=useState(""),[search,setSearch]=useState(""),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false),[online,setOnline]=useState([]);
  const [anon,setAnon]=useState([]),[anonDraft,setAnonDraft]=useState(""),[announcements,setAnnouncements]=useState([]),[announcementDraft,setAnnouncementDraft]=useState({title:"",body:""}),[moments,setMoments]=useState([]),[momentTitle,setMomentTitle]=useState(""),[momentCaption,setMomentCaption]=useState(""),[momentFile,setMomentFile]=useState(null),[comments,setComments]=useState({}),[commentDraft,setCommentDraft]=useState({});
- const bottom=useRef(null),fileRef=useRef(null);
+ const bottom=useRef(null),fileRef=useRef(null),sendingRef=useRef(false);
  const loadRooms=useCallback(async uid=>{const {data,error}=await supabase.from("communication_conversation_members").select("conversation_id,member_role,last_read_at,communication_conversations(id,conversation_type,title,created_by,updated_at,created_at)").eq("user_id",uid).order("joined_at",{ascending:false});if(error){setNotice(error.message);return;}setRooms((data||[]).map(x=>({...x.communication_conversations,my_role:x.member_role})).filter(x=>x?.conversation_type==="direct"));},[]);
  const loadMoments=useCallback(async()=>{const {data,error}=await supabase.from("community_gallery_posts").select("id,submitted_by,title,caption,media_path,media_type,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(40);if(error){setNotice(error.message);return;}const rows=await Promise.all((data||[]).map(async p=>{const {data:u}=await supabase.storage.from("community-gallery").createSignedUrl(p.media_path,3600);const [{count:likes},{data:liked},{data:cs}]=await Promise.all([supabase.from("community_gallery_likes").select("*",{count:"exact",head:true}).eq("post_id",p.id),supabase.from("community_gallery_likes").select("post_id").eq("post_id",p.id).eq("user_id",(await supabase.auth.getUser()).data.user?.id).maybeSingle(),supabase.from("community_gallery_comments").select("id,body,user_id,created_at").eq("post_id",p.id).order("created_at").limit(20)]);return {...p,url:u?.signedUrl||"",likes:likes||0,liked:!!liked,comments:cs||[]};}));setMoments(rows);},[]);
  useEffect(()=>{let live=true;(async()=>{if(!supabase){setNotice("Messaging service is not configured.");return;}const {data:{user:u}}=await supabase.auth.getUser();if(!u){setNotice("Please sign in to access the IYCON community.");return;}if(!live)return;setUser(u);const [{data:p},{data:d}]=await Promise.all([supabase.from("profiles").select("id,full_name,avatar_url").eq("id",u.id).maybeSingle(),supabase.from("member_directory").select("id,full_name,avatar_url").order("full_name").limit(1000)]);setProfile(p);setDirectory(d||[]);const {data:cid,error}=await supabase.rpc("iycon_join_community_chat");if(error){setNotice("Community chat setup: "+error.message);return;}setActive({id:cid,conversation_type:"community",title:"IYCON Community Chat"});await loadRooms(u.id);})();return()=>{live=false;};},[loadRooms]);
@@ -19,7 +19,32 @@ export default function ChatRooms({onBack,onOpenMeetingCentre,onOpenAI,onOpenPro
  useEffect(()=>{if(!user)return;const q=supabase.from("iycon_anonymous_feed").select("id,body,created_at").order("created_at",{ascending:false}).limit(50);q.then(({data,error})=>{if(error)setNotice(error.message);else setAnon(data||[]);});},[user]);
  useEffect(()=>{if(!active?.id||!user)return;let live=true;setMessages([]);(async()=>{const {data,error}=await supabase.from("communication_messages").select("id,conversation_id,sender_id,body,created_at").eq("conversation_id",active.id).is("deleted_at",null).order("created_at",{ascending:true}).limit(200);if(error){setNotice(error.message);return;}if(live)setMessages(data||[]);})();const ch=supabase.channel("iycon-messages-"+active.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"communication_messages",filter:"conversation_id=eq."+active.id},e=>setMessages(old=>old.some(m=>m.id===e.new.id)?old:[...old,e.new])).subscribe();return()=>{live=false;supabase.removeChannel(ch);};},[active?.id,user?.id]);
  useEffect(()=>{bottom.current?.scrollIntoView({behavior:"smooth"});},[messages.length]);
- const send=async()=>{if(!draft.trim()||!active||busy)return;setBusy(true);const {error}=await supabase.from("communication_messages").insert({conversation_id:active.id,sender_id:user.id,body:draft.trim(),message_type:"text"});if(error)setNotice(error.message);else setDraft("");setBusy(false);};
+ const send=async()=>{
+  const body=draft.trim();
+  if(!body)return;
+  if(sendingRef.current)return;
+  if(!supabase||!user?.id){setNotice("Your session is not ready. Please refresh the page and sign in again.");return;}
+  if(!active?.id||active.conversation_type!=="community"&&active.conversation_type!=="direct"){setNotice("No conversation is selected. Open Community Chat again and retry.");return;}
+  sendingRef.current=true;
+  setBusy(true);
+  setNotice("");
+  try{
+   const {data,error}=await supabase.from("communication_messages").insert({
+    conversation_id:active.id,
+    sender_id:user.id,
+    body,
+    message_type:"text"
+   }).select("id,conversation_id,sender_id,body,message_type,created_at").single();
+   if(error)throw error;
+   if(data)setMessages(old=>old.some(m=>m.id===data.id)?old:[...old,data]);
+   setDraft(current=>current===body?"":current);
+  }catch(error){
+   setNotice("Message not sent: "+(error?.message||"Unexpected error. Please try again."));
+  }finally{
+   sendingRef.current=false;
+   setBusy(false);
+  }
+ };
  const openDirect=async id=>{if(!id||id===user.id)return;setBusy(true);const {data,error}=await supabase.rpc("start_communication_direct_conversation",{target_user:id});if(error)setNotice(error.message);else{await loadRooms(user.id);const {data:c}=await supabase.from("communication_conversations").select("id,conversation_type,created_by,title").eq("id",data).single();if(c){setActive(c);setTab("direct");}}setBusy(false);};
  const sendAnonymous=async e=>{e.preventDefault();if(!anonDraft.trim())return;setBusy(true);const {error}=await supabase.rpc("iycon_submit_anonymous_post",{post_body:anonDraft.trim()});if(error)setNotice(error.message);else{setAnonDraft("");const {data}=await supabase.from("iycon_anonymous_feed").select("id,body,created_at").order("created_at",{ascending:false}).limit(50);setAnon(data||[]);}setBusy(false);};
  const publishAnnouncement=async e=>{e.preventDefault();if(!announcementDraft.title.trim()||!announcementDraft.body.trim())return;setBusy(true);const {error}=await supabase.from("iycon_announcements").insert({...announcementDraft,created_by:user.id});if(error)setNotice(error.message);else{setAnnouncementDraft({title:"",body:""});loadAnnouncements();}setBusy(false);};
