@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { LiveKitRoom, RoomAudioRenderer, Track, VideoTrack, useTracks, useParticipants, useLocalParticipant, useRoomContext } from "@livekit/components-react";
+import { LiveKitRoom, RoomAudioRenderer, VideoTrack, useTracks, useParticipants, useLocalParticipant, useRoomContext } from "@livekit/components-react";
+import { Track } from "livekit-client";
 import "@livekit/components-styles";
 import { supabase } from "./auth/AuthContext.jsx";
 import "./MeetingCentre.css";
