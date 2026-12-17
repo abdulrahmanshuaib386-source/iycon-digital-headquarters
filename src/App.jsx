@@ -49,7 +49,8 @@ function Icon({ name, size = 20 }) {
     file: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></>,
     image: <><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></>,
     arrow: <><path d="M5 12h14M13 6l6 6-6 6"/></>,
-    menu: <><path d="M4 6h16M4 12h16M4 18h16"/></>
+    menu: <><path d="M4 6h16M4 12h16M4 18h16"/></>,
+    trophy: <><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4"/></>
   };
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name] || paths.file}</svg>;
 }
@@ -227,7 +228,7 @@ function App() {
     </div>;
   }
 
-  const quick = [["Meet the Executives","users2","Meet the Executives"],["Chat Rooms","message","Chat Rooms"],["Meeting Centre","calendar","Meeting Centre"],["Finance","wallet","Finance"],["Events","calendar","Events"],["Documents","file","Documents"],["Cultural Heritage","image","Cultural Heritage"],["Constitution","landmark","Constitution & Governance"],["IYCON AI","zap","IYCON AI"]];
+  const quick = [["Meet the Executives","users2","Meet the Executives"],["Competitions & Awards","trophy","Events"],["Chat Rooms","message","Chat Rooms"],["Meeting Centre","calendar","Meeting Centre"],["Finance","wallet","Finance"],["Events","calendar","Events"],["Documents","file","Documents"],["Cultural Heritage","image","Cultural Heritage"],["Constitution","landmark","Constitution & Governance"],["IYCON AI","zap","IYCON AI"]];
   return <div className={active === "Chat Rooms" ? "app-shell app-shell-community" : "app-shell"}>
     <header className="utility-header">
       <a className="identity" href="#community" onClick={() => select("Community")}><span className="seal">I</span><span className="identity-text"><strong>IYCON <small>— IWO YOUTH COMMUNITY OF NIGERIA</small></strong><em>ONE COMMUNITY. ONE VISION. ONE ORGANISED FUTURE.</em></span></a>
