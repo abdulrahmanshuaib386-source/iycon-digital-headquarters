@@ -8,7 +8,7 @@ import "./MeetingCentre.css";
 const fmt = value => value ? new Date(value).toLocaleString([], { dateStyle:"medium", timeStyle:"short" }) : "Time to be confirmed";
 
 
-function MeetingRoomExperience({meeting,connectionState,callError,showConnectionAlert,dismissAlert,alertDetails,setAlertDetails,expanded,minimized,onMinimize,onMaximize,onLeave}){
+function MeetingRoomExperience({meeting,connectionState,callError,showConnectionAlert,dismissAlert,alertDetails,setAlertDetails,expanded,minimized,pipPosition,setPipPosition,onMinimize,onMaximize,onLeave}){
   const participants=useParticipants();
   const tracks=useTracks([Track.Source.Camera,Track.Source.ScreenShare],{onlySubscribed:false});
   const {localParticipant,isMicrophoneEnabled,isCameraEnabled,isScreenShareEnabled}=useLocalParticipant();
@@ -178,7 +178,7 @@ export default function MeetingCentre({ onBack, active = true }) {
   const minimizeCall=()=>{setExpanded(false);setMinimized(true);if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});};
 
   if(session)return <LiveKitRoom token={session.token} serverUrl={session.serverUrl} connect={true} video={session.meeting.modality!=="voice"} audio={true} onConnected={()=>{setConnectionState("connected");setCallError("");setShowConnectionAlert(false);}} onDisconnected={()=>{setConnectionState("disconnected");setShowConnectionAlert(true);}} onError={error=>{const detail=error?.message||"LiveKit reported a meeting connection error.";setCallError(/token|unauthori[sz]ed|401/i.test(detail)?detail+" Check that LIVEKIT_URL, LIVEKIT_API_KEY and LIVEKIT_API_SECRET are from the same LiveKit project, then redeploy this Edge Function.":detail);setShowConnectionAlert(true);setConnectionState("disconnected");}} data-lk-theme="default" className="iy-livekit-room">
-    <MeetingRoomExperience meeting={session.meeting} connectionState={connectionState} callError={callError} showConnectionAlert={showConnectionAlert} dismissAlert={()=>setShowConnectionAlert(false)} alertDetails={alertDetails} setAlertDetails={setAlertDetails} expanded={expanded} minimized={minimized} onMinimize={minimizeCall} onMaximize={maximizeCall} onLeave={()=>{setSession(null);setMinimized(false);setExpanded(false);setCallError("");setConnectionState("connecting");}} />
+    <MeetingRoomExperience meeting={session.meeting} connectionState={connectionState} callError={callError} showConnectionAlert={showConnectionAlert} dismissAlert={()=>setShowConnectionAlert(false)} alertDetails={alertDetails} setAlertDetails={setAlertDetails} expanded={expanded} minimized={minimized} pipPosition={pipPosition} setPipPosition={setPipPosition} onMinimize={minimizeCall} onMaximize={maximizeCall} onLeave={()=>{setSession(null);setMinimized(false);setExpanded(false);setCallError("");setConnectionState("connecting");}} />
   </LiveKitRoom>;
 
   if(!active)return null;\n  return <div className="iy-meeting-centre">
