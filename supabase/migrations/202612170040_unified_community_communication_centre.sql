@@ -128,7 +128,7 @@ grant select,insert on public.community_gallery_comments to authenticated;
 
 -- Author identity lookup is available only to designated moderators/admins.
 create or replace function public.iycon_anonymous_author_for_moderation(post_id uuid)
-returns uuid language plpgsql stable security definer set search_path=public as $
+returns uuid language plpgsql stable security definer set search_path=public as $$
 
 declare author uuid;
 begin
@@ -137,7 +137,7 @@ begin
  end if;
  select author_id into author from public.iycon_anonymous_posts where id=post_id;
  return author;
-end $;
+end $$;
 revoke all on function public.iycon_anonymous_author_for_moderation(uuid) from public;
 grant execute on function public.iycon_anonymous_author_for_moderation(uuid) to authenticated;
 
