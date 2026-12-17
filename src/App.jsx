@@ -68,7 +68,8 @@ function CommunityHome({onNavigate}) {
     if(!live)return;
     if(h.error||g.error) setLoadError(h.error?.message||g.error?.message||"Some highlights could not be loaded.");
     setHighlights(h.data||[]);
-    setFaceOfWeek(face.data||null);
+    const facePhoto=face.data?.photo_path ? await supabase.storage.from("iycon-public-files").createSignedUrl(face.data.photo_path,3600) : null;
+    setFaceOfWeek(face.data?{...face.data,photoUrl:facePhoto?.data?.signedUrl||""}:null);
     const media=await Promise.all((g.data||[]).map(async p=>{
       const {data}=await supabase.storage.from("community-gallery").createSignedUrl(p.media_path,3600);
       const {data:download}=await supabase.storage.from("community-gallery").createSignedUrl(p.media_path,3600,{download:true});
