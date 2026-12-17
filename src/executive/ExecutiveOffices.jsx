@@ -3,6 +3,7 @@ import "./executive-offices.css";
 import ExecutiveAccountabilityCentre from "./ExecutiveAccountabilityCentre.jsx";
 import ExecutiveDecisionCentre from "./ExecutiveDecisionCentre.jsx";
 import AppointmentManagementCentre from "./AppointmentManagementCentre.jsx";
+import OfficeReportsRecordsCentre from "./OfficeReportsRecordsCentre.jsx";
 import {
   loadOfficeRepository, loadOfficeRecords, createOfficeRecord,
   updateOfficeTask, markOfficeNotificationRead, uploadOfficeDocument,
@@ -404,19 +405,7 @@ export default function ExecutiveOffices({ onBack }) {
               </form>
               <div className="iy-office-record-list">{records.meetings.map(m=><article key={m.id}><b>{m.title}</b><p>{m.agenda||"No agenda provided."}</p><small>{new Date(m.starts_at).toLocaleString()} · {m.meeting_mode} · {m.status}</small>{m.location&&<p>Location: {m.location}</p>}{m.meeting_link&&<p><a href={m.meeting_link} target="_blank" rel="noreferrer">Open meeting link</a></p>}<div className="iy-office-record-actions"><select value={m.status} disabled={!canManageOffice} onChange={e=>changeMeetingStatus(m,e.target.value)}><option value="scheduled">Scheduled</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div></article>)}{!records.meetings.length&&<div className="iy-office-no-records">No office meetings have been scheduled.</div>}</div>
             </>}
-            {activeModule==="Documents & Reports" && <>
-              <form className="iy-office-action-form" onSubmit={addDocument}>
-                <label>Document title<input value={documentTitle} onChange={e=>setDocumentTitle(e.target.value)} placeholder="Document title (defaults to filename)"/></label>
-                <label>Description<textarea rows="2" value={documentDescription} onChange={e=>setDocumentDescription(e.target.value)} placeholder="What is this document about?"/></label>
-                <div className="iy-office-action-grid">
-                  <label>Visibility<select value={documentVisibility} onChange={e=>setDocumentVisibility(e.target.value)}><option value="general">Office</option><option value="restricted" disabled={!canManageOffice}>Restricted (office head / Super Admin)</option></select></label>
-                  <label>Select file<input required type="file" onChange={e=>setDocumentFile(e.target.files?.[0]||null)} accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.jpg,.jpeg,.png,.webp"/></label>
-                </div>
-                <button type="submit" disabled={saving||!documentFile}>{saving?"Uploading…":"＋ Upload document"}</button>
-                <small>Private storage · Maximum file size 50 MB. Restricted files are stored separately.</small>
-              </form>
-              <div className="iy-office-record-list">{records.documents.map(d=><article key={d.id}><b>{d.title}</b><p>{d.description||d.file_name}</p><small>{d.document_type||"General"} · {d.visibility||"office"} · {new Date(d.created_at).toLocaleString()}</small><button className="iy-office-mark-read" onClick={()=>openDocument(d)}>Open secure document</button></article>)}{!records.documents.length&&<div className="iy-office-no-records">No documents have been uploaded to this office yet.</div>}</div>
-            </>}}
+            {activeModule==="Documents & Reports" && <OfficeReportsRecordsCentre office={selected} user={repository.user} isSuperAdmin={repository.superAdmin} canManageOffice={canManageOffice} />} }
             {activeModule==="Responsibilities" && <div className="iy-office-record-list">{records.responsibilities.map(r=><article key={r.id}><b>{r.title}</b><p>{r.description||"No description provided."}</p><small>Priority: {r.priority} · {new Date(r.created_at).toLocaleString()}</small></article>)}{!records.responsibilities.length&&<div className="iy-office-no-records">No additional responsibilities have been recorded.</div>}</div>}
             {activeModule==="Tasks & Assignments" && <div className="iy-office-record-list">{records.tasks.map(t=><article key={t.id}><b>{t.title}</b><p>{t.description||"No additional details."}</p><small>{t.priority} · {t.status} · {t.due_at?"Due "+new Date(t.due_at).toLocaleDateString():"No due date"}</small><div className="iy-office-record-actions"><select value={t.status} onChange={e=>changeTaskStatus(t,e.target.value)}><option value="open">Open</option><option value="in_progress">In progress</option><option value="blocked">Blocked</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div></article>)}{!records.tasks.length&&<div className="iy-office-no-records">No tasks have been created for this office.</div>}</div>}
             {activeModule==="Correspondence" && <div className="iy-office-record-list">{records.correspondence.map(c=><article key={c.id}><b>{c.subject}</b><p>{c.body||"No message body."}</p><small>{c.direction} · {c.reference_number||"No reference"} · {c.confidentiality} · {new Date(c.created_at).toLocaleString()}</small><div className="iy-office-record-actions"><select value={c.status||"received"} onChange={e=>changeCorrespondenceStatus(c,e.target.value)}><option value="draft">Draft</option><option value="received">Received</option><option value="under_review">Under review</option><option value="replied">Replied</option><option value="dispatched">Dispatched</option><option value="archived">Archived</option></select></div></article>)}{!records.correspondence.length&&<div className="iy-office-no-records">No correspondence has been recorded.</div>}</div>}
