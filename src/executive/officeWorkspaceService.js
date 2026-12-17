@@ -53,9 +53,10 @@ export async function loadOfficeRecords(officeId) {
     db.from("office_documents").select("*").eq("office_id", officeId).order("created_at", { ascending: false }),
     db.from("office_activity_logs").select("*").eq("office_id", officeId).order("created_at", { ascending: false }).limit(50),
     db.from("office_notifications").select("*").eq("office_id", officeId).order("created_at", { ascending: false }).limit(50),
-    db.from("office_meetings").select("*").eq("office_id", officeId).order("starts_at", { ascending: true })
+    db.from("office_meetings").select("*").eq("office_id", officeId).order("starts_at", { ascending: true }),
+    db.from("office_workspace_members").select("user_id,access_level").eq("office_id", officeId).eq("is_active", true)
   ]);
-  const labels = ["responsibilities","tasks","correspondence","documents","activities","notifications","meetings"];
+  const labels = ["responsibilities","tasks","correspondence","documents","activities","notifications","meetings","members"];
   const result = {};
   const warnings = [];
   requests.forEach((response, index) => {
@@ -115,6 +116,13 @@ export async function createOfficeRecord({ office, module, entry, user }) {
 export async function updateOfficeTask(taskId, changes) {
   const db = requireClient();
   const { data, error } = await db.from("office_tasks").update(changes).eq("id", taskId).select("*").single();
+  if (error) throw error;
+  return data;
+}
+
+export async function updateOfficeCorrespondence(correspondenceId, changes) {
+  const db = requireClient();
+  const { data, error } = await db.from("office_correspondence").update(changes).eq("id", correspondenceId).select("*").single();
   if (error) throw error;
   return data;
 }
