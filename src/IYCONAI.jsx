@@ -23,11 +23,11 @@ export default function IYCONAI({ onBack }) {
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const [fontSize,setFontSize]=useState(15);
-  const [history,setHistory]=useState([]);
+  const [conversationId,setConversationId]=useState(null);
   const active=useMemo(()=>ASSISTANTS.find(a=>a.id===assistantId)||ASSISTANTS[0],[assistantId]);
 
   function chooseAssistant(id){
-    setAssistantId(id);setMessages([]);setError("");setDraft("");
+    setAssistantId(id);setMessages([]);setConversationId(null);setError("");setDraft("");
   }
 
   async function sendMessage(value=draft){
@@ -38,16 +38,17 @@ export default function IYCONAI({ onBack }) {
     const next=[...messages,userMessage];
     setMessages(next);setDraft("");setError("");setBusy(true);
     try{
-      const {data,error:invokeError}=await supabase.functions.invoke("iycon-member-ai",{
-        body:{assistant:assistantId,message:text,history:messages.slice(-12).map(m=>({role:m.role,content:m.content}))}
+      const {data,error:invokeError}=await supabase.functions.invoke("iycon-ai",{
+        body:{assistant:assistantId,message:text,conversation_id:conversationId}
       });
       if(invokeError)throw invokeError;
+      if(data?.conversation_id)setConversationId(data.conversation_id);
       const answer=data?.reply||data?.message||data?.response;
       if(!answer)throw new Error(data?.error||"The assistant returned an empty response.");
       setMessages(current=>[...current,{id:Date.now()+1,role:"assistant",content:String(answer)}]);
     }catch(err){
       setError(err?.message?.includes("Failed to send")||err?.message?.includes("Function")
-        ?"The AI service is not connected yet. The interface is ready; the secure IYCON AI service is the next build step."
+        ?"The secure IYCON AI service is temporarily unavailable. Please try again shortly."
         :(err?.message||"Unable to reach the assistant. Please try again."));
     }finally{setBusy(false);}
   }
