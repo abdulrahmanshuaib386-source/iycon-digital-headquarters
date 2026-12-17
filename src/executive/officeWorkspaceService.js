@@ -181,7 +181,12 @@ export async function getOfficeDocumentUrl(storagePath) {
 
 export async function createOfficeMeeting({ office, user, meeting }) {
   const db = requireClient();
-  const { data, error } = await db.from("office_meetings").insert({
+  const startsAt = new Date(meeting.starts_at).toISOString();
+  const endsAt = meeting.ends_at ? new Date(meeting.ends_at).toISOString() : null;
+  const modality = meeting.meeting_mode === "physical" ? "in_person" : meeting.meeting_mode === "hybrid" ? "hybrid" : "video";
+  const roomName = "iycon-office-" + crypto.randomUUID();
+
+  const { data: officeRecord, error: officeError } = await db.from("office_meetings").insert({
     office_id: office.id,
     title: meeting.title,
     agenda: meeting.details || null,
@@ -189,17 +194,74 @@ export async function createOfficeMeeting({ office, user, meeting }) {
     meeting_mode: meeting.meeting_mode || "online",
     meeting_link: meeting.meeting_link || null,
     location: meeting.location || null,
-    starts_at: new Date(meeting.starts_at).toISOString(),
-    ends_at: meeting.ends_at ? new Date(meeting.ends_at).toISOString() : null,
+    starts_at: startsAt,
+    ends_at: endsAt,
     created_by: user.id
   }).select("*").single();
-  if (error) throw error;
+  if (officeError) throw officeError;
+
+  // Every online/hybrid office meeting also receives a secure central
+  // Meeting Centre room. Physical-only meetings remain in the office register.
+  if (meeting.meeting_mode !== "physical") {
+    const { data: central, error: centralError } = await db.from("meetings").insert({
+      title: meeting.title,
+      description: meeting.details || ("Official meeting of " + office.office_name),
+      meeting_type: "committee",
+      access_level: "invitation",
+      modality,
+      status: "scheduled",
+      starts_at: startsAt,
+      ends_at: endsAt,
+      timezone: "Africa/Lagos",
+      venue: meeting.location || null,
+      provider: "livekit",
+      provider_room_name: roomName,
+      host_id: user.id,
+      office_meeting_id: officeRecord.id
+    }).select("*").single();
+
+    if (centralError) {
+      await db.from("office_meetings").delete().eq("id", officeRecord.id);
+      throw new Error("Office meeting saved, but its central conference room could not be created: " + centralError.message);
+    }
+
+    const { data: members, error: membersError } = await db.from("office_workspace_members")
+      .select("user_id").eq("office_id", office.id).eq("is_active", true);
+    if (membersError) {
+      await db.from("meetings").delete().eq("id", central.id);
+      await db.from("office_meetings").delete().eq("id", officeRecord.id);
+      throw membersError;
+    }
+
+    const invitees = [...new Set([user.id, ...(members || []).map(m => m.user_id).filter(Boolean)])];
+    const { error: inviteError } = await db.from("meeting_participants").insert(invitees.map(id => ({
+      meeting_id: central.id,
+      user_id: id,
+      participant_role: id === user.id ? "host" : "participant",
+      invitation_status: id === user.id ? "accepted" : "invited",
+      invited_by: user.id
+    })));
+    if (inviteError) {
+      await db.from("meetings").delete().eq("id", central.id);
+      await db.from("office_meetings").delete().eq("id", officeRecord.id);
+      throw new Error("Conference room created, but office invitations could not be registered: " + inviteError.message);
+    }
+
+    const { error: linkError } = await db.from("office_meetings")
+      .update({ central_meeting_id: central.id, meeting_link: null })
+      .eq("id", officeRecord.id);
+    if (linkError) throw new Error("Meeting was created but its central link could not be saved: " + linkError.message);
+    officeRecord.central_meeting_id = central.id;
+    officeRecord.meeting_link = null;
+  }
+
   await db.from("office_activity_logs").insert({
     office_id: office.id, actor_id: user.id, activity_type: "meeting_scheduled",
     description: "Scheduled office meeting: " + meeting.title,
-    target_type: "office_meetings", target_id: data.id
+    target_type: "office_meetings", target_id: officeRecord.id,
+    metadata: { central_meeting_id: officeRecord.central_meeting_id || null }
   });
-  return data;
+  return officeRecord;
 }
 
 export async function updateOfficeMeeting(meetingId, changes) {
