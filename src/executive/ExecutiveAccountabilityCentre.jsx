@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { supabase } from "../auth/AuthContext.js";
+import { supabase } from "../auth/AuthContext.jsx";
 
 const dateLabel = value => value ? new Date(value).toLocaleString() : "—";
 export default function ExecutiveAccountabilityCentre({ offices }) {
