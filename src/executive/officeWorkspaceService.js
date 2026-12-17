@@ -56,10 +56,16 @@ export async function loadOfficeRecords(officeId) {
   ]);
   const labels = ["responsibilities","tasks","correspondence","documents","activities","notifications"];
   const result = {};
+  const warnings = [];
   requests.forEach((response, index) => {
-    if (response.error) throw new Error("Could not load " + labels[index] + ": " + response.error.message);
-    result[labels[index]] = response.data || [];
+    if (response.error) {
+      warnings.push("Could not load " + labels[index] + ": " + response.error.message);
+      result[labels[index]] = [];
+    } else {
+      result[labels[index]] = response.data || [];
+    }
   });
+  result.warnings = warnings;
   return result;
 }
 
