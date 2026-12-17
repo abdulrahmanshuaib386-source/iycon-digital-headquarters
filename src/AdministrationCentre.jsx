@@ -39,9 +39,21 @@ export default function AdministrationCentre({onBack}) {
   setBusy(false);if(error)setNotice(error.message);else{setNotice("Appointment request created. Access remains pending until you confirm it.");setForm({...form,email:"",name:"",note:""});refresh();}
  };
  const decide=async(id,decision)=>{
-  const note=window.prompt("Add an optional decision note:")||null;setBusy(true);
-  const {error}=await supabase.rpc("iycon_decide_appointment",{p_appointment_id:id,p_decision:decision,p_note:note});
-  setBusy(false);setNotice(error?error.message:"Appointment updated successfully.");refresh();
+  if(!id)return;
+  const note=window.prompt("Optional decision note (leave blank to keep the existing appointment letter):");
+  if(note===null)return;
+  setBusy(true);setNotice("");
+  try{
+   const result=await supabase.rpc("iycon_decide_appointment",{p_appointment_id:id,p_decision:decision,p_note:note.trim()||null});
+   if(result.error)throw result.error;
+   if(result.data?.success===false)throw new Error(result.data.message||result.data.error||"The database did not accept this decision.");
+   const verify=await supabase.from("executive_appointment_records").select("appointment_status").eq("id",id).single();
+   if(verify.error)throw verify.error;
+   if(verify.data?.appointment_status!==decision)throw new Error("The appointment remains "+(verify.data?.appointment_status||"unchanged")+". No successful decision was verified.");
+   setNotice(decision==="confirmed"?"Appointment confirmed successfully. Office access has been synchronised.":"Appointment decision recorded successfully.");
+   await refresh();
+  }catch(error){setNotice("Appointment decision failed: "+(error?.message||"Unknown error"));}
+  finally{setBusy(false);}
  };
  const updateSupport=async(id,status)=>{setBusy(true);const {error}=await supabase.from("iycon_support_requests").update({status,updated_at:new Date().toISOString()}).eq("id",id);setBusy(false);setNotice(error?error.message:"Support request updated.");refresh();};
  const makeAdmin=async e=>{
