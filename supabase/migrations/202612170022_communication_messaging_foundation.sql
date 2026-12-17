@@ -176,7 +176,13 @@ create policy communication_members_add
 on public.communication_conversation_members for insert to authenticated
 with check (
   user_id=auth.uid()
-  or public.is_communication_creator(conversation_id)
+  or (
+    public.is_communication_creator(conversation_id)
+    and exists (
+      select 1 from public.communication_conversations c
+      where c.id=conversation_id and c.conversation_type<>'direct'
+    )
+  )
   or public.has_platform_role('super_admin')
 );
 
@@ -307,6 +313,13 @@ $$;
 
 revoke all on function public.start_communication_direct_conversation(uuid) from public;
 grant execute on function public.start_communication_direct_conversation(uuid) to authenticated;
+
+grant select, insert, update on public.communication_identities to authenticated;
+grant select, insert, update on public.communication_conversations to authenticated;
+grant select, insert, delete, update on public.communication_conversation_members to authenticated;
+grant select, insert, update on public.communication_messages to authenticated;
+grant select, insert, delete on public.communication_user_blocks to authenticated;
+grant select, insert, update on public.communication_message_reports to authenticated;
 
 -- Enable live message delivery for Supabase Realtime.
 do $$
