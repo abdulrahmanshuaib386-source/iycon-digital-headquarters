@@ -25,7 +25,9 @@ export default function FinanceCentre({onBack}) {
     setRoles(checks.filter(Boolean));
     const [a,p,cf,ob]=await Promise.all([
       supabase.from("iycon_bank_accounts").select("*").order("created_at",{ascending:false}),
-      supabase.from("iycon_payment_submissions").select("*").order("submitted_at",{ascending:false})
+      supabase.from("iycon_payment_submissions").select("*").order("submitted_at",{ascending:false}),
+      supabase.from("iycon_finance_campaigns").select("*").order("created_at",{ascending:false}),
+      supabase.from("iycon_member_payment_status").select("*")
     ]);
     if(a.error)setNotice("Account details could not be loaded: "+a.error.message);else setAccounts(a.data||[]);
     if(p.error)setNotice("Payment records could not be loaded: "+p.error.message);else setPayments(p.data||[]);
