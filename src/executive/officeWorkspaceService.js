@@ -1,0 +1,119 @@
+import { supabase } from "../auth/AuthContext.js";
+
+const requireClient = () => {
+  if (!supabase) throw new Error("Supabase is not configured. Check VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.");
+  return supabase;
+};
+
+export async function loadOfficeRepository() {
+  const db = requireClient();
+  const { data: authData, error: authError } = await db.auth.getUser();
+  if (authError) throw authError;
+  const user = authData?.user;
+  if (!user) throw new Error("Please sign in again to access executive offices.");
+
+  const { data: isAdmin, error: roleError } = await db.rpc("has_platform_role", { required_role: "super_admin" });
+  if (roleError) throw new Error("Could not verify Super Admin access: " + roleError.message);
+  const superAdmin = Boolean(isAdmin);
+
+  const { data: memberships, error: membershipError } = await db
+    .from("office_workspace_members")
+    .select("office_id,access_level,is_active")
+    .eq("user_id", user.id)
+    .eq("is_active", true);
+  if (membershipError && !superAdmin) throw membershipError;
+
+  let officeQuery = db.from("executive_offices").select("*").eq("is_active", true).order("display_order");
+  if (!superAdmin) {
+    const ids = (memberships || []).map(item => item.office_id);
+    if (!ids.length) return { user, superAdmin, offices: [], memberships: [], appointments: [] };
+    officeQuery = officeQuery.in("id", ids);
+  }
+  const { data: offices, error: officeError } = await officeQuery;
+  if (officeError) throw officeError;
+
+  let appointments = [];
+  if (superAdmin) {
+    const { data, error } = await db.from("executive_appointment_records")
+      .select("id,office_key,appointee_user_id,appointee_name,appointee_email,appointment_status,starts_at,ends_at")
+      .eq("appointment_status", "confirmed");
+    if (error) throw error;
+    appointments = data || [];
+  }
+
+  return { user, superAdmin, offices: offices || [], memberships: memberships || [], appointments };
+}
+
+export async function loadOfficeRecords(officeId) {
+  const db = requireClient();
+  const requests = await Promise.all([
+    db.from("office_responsibilities").select("*").eq("office_id", officeId).eq("is_active", true).order("created_at", { ascending: false }),
+    db.from("office_tasks").select("*").eq("office_id", officeId).order("created_at", { ascending: false }),
+    db.from("office_correspondence").select("*").eq("office_id", officeId).order("created_at", { ascending: false }),
+    db.from("office_documents").select("*").eq("office_id", officeId).order("created_at", { ascending: false }),
+    db.from("office_activity_logs").select("*").eq("office_id", officeId).order("created_at", { ascending: false }).limit(50),
+    db.from("office_notifications").select("*").eq("office_id", officeId).order("created_at", { ascending: false }).limit(50)
+  ]);
+  const labels = ["responsibilities","tasks","correspondence","documents","activities","notifications"];
+  const result = {};
+  requests.forEach((response, index) => {
+    if (response.error) throw new Error("Could not load " + labels[index] + ": " + response.error.message);
+    result[labels[index]] = response.data || [];
+  });
+  return result;
+}
+
+export async function createOfficeRecord({ office, module, entry, user }) {
+  const db = requireClient();
+  let table, payload;
+  if (module === "Responsibilities") {
+    table = "office_responsibilities";
+    payload = { office_id: office.id, title: entry.title, description: entry.details || null, priority: entry.priority || "normal", created_by: user.id };
+  } else if (module === "Tasks & Assignments") {
+    table = "office_tasks";
+    payload = {
+      office_id: office.id, title: entry.title, description: entry.details || null,
+      assigned_to: entry.assigned_to || null, created_by: user.id,
+      priority: entry.priority || "normal", status: "open",
+      due_at: entry.due ? new Date(entry.due + "T23:59:00").toISOString() : null
+    };
+  } else if (module === "Correspondence") {
+    table = "office_correspondence";
+    payload = {
+      office_id: office.id, direction: entry.direction || "internal",
+      reference_number: entry.reference_number || null, subject: entry.title,
+      body: entry.details || null, sender_name: user.email || null,
+      recipient_name: entry.recipient || null, status: "received",
+      confidentiality: entry.confidentiality === "Restricted" ? "restricted" : "office",
+      created_by: user.id
+    };
+  } else {
+    throw new Error("This section is not yet enabled for live record creation.");
+  }
+
+  const { data, error } = await db.from(table).insert(payload).select("*").single();
+  if (error) throw error;
+
+  await db.from("office_activity_logs").insert({
+    office_id: office.id, actor_id: user.id,
+    activity_type: "record_created",
+    description: "Created " + module.toLowerCase() + ": " + entry.title,
+    target_type: table, target_id: data.id,
+    metadata: { title: entry.title }
+  });
+
+  return data;
+}
+
+export async function updateOfficeTask(taskId, changes) {
+  const db = requireClient();
+  const { data, error } = await db.from("office_tasks").update(changes).eq("id", taskId).select("*").single();
+  if (error) throw error;
+  return data;
+}
+
+export async function markOfficeNotificationRead(notificationId) {
+  const db = requireClient();
+  const { error } = await db.from("office_notifications").update({ read_at: new Date().toISOString() }).eq("id", notificationId);
+  if (error) throw error;
+}
