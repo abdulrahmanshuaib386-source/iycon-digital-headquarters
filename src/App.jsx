@@ -159,22 +159,22 @@ function App() {
     {active === "IYCON AI" && <main className="dashboard iycon-ai-page"><IYCONAI onBack={() => select("Community")} /></main>}
     {active === "Cultural Heritage" && <main className="dashboard heritage-centre-page"><CulturalHeritage onBack={() => select("Community")} /></main>}
     {active === "Heritage Review Desk" && <main className="dashboard heritage-centre-page"><HeritageReviewDesk onBack={() => select("Community")} /></main>}
-    {active === "Administration Centre" && <main className="dashboard administration-centre-page"><AdministrationCentre onBack={() => select("Home")} /></main>}
-    {active === "Software & Development Office" && <main className="dashboard executive-centre-page"><SoftwareDevelopmentOffice onBack={() => select("Home")} /></main>}
-    {active === "Constitution & Governance" && <main className="dashboard constitution-centre-page"><ConstitutionCentre onBack={() => select("Home")} /></main>}
-    {active === "Meeting Centre" && <main className="dashboard meeting-centre-page"><MeetingCentre onBack={() => select("Home")} /></main>}
-    {active === "Finance" && <main className="dashboard finance-centre-page"><FinanceCentre onBack={() => select("Home")} /></main>}
-    {(active === "Community" || active === "Chat Rooms") && <main className="dashboard chatrooms-centre-page"><ChatRooms onBack={() => select("Home")} onOpenMeetingCentre={() => select("Meeting Centre")} /></main>}
-    {active === "Executive Headquarters" && <main className="dashboard executive-centre-page"><ExecutiveHeadquarters onBack={() => select("Home")} /></main>}
-    {active === "Executive Offices" && <main className="dashboard executive-offices-page"><ExecutiveOffices onBack={() => select("Home")} /></main>}
-    {active === "Executive Connect" && <main className="dashboard executive-connect-page"><ExecutiveConnect onBack={() => select("Home")} /></main>}
-    {active === "Sign In" && <SignIn onBack={() => select("Home")} onRegister={() => select("Register")} onForgot={() => select("Forgot Password")} onSignedIn={() => select("My Profile")} />}
-    {active === "Register" && <Register onBack={() => select("Home")} onSignIn={() => select("Sign In")} onRegistered={() => select("My Profile")} />}
-    {active === "Forgot Password" && <ForgotPassword onBack={() => select("Home")} onSignIn={() => select("Sign In")} />}
-    {active === "Member Directory" && <MemberDirectory onBack={() => select("Home")} onOpenProfile={(id) => { setProfileUserId(id); select("Member Profile"); }} />}
-    {active === "My Profile" && <MemberProfile onBack={() => select("Home")} />}
+    {active === "Administration Centre" && <main className="dashboard administration-centre-page"><AdministrationCentre onBack={() => select("Community")} /></main>}
+    {active === "Software & Development Office" && <main className="dashboard executive-centre-page"><SoftwareDevelopmentOffice onBack={() => select("Community")} /></main>}
+    {active === "Constitution & Governance" && <main className="dashboard constitution-centre-page"><ConstitutionCentre onBack={() => select("Community")} /></main>}
+    {active === "Meeting Centre" && <main className="dashboard meeting-centre-page"><MeetingCentre onBack={() => select("Community")} /></main>}
+    {active === "Finance" && <main className="dashboard finance-centre-page"><FinanceCentre onBack={() => select("Community")} /></main>}
+    {(active === "Community" || active === "Chat Rooms") && <main className="dashboard chatrooms-centre-page"><ChatRooms onBack={() => select("Community")} onOpenMeetingCentre={() => select("Meeting Centre")} onOpenAI={() => select("IYCON AI")} /></main>}
+    {active === "Executive Headquarters" && <main className="dashboard executive-centre-page"><ExecutiveHeadquarters onBack={() => select("Community")} /></main>}
+    {active === "Executive Offices" && <main className="dashboard executive-offices-page"><ExecutiveOffices onBack={() => select("Community")} /></main>}
+    {active === "Executive Connect" && <main className="dashboard executive-connect-page"><ExecutiveConnect onBack={() => select("Community")} /></main>}
+    {active === "Sign In" && <SignIn onBack={() => select("Community")} onRegister={() => select("Register")} onForgot={() => select("Forgot Password")} onSignedIn={() => select("My Profile")} />}
+    {active === "Register" && <Register onBack={() => select("Community")} onSignIn={() => select("Sign In")} onRegistered={() => select("My Profile")} />}
+    {active === "Forgot Password" && <ForgotPassword onBack={() => select("Community")} onSignIn={() => select("Sign In")} />}
+    {active === "Member Directory" && <MemberDirectory onBack={() => select("Community")} onOpenProfile={(id) => { setProfileUserId(id); select("Member Profile"); }} />}
+    {active === "My Profile" && <MemberProfile onBack={() => select("Community")} />}
     {active === "Member Profile" && <PublicProfile userId={profileUserId} onBack={() => select("Member Directory")} />}
-    {["Documents","Reports","Settings","Help & Support"].includes(active) && <main className="dashboard member-services-page"><MemberServices page={active} onBack={() => select("Home")} onNavigate={select} /></main>}
+    {["Documents","Reports","Settings","Help & Support"].includes(active) && <main className="dashboard member-services-page"><MemberServices page={active} onBack={() => select("Community")} onNavigate={select} /></main>}
     {active !== "Community" && active !== "Chat Rooms" && <footer className="dashboard-footer"><span className="footer-brand"><span className="footer-brand-icon"><Icon name="landmark" size={18}/></span><span>© {new Date().getFullYear()} Iwo Youth Community of Nigeria (IYCON)</span></span><span className="footer-motto">One Community. One Vision. One Organised Future.</span><button className="footer-help-button" onClick={() => select("Help & Support")}><span className="footer-help-icon"><Icon name="message" size={15}/></span>Help &amp; Support</button></footer>}
     {active !== "Community" && active !== "Chat Rooms" && <nav className="mobile-bottom-nav">{[["Community","users2"],["Events","calendar"],["Projects","folder"]].map(([label,icon],index)=><button key={label} onClick={()=>select(label)} className={active===label?"current":""}><span className={`mobile-nav-icon mobile-nav-icon-${index}`}><Icon name={icon} size={18}/></span>{label}</button>)}<button onClick={()=>setDrawerOpen(true)}><span className="mobile-nav-icon mobile-nav-icon-menu"><Icon name="menu" size={18}/></span>Menu</button></nav>}
   </div>;
