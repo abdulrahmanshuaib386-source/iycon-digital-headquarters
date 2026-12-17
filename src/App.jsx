@@ -87,8 +87,8 @@ function App() {
         setActive("Sign In");
         if (window.location.hash !== "#/sign-in") window.location.hash = "/sign-in";
       } else if (event === "SIGNED_IN") {
-        setActive("Home");
-        if (window.location.hash !== "#/home") window.location.hash = "/home";
+        setActive("Community");
+        if (window.location.hash !== "#/community") window.location.hash = "/community";
       }
     });
     return () => {
