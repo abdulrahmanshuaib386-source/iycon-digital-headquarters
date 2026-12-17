@@ -8,7 +8,7 @@ import "./MeetingCentre.css";
 const fmt = value => value ? new Date(value).toLocaleString([], { dateStyle:"medium", timeStyle:"short" }) : "Time to be confirmed";
 
 
-function MeetingRoomExperience({meeting,connectionState,callError,showConnectionAlert,dismissAlert,onLeave}){
+function MeetingRoomExperience({meeting,connectionState,callError,showConnectionAlert,dismissAlert,alertDetails,setAlertDetails,expanded,minimized,onMinimize,onMaximize,onLeave}){
   const participants=useParticipants();
   const tracks=useTracks([Track.Source.Camera,Track.Source.ScreenShare],{onlySubscribed:false});
   const {localParticipant,isMicrophoneEnabled,isCameraEnabled,isScreenShareEnabled}=useLocalParticipant();
@@ -28,13 +28,13 @@ function MeetingRoomExperience({meeting,connectionState,callError,showConnection
   const toggleCamera=()=>localParticipant.setCameraEnabled(!isCameraEnabled);
   const toggleShare=async()=>{try{await localParticipant.setScreenShareEnabled(!isScreenShareEnabled);}catch(e){setReaction("Screen sharing was not started. Check browser permission.");}};
   return <section className={"iylys-room "+(voice?"iylys-voice":"iylys-video")+(focusMode?" iylys-focus":"")}>
-    <header className="iylys-topbar"><div className="iylys-brand"><span className="iylys-mark">I</span><div><b>iylys</b><small>IYCON MEETING SPACE</small></div></div><div className="iylys-meeting-title"><b>{meeting.title}</b><span><i/> {connectionState==="connected"?"Connected":connectionState==="disconnected"?"Reconnecting":"Connecting"} · {clock}</span></div><div className="iylys-mode-switch"><span className={!voice?"selected":""}>Video</span><span className={voice?"selected":""}>Voice</span></div><button className={"iylys-focus-button "+(focusMode?"on":"")} onClick={()=>setFocusMode(v=>!v)}>✧ Focus mode</button></header>
-    {showConnectionAlert&&(connectionState!=="connected"||callError)&&<div className="iylys-alert"><b>{connectionState==="disconnected"?"Connection interrupted":"Connecting to your room"}</b><span>{callError||"LiveKit is establishing your secure connection."}</span><button onClick={dismissAlert}>Dismiss</button></div>}
+    {minimized?<div className="iylys-pip" draggable onDragEnd={e=>setPipPosition({x:Math.max(8,window.innerWidth-e.clientX-180),y:Math.max(8,window.innerHeight-e.clientY-85)})} style={{right:pipPosition.x,bottom:pipPosition.y}}><div className="iylys-pip-avatar">{(participants.find(p=>p.isSpeaking)?.name||"Y").slice(0,1).toUpperCase()}</div><div className="iylys-pip-info"><b>{participants.find(p=>p.isSpeaking)?.name||"IYCON Meeting"}</b><small>● {connectionState==="connected"?"Connected":"Reconnecting"}</small></div><button onClick={toggleMic} aria-label="Toggle microphone">{isMicrophoneEnabled?"Mic":"Muted"}</button><button onClick={onMaximize} aria-label="Maximize call">□</button><button className="pip-leave" onClick={()=>{room.disconnect();onLeave();}}>×</button></div>:<><header className="iylys-topbar"><div className="iylys-brand"><span className="iylys-mark">I</span><div><b>iylys</b><small>IYCON MEETING SPACE</small></div></div><div className="iylys-meeting-title"><b>{meeting.title}</b><span><i/> {connectionState==="connected"?"Connected":connectionState==="disconnected"?"Reconnecting":"Connecting"} · {clock}</span></div><div className="iylys-mode-switch"><span className={!voice?"selected":""}>Video</span><span className={voice?"selected":""}>Voice</span></div><div className="iylys-window-actions"><button className={"iylys-focus-button "+(focusMode?"on":"")} onClick={()=>setFocusMode(v=>!v)}>✧ Focus mode</button><button className="iylys-window-button" onClick={onMaximize} aria-label="Full screen">⛶</button>{expanded&&<button className="iylys-window-button" onClick={onMinimize} aria-label="Minimize">—</button>}</div></header>
+    {showConnectionAlert&&(connectionState!=="connected"||callError)&&<div className="iylys-alert"><b>{connectionState==="disconnected"?"Connection interrupted":"Connecting to your room"}</b><span>{connectionState==="disconnected"?"Connection interrupted — Retrying...":"Connecting to your meeting..."}</span><button onClick={dismissAlert}>Dismiss</button><button onClick={()=>setAlertDetails(v=>!v)}>Details</button>{alertDetails&&<small className="iylys-alert-details">{callError||"LiveKit is attempting to restore your secure meeting connection."}</small>}</div>}
     <div className="iylys-stage-wrap">
       <main className={"iylys-stage "+(view==="screen"?"screen-view":"")+(magnify?" magnified":"")}>
         {screenTracks.length>0&&<div className="iylys-screen-stage"><div className="iylys-screen-label">▣ LIVE SCREEN SHARE · {screenTracks[0].participant.identity||"Presenter"}</div><VideoTrack trackRef={screenTracks[0]} /></div>}
-        {!voice&&view!=="screen"&&<div className="iylys-participant-grid">{cameraTracks.map(track=><article className="iylys-participant-tile" key={track.publication.trackSid||track.participant.identity}><VideoTrack trackRef={track}/><span>{track.participant.identity||"IYCON member"}{track.participant.isLocal?" · You":""}</span></article>)}{participants.filter(p=>!cameraTracks.some(t=>t.participant.identity===p.identity)).map(p=><article className="iylys-participant-tile iylys-avatar-tile" key={p.identity}><div>{(p.name||p.identity||"M").slice(0,1).toUpperCase()}</div><b>{p.name||p.identity||"IYCON member"}{p.isLocal?" · You":""}</b><small>Camera off</small></article>)}</div>}
-        {voice&&<div className="iylys-voice-stage"><div className="iylys-voice-orbit"><span>◖</span></div><span className="iylys-live-pill">● LIVE VOICE ROOM</span><h2>{meeting.title}</h2><p>{participants.length} participant{participants.length===1?"":"s"} connected</p><div className="iylys-voice-people">{participants.map(p=><div key={p.identity}><span>{(p.name||p.identity||"M").slice(0,1).toUpperCase()}</span><b>{p.name||p.identity||"Member"}</b><small>{p.isLocal?"You": "Connected"}</small></div>)}</div></div>}
+        {!voice&&view!=="screen"&&<div className="iylys-participant-grid">{cameraTracks.map(track=><article className="iylys-participant-tile" key={track.publication.trackSid||track.participant.identity}><VideoTrack trackRef={track}/><span>{track.participant.identity||"IYCON member"}{track.participant.isLocal?" · You":""}</span></article>)}{participants.filter(p=>!cameraTracks.some(t=>t.participant.identity===p.identity)).map(p=><article className="iylys-participant-tile iylys-avatar-tile" key={p.identity}><div>{(p.isLocal?"Y":(p.name||"M")).slice(0,1).toUpperCase()}</div><b>{p.isLocal?"You":(p.name||"IYCON member")}{p.isLocal?" · You":""}</b><small>Camera off</small></article>)}</div>}
+        {voice&&<div className="iylys-voice-stage"><div className="iylys-voice-orbit"><span>◖</span></div><span className="iylys-live-pill">● LIVE VOICE ROOM</span><h2>{meeting.title}</h2><p>{participants.length} participant{participants.length===1?"":"s"} connected</p><div className="iylys-voice-people">{participants.map(p=><div key={p.identity}><span>{(p.name||p.identity||"M").slice(0,1).toUpperCase()}</span><b>{p.isLocal?"You":(p.name||"Member")}</b><small>{p.isLocal?"You": "Connected"}</small></div>)}</div></div>}
         {privacyVeil&&<div className="iylys-privacy-veil"><span>◈</span><b>Privacy veil enabled</b><small>Your local view is covered. This does not hide content from other participants.</small><button onClick={()=>setPrivacyVeil(false)}>Return to meeting</button></div>}
         <div className="iylys-stage-caption">{voice?"VOICE-ONLY SESSION":"IYCON · SECURE COMMUNITY CONFERENCE"} <span>{participants.length} IN ROOM</span></div>
       </main>
@@ -46,7 +46,7 @@ function MeetingRoomExperience({meeting,connectionState,callError,showConnection
   </section>;
 }
 
-export default function MeetingCentre({ onBack }) {
+export default function MeetingCentre({ onBack, active = true }) {
   const [meetings,setMeetings]=useState([]);
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
@@ -67,6 +67,10 @@ export default function MeetingCentre({ onBack }) {
   const [recordTab,setRecordTab]=useState("attendance");
   const [recordForm,setRecordForm]=useState({agenda_title:"",agenda_description:"",minutes:"",resolution:"",highlight_title:"",highlight_summary:""});
   const [recordBusy,setRecordBusy]=useState(false);
+  const [minimized,setMinimized]=useState(false);
+  const [alertDetails,setAlertDetails]=useState(false);
+  const [expanded,setExpanded]=useState(false);
+  const [pipPosition,setPipPosition]=useState({x:18,y:90});
 
   const loadMeetings=useCallback(async()=>{
     if(!supabase){setError("Supabase is not configured yet. Connect Vercel to Supabase before using live meeting records.");setLoading(false);return;}
@@ -168,11 +172,16 @@ export default function MeetingCentre({ onBack }) {
   const visible=meetings.filter(m=>(centreMode==="all"||(centreMode==="voice"&&m.modality==="voice")||(centreMode==="video"&&m.modality!=="voice"))&&(filter==="all"||(filter==="upcoming"&&["draft","scheduled"].includes(m.status))||(filter==="live"&&m.status==="live")||(filter==="past"&&["completed","cancelled"].includes(m.status))));
   const stats=[["Total meetings",meetings.length],["Upcoming",meetings.filter(m=>["draft","scheduled"].includes(m.status)).length],["Live now",meetings.filter(m=>m.status==="live").length],["Past records",meetings.filter(m=>["completed","cancelled"].includes(m.status)).length]];
 
+  useEffect(()=>{document.body.classList.toggle("iylys-call-expanded",!!session&&expanded);return()=>document.body.classList.remove("iylys-call-expanded");},[session,expanded]);
+
+  const maximizeCall=async()=>{setMinimized(false);if(!active){window.location.hash="/meeting-centre";}setExpanded(true);try{await document.documentElement.requestFullscreen?.();}catch{}};
+  const minimizeCall=()=>{setExpanded(false);setMinimized(true);if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});};
+
   if(session)return <LiveKitRoom token={session.token} serverUrl={session.serverUrl} connect={true} video={session.meeting.modality!=="voice"} audio={true} onConnected={()=>{setConnectionState("connected");setCallError("");setShowConnectionAlert(false);}} onDisconnected={()=>{setConnectionState("disconnected");setShowConnectionAlert(true);}} onError={error=>{const detail=error?.message||"LiveKit reported a meeting connection error.";setCallError(/token|unauthori[sz]ed|401/i.test(detail)?detail+" Check that LIVEKIT_URL, LIVEKIT_API_KEY and LIVEKIT_API_SECRET are from the same LiveKit project, then redeploy this Edge Function.":detail);setShowConnectionAlert(true);setConnectionState("disconnected");}} data-lk-theme="default" className="iy-livekit-room">
-    <MeetingRoomExperience meeting={session.meeting} connectionState={connectionState} callError={callError} showConnectionAlert={showConnectionAlert} dismissAlert={()=>setShowConnectionAlert(false)} onLeave={()=>{setSession(null);setCallError("");setConnectionState("connecting");}} />
+    <MeetingRoomExperience meeting={session.meeting} connectionState={connectionState} callError={callError} showConnectionAlert={showConnectionAlert} dismissAlert={()=>setShowConnectionAlert(false)} alertDetails={alertDetails} setAlertDetails={setAlertDetails} expanded={expanded} minimized={minimized} onMinimize={minimizeCall} onMaximize={maximizeCall} onLeave={()=>{setSession(null);setMinimized(false);setExpanded(false);setCallError("");setConnectionState("connecting");}} />
   </LiveKitRoom>;
 
-  return <div className="iy-meeting-centre">
+  if(!active)return null;\n  return <div className="iy-meeting-centre">
     <section className="iy-meeting-hero">
       <button className="iy-meeting-back" onClick={onBack}>← Back to Dashboard</button>
       <div className="iy-meeting-hero-content"><div><span className="iy-meeting-eyebrow">IYCON DIGITAL HEADQUARTERS · CONFERENCING</span><h1>Meeting Centre</h1><p>A secure space for community gatherings, committee sessions and executive meetings — in voice or video.</p><div className="iy-meeting-hero-tags"><span>● Private meeting rooms</span><span>HD voice & video</span><span>Meeting records</span></div></div><div className="iy-meeting-hero-art"> <span>◉</span><small>CONNECT<br/>WITH PURPOSE</small></div></div>
