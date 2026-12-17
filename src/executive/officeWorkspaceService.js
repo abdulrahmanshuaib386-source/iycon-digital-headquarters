@@ -139,7 +139,8 @@ export async function uploadOfficeDocument({ office, user, file, title, descript
   if (!file) throw new Error("Choose a file to upload.");
   if (file.size > 50 * 1024 * 1024) throw new Error("The maximum file size is 50 MB.");
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-  const folder = visibility === "restricted" ? "restricted" : "general";
+  const folder = visibility === "restricted" ? "restricted" : "office";
+
   const storagePath = office.id + "/" + folder + "/" + crypto.randomUUID() + "-" + safeName;
   const { error: uploadError } = await db.storage.from("iycon-office-documents").upload(storagePath, file, {
     contentType: file.type || "application/octet-stream",
