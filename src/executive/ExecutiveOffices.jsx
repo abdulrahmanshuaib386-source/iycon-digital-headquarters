@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import "./executive-offices.css";
 import {
   loadOfficeRepository, loadOfficeRecords, createOfficeRecord,
-  updateOfficeTask, markOfficeNotificationRead
+  updateOfficeTask, markOfficeNotificationRead, uploadOfficeDocument,
+  getOfficeDocumentUrl, createOfficeMeeting, updateOfficeMeeting
 } from "./officeWorkspaceService.js";
 
 const MODULES = [
@@ -43,6 +44,15 @@ export default function ExecutiveOffices({ onBack }) {
   const [search,setSearch] = useState("");
   const [group,setGroup] = useState("All offices");
   const [entry,setEntry] = useState(EMPTY_ENTRY);
+  const [documentFile,setDocumentFile] = useState(null);
+  const [documentTitle,setDocumentTitle] = useState("");
+  const [documentDescription,setDocumentDescription] = useState("");
+  const [documentVisibility,setDocumentVisibility] = useState("general");
+  const [meetingStart,setMeetingStart] = useState("");
+  const [meetingEnd,setMeetingEnd] = useState("");
+  const [meetingMode,setMeetingMode] = useState("online");
+  const [meetingLocation,setMeetingLocation] = useState("");
+  const [meetingLink,setMeetingLink] = useState("");
   const [loading,setLoading] = useState(true);
   const [saving,setSaving] = useState(false);
   const [error,setError] = useState("");
@@ -129,6 +139,48 @@ export default function ExecutiveOffices({ onBack }) {
     } catch(e) { setError(e.message || "Task update failed."); }
   };
 
+  const addDocument = async e => {
+    e.preventDefault();
+    if (!documentFile || !selected) return;
+    setSaving(true); setError(""); setNotice("");
+    try {
+      await uploadOfficeDocument({ office:selected, user:repository.user, file:documentFile, title:documentTitle, description:documentDescription, visibility:documentVisibility });
+      const fresh = await loadOfficeRecords(selected.id);
+      setRecords(fresh); setDocumentFile(null); setDocumentTitle(""); setDocumentDescription("");
+      setNotice("Document uploaded securely to the office repository.");
+    } catch(err) { setError(err.message || "Document upload failed."); }
+    finally { setSaving(false); }
+  };
+
+  const openDocument = async doc => {
+    try { const url = await getOfficeDocumentUrl(doc.storage_path); window.open(url,"_blank","noopener,noreferrer"); }
+    catch(err) { setError(err.message || "Could not open document."); }
+  };
+
+  const addMeeting = async e => {
+    e.preventDefault();
+    if (!meetingStart || !entry.title.trim()) return;
+    setSaving(true); setError(""); setNotice("");
+    try {
+      await createOfficeMeeting({ office:selected, user:repository.user, meeting:{
+        title:entry.title, details:entry.details, starts_at:meetingStart, ends_at:meetingEnd,
+        meeting_mode:meetingMode, location:meetingLocation, meeting_link:meetingLink
+      }});
+      const fresh = await loadOfficeRecords(selected.id);
+      setRecords(fresh); setEntry(EMPTY_ENTRY); setMeetingStart(""); setMeetingEnd("");
+      setMeetingLocation(""); setMeetingLink(""); setNotice("Office meeting scheduled.");
+    } catch(err) { setError(err.message || "Could not schedule meeting."); }
+    finally { setSaving(false); }
+  };
+
+  const changeMeetingStatus = async (meeting,status) => {
+    try {
+      await updateOfficeMeeting(meeting.id,{status});
+      setRecords(old=>({...old,meetings:old.meetings.map(m=>m.id===meeting.id?{...m,status}:m)}));
+      setNotice("Meeting status updated.");
+    } catch(err) { setError(err.message || "Could not update meeting."); }
+  };
+
   const markRead = async item => {
     try {
       await markOfficeNotificationRead(item.id);
@@ -189,8 +241,34 @@ export default function ExecutiveOffices({ onBack }) {
               {activeModule==="Correspondence" && <div className="iy-office-action-grid"><label>Direction<select value={entry.direction} onChange={e=>setEntry({...entry,direction:e.target.value})}><option value="incoming">Incoming</option><option value="outgoing">Outgoing</option><option value="internal">Internal</option></select></label><label>Reference number<input value={entry.reference_number} onChange={e=>setEntry({...entry,reference_number:e.target.value})}/></label><label>Recipient<input value={entry.recipient} onChange={e=>setEntry({...entry,recipient:e.target.value})}/></label><label>Confidentiality<select value={entry.confidentiality} onChange={e=>setEntry({...entry,confidentiality:e.target.value})}><option>Office</option><option>Restricted</option></select></label></div>}
               <button type="submit" disabled={saving}>{saving?"Saving…":"＋ Save to office database"}</button>
             </form>}
-            {activeModule==="Meetings" && <div className="iy-office-no-records">Use the central IYCON Meeting Centre to schedule and conduct meetings. Meeting-specific office records will be connected in the next integration step.</div>}
-            {activeModule==="Documents & Reports" && <div className="iy-office-record-list">{records.documents.map(d=><article key={d.id}><b>{d.title}</b><p>{d.description||d.file_name}</p><small>{d.document_type||"General"} · {d.visibility||"office"} · {new Date(d.created_at).toLocaleString()}</small></article>)}{!records.documents.length&&<div className="iy-office-no-records">No documents have been uploaded to this office yet. File upload and storage integration is the next step.</div>}</div>}
+            {activeModule==="Meetings" && <>
+              <form className="iy-office-action-form" onSubmit={addMeeting}>
+                <label>Meeting title<input required value={entry.title} onChange={e=>setEntry({...entry,title:e.target.value})} placeholder="e.g. Monthly office coordination meeting"/></label>
+                <label>Agenda<textarea rows="3" value={entry.details} onChange={e=>setEntry({...entry,details:e.target.value})} placeholder="Meeting agenda and expected outcomes"/></label>
+                <div className="iy-office-action-grid">
+                  <label>Starts at<input required type="datetime-local" value={meetingStart} onChange={e=>setMeetingStart(e.target.value)}/></label>
+                  <label>Ends at<input type="datetime-local" value={meetingEnd} onChange={e=>setMeetingEnd(e.target.value)}/></label>
+                  <label>Meeting mode<select value={meetingMode} onChange={e=>setMeetingMode(e.target.value)}><option value="online">Online</option><option value="physical">Physical</option><option value="hybrid">Hybrid</option></select></label>
+                  <label>Location<input value={meetingLocation} onChange={e=>setMeetingLocation(e.target.value)} placeholder="Venue / address"/></label>
+                  <label>Meeting link<input value={meetingLink} onChange={e=>setMeetingLink(e.target.value)} placeholder="Existing meeting link (optional)"/></label>
+                </div>
+                <button type="submit" disabled={saving}>{saving?"Scheduling…":"＋ Schedule office meeting"}</button>
+              </form>
+              <div className="iy-office-record-list">{records.meetings.map(m=><article key={m.id}><b>{m.title}</b><p>{m.agenda||"No agenda provided."}</p><small>{new Date(m.starts_at).toLocaleString()} · {m.meeting_mode} · {m.status}</small>{m.location&&<p>Location: {m.location}</p>}{m.meeting_link&&<p><a href={m.meeting_link} target="_blank" rel="noreferrer">Open meeting link</a></p>}<div className="iy-office-record-actions"><select value={m.status} onChange={e=>changeMeetingStatus(m,e.target.value)}><option value="scheduled">Scheduled</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div></article>)}{!records.meetings.length&&<div className="iy-office-no-records">No office meetings have been scheduled.</div>}</div>
+            </>}
+            {activeModule==="Documents & Reports" && <>
+              <form className="iy-office-action-form" onSubmit={addDocument}>
+                <label>Document title<input value={documentTitle} onChange={e=>setDocumentTitle(e.target.value)} placeholder="Document title (defaults to filename)"/></label>
+                <label>Description<textarea rows="2" value={documentDescription} onChange={e=>setDocumentDescription(e.target.value)} placeholder="What is this document about?"/></label>
+                <div className="iy-office-action-grid">
+                  <label>Visibility<select value={documentVisibility} onChange={e=>setDocumentVisibility(e.target.value)}><option value="general">Office</option><option value="restricted">Restricted (office head / Super Admin)</option></select></label>
+                  <label>Select file<input required type="file" onChange={e=>setDocumentFile(e.target.files?.[0]||null)} accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.jpg,.jpeg,.png,.webp"/></label>
+                </div>
+                <button type="submit" disabled={saving||!documentFile}>{saving?"Uploading…":"＋ Upload document"}</button>
+                <small>Private storage · Maximum file size 50 MB. Restricted files are stored separately.</small>
+              </form>
+              <div className="iy-office-record-list">{records.documents.map(d=><article key={d.id}><b>{d.title}</b><p>{d.description||d.file_name}</p><small>{d.document_type||"General"} · {d.visibility||"office"} · {new Date(d.created_at).toLocaleString()}</small><button className="iy-office-mark-read" onClick={()=>openDocument(d)}>Open secure document</button></article>)}{!records.documents.length&&<div className="iy-office-no-records">No documents have been uploaded to this office yet.</div>}</div>
+            </>}}
             {activeModule==="Responsibilities" && <div className="iy-office-record-list">{records.responsibilities.map(r=><article key={r.id}><b>{r.title}</b><p>{r.description||"No description provided."}</p><small>Priority: {r.priority} · {new Date(r.created_at).toLocaleString()}</small></article>)}{!records.responsibilities.length&&<div className="iy-office-no-records">No additional responsibilities have been recorded.</div>}</div>}
             {activeModule==="Tasks & Assignments" && <div className="iy-office-record-list">{records.tasks.map(t=><article key={t.id}><b>{t.title}</b><p>{t.description||"No additional details."}</p><small>{t.priority} · {t.status} · {t.due_at?"Due "+new Date(t.due_at).toLocaleDateString():"No due date"}</small><div className="iy-office-record-actions"><select value={t.status} onChange={e=>changeTaskStatus(t,e.target.value)}><option value="open">Open</option><option value="in_progress">In progress</option><option value="blocked">Blocked</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div></article>)}{!records.tasks.length&&<div className="iy-office-no-records">No tasks have been created for this office.</div>}</div>}
             {activeModule==="Correspondence" && <div className="iy-office-record-list">{records.correspondence.map(c=><article key={c.id}><b>{c.subject}</b><p>{c.body||"No message body."}</p><small>{c.direction} · {c.reference_number||"No reference"} · {c.confidentiality} · {new Date(c.created_at).toLocaleString()}</small></article>)}{!records.correspondence.length&&<div className="iy-office-no-records">No correspondence has been recorded.</div>}</div>}
