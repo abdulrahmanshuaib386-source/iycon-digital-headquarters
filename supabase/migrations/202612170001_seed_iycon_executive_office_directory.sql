@@ -5,7 +5,8 @@ begin;
 do $$
 declare
   v_resp_type text;
-  v_resp_udt text;\n  v_resp_element text;
+  v_resp_udt text;
+  v_resp_element text;
   v_resp_expr text;
   r record;
 begin
@@ -16,7 +17,13 @@ begin
     and table_name='executive_offices'
     and column_name='responsibilities';
 
-  if v_resp_type='ARRAY' then\n    select element_types.udt_name into v_resp_element\n    from information_schema.element_types\n    where object_schema='public' and object_name='executive_offices' and collection_name='responsibilities';\n  end if;\n\n  if v_resp_type is null then
+  if v_resp_type='ARRAY' then
+    select element_types.udt_name into v_resp_element
+    from information_schema.element_types
+    where object_schema='public' and object_name='executive_offices' and collection_name='responsibilities';
+  end if;
+
+  if v_resp_type is null then
     raise exception 'public.executive_offices.responsibilities was not found. Check Migration 002 before applying this seed.';
   end if;
 
