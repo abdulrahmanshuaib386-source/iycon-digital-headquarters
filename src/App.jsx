@@ -25,7 +25,7 @@ import "./auth/auth.css";
 const palaceImage = "/images/iwo-palace.svg";
 const commissioningImage = "/images/iycon-development-illustration.svg";
 const primaryLinks = ["Community", "Events", "Projects", "IYCON AI"];
-const secondaryLinks = ["IYCON AI", "Chat Rooms", "Meeting Register", "Meeting Centre", "Executive Connect", "Executive Headquarters", "Executive Offices", "Member Directory", "My Profile", "My Membership", "Departments", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support", "Heritage Review Desk", "Administration Centre", "Software & Development Office"];
+const secondaryLinks = ["IYCON AI", "Chat Rooms", "Events", "Meeting Register", "Meeting Centre", "Executive Connect", "Executive Headquarters", "Executive Offices", "Member Directory", "My Profile", "My Membership", "Departments", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support", "Heritage Review Desk", "Administration Centre", "Software & Development Office"];
 
 function Icon({ name, size = 20 }) {
   const paths = {
@@ -198,7 +198,7 @@ function App() {
       <div className="drawer-identity">{memberProfile?.avatar_url ? <img className="account-avatar big" src={memberProfile.avatar_url} alt="Profile"/> : <span className="account-avatar big">{(memberProfile?.full_name||memberProfile?.display_name||"M").trim().charAt(0).toUpperCase()}</span>}<div><strong>{memberProfile?.full_name||memberProfile?.display_name||"IYCON Member"}</strong><small>{session.user.email}</small></div></div>
       <p className="drawer-label">MEMBER SERVICES</p>{secondaryLinks.filter(item => item !== "Software & Development Office" || isSoftwareOfficer).map(item => <button key={item} className="drawer-link" onClick={() => select(item)}><span className={`drawer-icon drawer-icon-${secondaryLinks.indexOf(item)%8}`}><Icon name={({"Executive Headquarters":"landmark","Executive Offices":"landmark","Executive Connect":"message","My Profile":"users","My Membership":"users2","Departments":"landmark","Finance":"wallet","IYCON Voice":"megaphone","Cultural Heritage":"image","Constitution & Governance":"file","Design & Graphics":"image","Documents":"file","Reports":"calendar","Settings":"zap","Help & Support":"message"})[item] || "file"} size={17}/></span><span className="drawer-link-label">{item}</span><b>›</b></button>)}
       <button className="drawer-signin" onClick={async () => { await supabase?.auth.signOut(); setDrawerOpen(false); }}>Sign out of IYCON <span>↗</span></button>
-      <div className="drawer-note">Institutional access <small>Settings and sign-out options will be available after secure authentication is connected.</small></div>
+      <div className="drawer-note">SECURE MEMBER SESSION <small>Your account access is protected. Sign out when using a shared device.</small></div>
     </aside>
     {active === "Events" && <main className="dashboard"><EventsCentre onBack={() => select("Community")} /></main>}
     {active === "IYCON AI" && <main className="dashboard iycon-ai-page"><IYCONAI onBack={() => select("Community")} /></main>}
