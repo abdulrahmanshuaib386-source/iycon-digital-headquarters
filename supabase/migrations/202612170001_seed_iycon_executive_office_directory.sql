@@ -8,6 +8,7 @@ declare
   v_resp_udt text;
   v_resp_element text;
   v_resp_expr text;
+  v_rows integer;
   r record;
 begin
   select data_type, udt_name
