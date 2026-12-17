@@ -37,6 +37,58 @@ const TOOLKIT = {
 
 const EMPTY_ENTRY = { title:"", details:"", owner:"", due:"", confidentiality:"Office", priority:"normal", direction:"internal", recipient:"", reference_number:"" };
 
+function ExecutiveIntelligenceCentre({ offices, intelligence, loading, onRefresh }) {
+  const rows = intelligence.map(({office,records}) => {
+    const tasks = records.tasks || [];
+    const completed = tasks.filter(t => t.status === "completed").length;
+    const overdue = tasks.filter(t => t.due_at && new Date(t.due_at) < new Date() && !["completed","cancelled"].includes(t.status)).length;
+    const open = tasks.filter(t => !["completed","cancelled"].includes(t.status)).length;
+    const meetings = records.meetings || [];
+    const upcoming = meetings.filter(m => m.starts_at && new Date(m.starts_at) >= new Date() && m.status !== "cancelled").length;
+    const correspondence = records.correspondence || [];
+    const pending = correspondence.filter(c => !["completed","closed","resolved","sent"].includes(String(c.status || "").toLowerCase())).length;
+    const activities = records.activities || [];
+    return {office, tasks:tasks.length, completed, overdue, open, completion:tasks.length?Math.round(completed/tasks.length*100):0, upcoming, pending, activities:activities.length, warnings:records.warnings||[]};
+  });
+  const total = key => rows.reduce((sum,row)=>sum+(row[key]||0),0);
+  const totalTasks = total("tasks");
+  const totalCompleted = total("completed");
+  const overallRate = totalTasks ? Math.round(totalCompleted/totalTasks*100) : 0;
+  const exportOrganisationReport = () => {
+    const csvRows = [
+      ["IYCON ORGANISATION-WIDE EXECUTIVE PERFORMANCE"],
+      ["Generated",new Date().toLocaleString()],
+      [],
+      ["OFFICE","TASKS","COMPLETED","COMPLETION RATE","OPEN","OVERDUE","UPCOMING MEETINGS","PENDING CORRESPONDENCE","ACTIVITY RECORDS"],
+      ...rows.map(r=>[r.office.office_name,r.tasks,r.completed,r.completion+"%",r.open,r.overdue,r.upcoming,r.pending,r.activities])
+    ];
+    const csv=csvRows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+    const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");a.href=url;a.download="iycon-organisation-executive-performance.csv";a.click();URL.revokeObjectURL(url);
+  };
+  return <section className="iy-executive-intelligence">
+    <div className="iy-executive-intelligence-head">
+      <div><span className="iy-office-eyebrow">SUPER ADMIN • ORGANISATION-WIDE OVERSIGHT</span><h3>Executive Intelligence Centre</h3><p>Consolidated operational indicators across accessible executive offices.</p></div>
+      <div><button type="button" onClick={onRefresh} disabled={loading}>↻ {loading?"Updating…":"Refresh intelligence"}</button><button type="button" onClick={exportOrganisationReport} disabled={!rows.length}>↓ Export organisation report</button></div>
+    </div>
+    {loading && !rows.length ? <div className="iy-office-no-records">Collecting office performance records…</div> : <>
+      <div className="iy-executive-intelligence-kpis">
+        <article><small>OFFICES IN SCOPE</small><b>{offices.length}</b></article>
+        <article><small>RECORDED TASKS</small><b>{totalTasks}</b></article>
+        <article><small>COMPLETED TASKS</small><b>{totalCompleted}</b></article>
+        <article><small>OVERALL COMPLETION</small><b>{overallRate}%</b></article>
+        <article><small>OVERDUE TASKS</small><b>{total("overdue")}</b></article>
+        <article><small>PENDING CORRESPONDENCE</small><b>{total("pending")}</b></article>
+      </div>
+      <div className="iy-executive-intelligence-table-wrap"><table className="iy-executive-intelligence-table"><thead><tr><th>Executive office</th><th>Tasks</th><th>Completed</th><th>Progress</th><th>Overdue</th><th>Meetings</th><th>Pending mail</th></tr></thead><tbody>
+        {rows.map(r=><tr key={r.office.id}><td><b>{r.office.office_name}</b>{r.warnings.length>0&&<small>Some records unavailable</small>}</td><td>{r.tasks}</td><td>{r.completed}</td><td><span className="iy-executive-progress-label">{r.completion}%</span><div className="iy-executive-mini-progress"><span style={{width:r.completion+"%"}}/></div></td><td>{r.overdue}</td><td>{r.upcoming}</td><td>{r.pending}</td></tr>)}
+      </tbody></table></div>
+      <p className="iy-executive-intelligence-note">These are operational counts derived from database records visible to Super Admin. They are not an automatic judgement or ranking of individual officers. A zero may mean no record has been entered yet.</p>
+    </>}
+  </section>;
+}
+
 function OfficePerformanceDashboard({ records, office }) {
   const tasks = records.tasks || [];
   const completed = tasks.filter(t => t.status === "completed").length;
@@ -119,6 +171,24 @@ export default function ExecutiveOffices({ onBack }) {
   const [saving,setSaving] = useState(false);
   const [error,setError] = useState("");
   const [notice,setNotice] = useState("");
+  const [intelligence,setIntelligence] = useState([]);
+  const [intelligenceLoading,setIntelligenceLoading] = useState(false);
+
+  const loadExecutiveIntelligence = async (officeList = repository.offices) => {
+    if (!repository.superAdmin || !officeList.length) return;
+    setIntelligenceLoading(true);
+    try {
+      const results = await Promise.all(officeList.map(async office => ({
+        office,
+        records: await loadOfficeRecords(office.id)
+      })));
+      setIntelligence(results);
+    } catch (e) {
+      setError(e.message || "Could not load organisation-wide performance.");
+    } finally {
+      setIntelligenceLoading(false);
+    }
+  };
 
   const refreshRepository = async () => {
     setLoading(true); setError("");
@@ -128,6 +198,10 @@ export default function ExecutiveOffices({ onBack }) {
   };
 
   useEffect(() => { refreshRepository(); }, []);
+
+  useEffect(() => {
+    if (repository.superAdmin && repository.offices.length) loadExecutiveIntelligence(repository.offices);
+  }, [repository.superAdmin, repository.offices.length]);
 
   useEffect(() => {
     let alive = true;
@@ -279,6 +353,7 @@ export default function ExecutiveOffices({ onBack }) {
         <article><small>YOUR ACCESS</small><b>{repository.superAdmin?"SUPER ADMIN":"OFFICE MEMBER"}</b><span>Verified through database permissions</span></article>
         <article><small>WORKSPACE MODULES</small><b>08</b><span>Available within each office</span></article>
       </div>
+      {repository.superAdmin && <ExecutiveIntelligenceCentre offices={offices} intelligence={intelligence} loading={intelligenceLoading} onRefresh={() => loadExecutiveIntelligence(repository.offices)} />}
       <div className="iy-office-toolbar">
         <label className="iy-office-search">⌕ <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search offices or responsibilities"/></label>
         <select value={group} onChange={e=>setGroup(e.target.value)} aria-label="Filter offices">{groups.map(g=><option key={g}>{g}</option>)}</select>
