@@ -3,7 +3,8 @@ import "./executive-offices.css";
 import {
   loadOfficeRepository, loadOfficeRecords, createOfficeRecord,
   updateOfficeTask, markOfficeNotificationRead, uploadOfficeDocument,
-  getOfficeDocumentUrl, createOfficeMeeting, updateOfficeMeeting
+  getOfficeDocumentUrl, createOfficeMeeting, updateOfficeMeeting,
+  updateOfficeCorrespondence
 } from "./officeWorkspaceService.js";
 
 const MODULES = [
@@ -173,6 +174,14 @@ export default function ExecutiveOffices({ onBack }) {
     finally { setSaving(false); }
   };
 
+  const changeCorrespondenceStatus = async (item,status) => {
+    try {
+      await updateOfficeCorrespondence(item.id,{status});
+      setRecords(old=>({...old,correspondence:old.correspondence.map(c=>c.id===item.id?{...c,status}:c)}));
+      setNotice("Correspondence status updated.");
+    } catch(err) { setError(err.message || "Could not update correspondence."); }
+  };
+
   const changeMeetingStatus = async (meeting,status) => {
     try {
       await updateOfficeMeeting(meeting.id,{status});
@@ -236,7 +245,7 @@ export default function ExecutiveOffices({ onBack }) {
             {["Responsibilities","Tasks & Assignments","Correspondence"].includes(activeModule) && <form className="iy-office-action-form" onSubmit={addRecord}>
               <label>{activeModule==="Correspondence"?"Subject":"Title"}<input required value={entry.title} onChange={e=>setEntry({...entry,title:e.target.value})} placeholder="Enter a clear title"/></label>
               <label>Details<textarea rows="3" value={entry.details} onChange={e=>setEntry({...entry,details:e.target.value})} placeholder="Describe the work, purpose, decision or follow-up required."/></label>
-              {activeModule==="Tasks & Assignments" && <div className="iy-office-action-grid"><label>Assignee user ID (optional)<input value={entry.assigned_to||""} onChange={e=>setEntry({...entry,assigned_to:e.target.value})} placeholder="Paste an authorised office member UUID"/></label><label>Due date<input type="date" value={entry.due} onChange={e=>setEntry({...entry,due:e.target.value})}/></label><label>Priority<select value={entry.priority} onChange={e=>setEntry({...entry,priority:e.target.value})}><option value="normal">Normal</option><option value="low">Low</option><option value="high">High</option><option value="urgent">Urgent</option></select></label></div>}
+              {activeModule==="Tasks & Assignments" && <div className="iy-office-action-grid"><label>Assign to office member<select value={entry.assigned_to||""} onChange={e=>setEntry({...entry,assigned_to:e.target.value})}><option value="">Unassigned</option>{records.members.map(m=><option key={m.user_id} value={m.user_id}>{m.user_id} · {m.access_level}</option>)}</select></label><label>Due date<input type="date" value={entry.due} onChange={e=>setEntry({...entry,due:e.target.value})}/></label><label>Priority<select value={entry.priority} onChange={e=>setEntry({...entry,priority:e.target.value})}><option value="normal">Normal</option><option value="low">Low</option><option value="high">High</option><option value="urgent">Urgent</option></select></label></div>}
               {activeModule==="Responsibilities" && <label>Priority<select value={entry.priority} onChange={e=>setEntry({...entry,priority:e.target.value})}><option value="normal">Normal</option><option value="low">Low</option><option value="high">High</option><option value="critical">Critical</option></select></label>}
               {activeModule==="Correspondence" && <div className="iy-office-action-grid"><label>Direction<select value={entry.direction} onChange={e=>setEntry({...entry,direction:e.target.value})}><option value="incoming">Incoming</option><option value="outgoing">Outgoing</option><option value="internal">Internal</option></select></label><label>Reference number<input value={entry.reference_number} onChange={e=>setEntry({...entry,reference_number:e.target.value})}/></label><label>Recipient<input value={entry.recipient} onChange={e=>setEntry({...entry,recipient:e.target.value})}/></label><label>Confidentiality<select value={entry.confidentiality} onChange={e=>setEntry({...entry,confidentiality:e.target.value})}><option>Office</option><option>Restricted</option></select></label></div>}
               <button type="submit" disabled={saving}>{saving?"Saving…":"＋ Save to office database"}</button>
@@ -271,7 +280,7 @@ export default function ExecutiveOffices({ onBack }) {
             </>}}
             {activeModule==="Responsibilities" && <div className="iy-office-record-list">{records.responsibilities.map(r=><article key={r.id}><b>{r.title}</b><p>{r.description||"No description provided."}</p><small>Priority: {r.priority} · {new Date(r.created_at).toLocaleString()}</small></article>)}{!records.responsibilities.length&&<div className="iy-office-no-records">No additional responsibilities have been recorded.</div>}</div>}
             {activeModule==="Tasks & Assignments" && <div className="iy-office-record-list">{records.tasks.map(t=><article key={t.id}><b>{t.title}</b><p>{t.description||"No additional details."}</p><small>{t.priority} · {t.status} · {t.due_at?"Due "+new Date(t.due_at).toLocaleDateString():"No due date"}</small><div className="iy-office-record-actions"><select value={t.status} onChange={e=>changeTaskStatus(t,e.target.value)}><option value="open">Open</option><option value="in_progress">In progress</option><option value="blocked">Blocked</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div></article>)}{!records.tasks.length&&<div className="iy-office-no-records">No tasks have been created for this office.</div>}</div>}
-            {activeModule==="Correspondence" && <div className="iy-office-record-list">{records.correspondence.map(c=><article key={c.id}><b>{c.subject}</b><p>{c.body||"No message body."}</p><small>{c.direction} · {c.reference_number||"No reference"} · {c.confidentiality} · {new Date(c.created_at).toLocaleString()}</small></article>)}{!records.correspondence.length&&<div className="iy-office-no-records">No correspondence has been recorded.</div>}</div>}
+            {activeModule==="Correspondence" && <div className="iy-office-record-list">{records.correspondence.map(c=><article key={c.id}><b>{c.subject}</b><p>{c.body||"No message body."}</p><small>{c.direction} · {c.reference_number||"No reference"} · {c.confidentiality} · {new Date(c.created_at).toLocaleString()}</small><div className="iy-office-record-actions"><select value={c.status||"received"} onChange={e=>changeCorrespondenceStatus(c,e.target.value)}><option value="draft">Draft</option><option value="received">Received</option><option value="under_review">Under review</option><option value="replied">Replied</option><option value="dispatched">Dispatched</option><option value="archived">Archived</option></select></div></article>)}{!records.correspondence.length&&<div className="iy-office-no-records">No correspondence has been recorded.</div>}</div>}
             {activeModule==="Activity Register" && <div className="iy-office-record-list">{records.activities.map(a=><article key={a.id}><b>{a.description}</b><p>{a.activity_type}</p><small>{new Date(a.created_at).toLocaleString()}</small></article>)}{!records.activities.length&&<div className="iy-office-no-records">No activity records are available.</div>}</div>}
             {activeModule==="Notifications" && <div className="iy-office-record-list">{records.notifications.map(n=><article key={n.id} className={n.read_at?"":"unread"}><b>{n.title}</b><p>{n.body}</p><small>{new Date(n.created_at).toLocaleString()}</small>{!n.read_at&&<button className="iy-office-mark-read" onClick={()=>markRead(n)}>Mark as read</button>}</article>)}{!records.notifications.length&&<div className="iy-office-no-records">No office notifications.</div>}</div>}
           </>}
