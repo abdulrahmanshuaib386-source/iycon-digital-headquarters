@@ -3,7 +3,7 @@ import "./executive-offices.css";
 import ExecutiveAccountabilityCentre from "./ExecutiveAccountabilityCentre.jsx";
 import ExecutiveDecisionCentre from "./ExecutiveDecisionCentre.jsx";
 import AppointmentManagementCentre from "./AppointmentManagementCentre.jsx";
-import OfficeReportsRecordsCentre from "./OfficeReportsRecordsCentre.jsx";
+import OfficeReportsRecordsCentre, { ExecutiveReportsOverview } from "./OfficeReportsRecordsCentre.jsx";
 import {
   loadOfficeRepository, loadOfficeRecords, createOfficeRecord,
   updateOfficeTask, markOfficeNotificationRead, uploadOfficeDocument,
@@ -357,7 +357,7 @@ export default function ExecutiveOffices({ onBack }) {
         <article><small>YOUR ACCESS</small><b>{repository.superAdmin?"SUPER ADMIN":"OFFICE MEMBER"}</b><span>Verified through database permissions</span></article>
         <article><small>WORKSPACE MODULES</small><b>08</b><span>Available within each office</span></article>
       </div>
-      {repository.superAdmin && <><ExecutiveIntelligenceCentre offices={offices} intelligence={intelligence} loading={intelligenceLoading} onRefresh={() => loadExecutiveIntelligence(repository.offices)} /><ExecutiveAccountabilityCentre offices={offices} /><ExecutiveDecisionCentre offices={offices} /><AppointmentManagementCentre offices={offices} /></>}
+      {repository.superAdmin && <><ExecutiveIntelligenceCentre offices={offices} intelligence={intelligence} loading={intelligenceLoading} onRefresh={() => loadExecutiveIntelligence(repository.offices)} /><ExecutiveAccountabilityCentre offices={offices} /><ExecutiveDecisionCentre offices={offices} /><AppointmentManagementCentre offices={offices} /><ExecutiveReportsOverview /></>}
       <div className="iy-office-toolbar">
         <label className="iy-office-search">⌕ <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search offices or responsibilities"/></label>
         <select value={group} onChange={e=>setGroup(e.target.value)} aria-label="Filter offices">{groups.map(g=><option key={g}>{g}</option>)}</select>
