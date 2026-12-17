@@ -32,18 +32,17 @@ export default function AppointmentManagementCentre({ offices }) {
     if(!form.office_key || !form.appointee_name.trim() || !form.appointee_email.trim()) return;
     setSaving(true); setError(""); setNotice("");
     try {
-      const userResult = await supabase.auth.getUser();
-      const user = userResult.data.user;
-      if(!user) throw new Error("Session expired. Sign in again.");
       const office = offices.find(o=>o.office_key===form.office_key);
-      const result = await supabase.from("executive_appointment_records").insert({
-        office_key:form.office_key, office_title:office?.office_name || form.office_key,
-        appointee_name:form.appointee_name.trim(), appointee_email:form.appointee_email.trim().toLowerCase(),
-        appointment_reference:form.appointment_reference.trim() || null,
-        tenure_label:form.tenure_label.trim() || null,
-        starts_at:form.starts_at || null, ends_at:form.ends_at || null,
-        decision_note:form.decision_note.trim() || null,
-        appointment_status:"pending", appointed_by:user.id
+      const result = await supabase.rpc("iycon_create_appointment_with_tenure", {
+        p_email:form.appointee_email.trim().toLowerCase(),
+        p_office_key:form.office_key,
+        p_office_title:office?.office_name || form.office_key,
+        p_name:form.appointee_name.trim(),
+        p_note:form.decision_note.trim() || null,
+        p_tenure_label:form.tenure_label.trim() || null,
+        p_starts_at:form.starts_at || null,
+        p_ends_at:form.ends_at || null,
+        p_reference:form.appointment_reference.trim() || null
       });
       if(result.error) throw result.error;
       setForm(emptyForm);
@@ -56,13 +55,11 @@ export default function AppointmentManagementCentre({ offices }) {
   const decide = async (row,status) => {
     setSaving(true); setError(""); setNotice("");
     try {
-      const userResult = await supabase.auth.getUser();
-      const result = await supabase.from("executive_appointment_records").update({
-        appointment_status:status,
-        decision_note:notes[row.id] ?? row.decision_note ?? "",
-        decided_by:userResult.data.user?.id || null,
-        decided_at:new Date().toISOString()
-      }).eq("id",row.id);
+      const result = await supabase.rpc("iycon_decide_appointment", {
+        p_appointment_id:row.id,
+        p_decision:status,
+        p_note:notes[row.id] ?? row.decision_note ?? null
+      });
       if(result.error) throw result.error;
       setNotice(status==="confirmed" ? "Appointment confirmed. Existing database automation handles workspace synchronisation." : "Appointment decision recorded.");
       await load();
