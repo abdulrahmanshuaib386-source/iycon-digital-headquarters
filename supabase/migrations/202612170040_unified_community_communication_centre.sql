@@ -125,6 +125,21 @@ with check(user_id=auth.uid() and exists(select 1 from public.community_gallery_
 grant select,insert,delete on public.community_gallery_likes to authenticated;
 grant select,insert on public.community_gallery_comments to authenticated;
 
+
+-- Author identity lookup is available only to designated moderators/admins.
+create or replace function public.iycon_anonymous_author_for_moderation(post_id uuid)
+returns uuid language plpgsql stable security definer set search_path=public as $
+declare author uuid;
+begin
+ if not (public.has_platform_role('moderator') or public.has_platform_role('super_admin')) then
+   raise exception 'Moderator access required';
+ end if;
+ select author_id into author from public.iycon_anonymous_posts where id=post_id;
+ return author;
+end $;
+revoke all on function public.iycon_anonymous_author_for_moderation(uuid) from public;
+grant execute on function public.iycon_anonymous_author_for_moderation(uuid) to authenticated;
+
 -- Community chat realtime is already enabled by Migration 028.
 notify pgrst,'reload schema';
 commit;
