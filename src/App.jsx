@@ -53,30 +53,48 @@ function Icon({ name, size = 20 }) {
 
 function CommunityHome({onNavigate}) {
   const [highlights,setHighlights]=useState([]);
-  const [gallery,setGallery]=useState([]);\n  const [faceOfWeek,setFaceOfWeek]=useState(null);\n  const [publicFiles,setPublicFiles]=useState([]);
+  const [gallery,setGallery]=useState([]);
+  const [faceOfWeek,setFaceOfWeek]=useState(null);
+  const [publicFiles,setPublicFiles]=useState([]);
+  const [loadError,setLoadError]=useState("");
   useEffect(()=>{let live=true;(async()=>{
     if(!supabase)return;
     const [h,g,face,files]=await Promise.all([
-      supabase.from("meeting_highlights").select("id,title,summary,published_at,meeting_id").eq("status","published").eq("visibility","members").order("published_at",{ascending:false}).limit(6),
-      supabase.from("community_gallery_posts").select("id,title,caption,media_path,media_type,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(6)
+      supabase.from("meeting_highlights").select("id,title,summary,published_at,meeting_id").eq("status","published").in("visibility",["members","public"]).order("published_at",{ascending:false}).limit(6),
+      supabase.from("community_gallery_posts").select("id,title,caption,media_path,media_type,post_type,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(8),
+      supabase.from("iycon_face_of_week").select("id,display_name,story,photo_path,week_start,week_end").eq("status","published").order("week_start",{ascending:false}).limit(1).maybeSingle(),
+      supabase.from("iycon_public_files").select("id,title,description,storage_path,file_name,mime_type,created_at").eq("status","published").order("created_at",{ascending:false}).limit(8)
     ]);
     if(!live)return;
+    if(h.error||g.error) setLoadError(h.error?.message||g.error?.message||"Some highlights could not be loaded.");
     setHighlights(h.data||[]);
-    const signed=await Promise.all((g.data||[]).map(async p=>{const {data}=await supabase.storage.from("community-gallery").createSignedUrl(p.media_path,3600);return {...p,url:data?.signedUrl||""};}));
-    if(live)setGallery(signed);
+    setFaceOfWeek(face.data||null);
+    const media=await Promise.all((g.data||[]).map(async p=>{
+      const {data}=await supabase.storage.from("community-gallery").createSignedUrl(p.media_path,3600);
+      const {data:download}=await supabase.storage.from("community-gallery").createSignedUrl(p.media_path,3600,{download:true});
+      return {...p,url:data?.signedUrl||"",downloadUrl:download?.signedUrl||""};
+    }));
+    const resources=await Promise.all((files.data||[]).map(async p=>{
+      const {data}=await supabase.storage.from("iycon-public-files").createSignedUrl(p.storage_path,3600,{download:p.file_name||true});
+      return {...p,downloadUrl:data?.signedUrl||""};
+    }));
+    if(live){setGallery(media);setPublicFiles(resources);}
   })();return()=>{live=false};},[]);
   return <section className="iy-homepage">
     <div className="iy-home-hero"><span className="iy-home-kicker">IWO YOUTH COMMUNITY OF NIGERIA</span><h1>One Community.<br/><em>One Vision.</em></h1><p>Welcome to IYCON Digital Headquarters — connect with members, follow our activities, preserve our heritage and build the future of Iwo together.</p><div className="iy-home-actions"><button onClick={()=>onNavigate("Events")}>Explore community events</button><button onClick={()=>onNavigate("Meeting Centre")}>Meeting register</button></div></div>
     <div className="iy-home-section-head"><div><span>COMMUNITY LIFE</span><h2>What's happening at IYCON</h2><p>Updates, official highlights and shared community moments.</p></div><button onClick={()=>onNavigate("Events")}>All events →</button></div>
     <div className="iy-home-grid"><article><b>Upcoming & past events</b><p>Discover programmes, meetings, cultural activities and completed community events.</p><button onClick={()=>onNavigate("Events")}>View events →</button></article><article><b>Community conversations</b><p>Connect with members and participate in community discussions.</p><button onClick={()=>onNavigate("Chat Rooms")}>Open chat rooms →</button></article><article><b>Official meeting register</b><p>Access meeting schedules, approved records, minutes and published highlights.</p><button onClick={()=>onNavigate("Meeting Centre")}>Open register →</button></article></div>
-    <FaceOfWeek />
-    {faceOfWeek&&<section className="iy-face-week"><div className="iy-face-week-photo">{faceOfWeek.photo_path&&<img src={supabase.storage.from("iycon-public-files").getPublicUrl(faceOfWeek.photo_path).data.publicUrl} alt={faceOfWeek.display_name}/>}</div><div className="iy-face-week-copy"><span>RECOGNISING OUR COMMUNITY</span><h2>Face of the Week</h2><h3>{faceOfWeek.display_name}</h3><p>{faceOfWeek.story||"Celebrating a member making a positive contribution to our community."}</p><small>{faceOfWeek.week_start?new Date(faceOfWeek.week_start).toLocaleDateString(): "This week"}{faceOfWeek.week_end?" – "+new Date(faceOfWeek.week_end).toLocaleDateString():""}</small></div></section>}\n    <div className="iy-home-section-head"><div><span>OFFICIAL RECORDS</span><h2>Meeting highlights</h2><p>Published highlights from IYCON meetings appear here for every member.</p></div><button onClick={()=>onNavigate("Meeting Centre")}>Meeting register →</button></div>
-    {highlights.length?<div className="iy-home-highlights">{highlights.map(h=><article key={h.id}><small>OFFICIAL MEETING HIGHLIGHT</small><h3>{h.title}</h3><p>{h.summary}</p><time>{h.published_at?new Date(h.published_at).toLocaleDateString():"Published"}</time></article>)}</div>:<div className="iy-home-empty">No meeting highlights have been published yet. Approved highlights will automatically appear here.</div>}
-    <div className="iy-home-section-head"><div><span>COMMUNITY GALLERY</span><h2>Recent moments</h2></div><button onClick={()=>onNavigate("Chat Rooms")}>Open gallery →</button></div>
-    {gallery.length?<div className="iy-home-gallery">{gallery.map(p=><article key={p.id}>{p.url&&(p.media_type==="video"?<video src={p.url} controls/>:<img src={p.url} alt={p.title}/>)}<b>{p.title}</b><p>{p.caption}</p>{p.downloadUrl&&<a className="iy-home-download" href={p.downloadUrl} download>↓ Save media</a>}</article>)}</div>:<div className="iy-home-empty">Community pictures and videos will appear here after approval.</div>}\n    <div className="iy-home-section-head"><div><span>PUBLIC RESOURCES</span><h2>Documents & files you can save</h2><p>Approved public files uploaded to IYCON.</p></div><button onClick={()=>onNavigate("Documents")}>Document centre →</button></div>\n    {publicFiles.length?<div className="iy-public-files">{publicFiles.map(file=><article key={file.id}><span>▤</span><div><b>{file.title}</b><small>{file.file_name||file.mime_type||"Public file"}</small></div>{file.downloadUrl&&<a href={file.downloadUrl} download={file.file_name||true}>Download ↓</a>}</article>)}</div>:<div className="iy-home-empty">Public documents and downloadable resources will appear here when published.</div>}
+    <div className="iy-home-section-head"><div><span>COMMUNITY RECOGNITION</span><h2>Face of the Week</h2><p>Celebrating members who make a positive difference.</p></div></div>
+    {faceOfWeek?<article className="iy-face-week"><div className="iy-face-week-photo">{faceOfWeek.photo_path&&<img src={supabase.storage.from("iycon-public-files").getPublicUrl(faceOfWeek.photo_path).data.publicUrl} alt={faceOfWeek.display_name}/>}</div><div className="iy-face-week-copy"><span>THIS WEEK'S COMMUNITY SPOTLIGHT</span><h2>{faceOfWeek.display_name}</h2><p>{faceOfWeek.story||"Celebrating a member making a positive contribution to our community."}</p><small>{faceOfWeek.week_start?new Date(faceOfWeek.week_start).toLocaleDateString():"This week"}{faceOfWeek.week_end?" – "+new Date(faceOfWeek.week_end).toLocaleDateString():""}</small></div></article>:<div className="iy-home-empty">The next Face of the Week will appear here when the community selection is published.</div>}
+    <div className="iy-home-section-head"><div><span>OFFICIAL RECORDS</span><h2>Meeting highlights</h2><p>Published meeting entries, reports and decisions.</p></div><button onClick={()=>onNavigate("Meeting Centre")}>Meeting register →</button></div>
+    {highlights.length?<div className="iy-home-highlights">{highlights.map(h=><article key={h.id}><small>OFFICIAL MEETING HIGHLIGHT</small><h3>{h.title}</h3><p>{h.summary}</p><time>{h.published_at?new Date(h.published_at).toLocaleDateString():"Published"}</time></article>)}</div>:<div className="iy-home-empty">No meeting highlights have been published yet. Approved highlights will appear here.</div>}
+    <div className="iy-home-section-head"><div><span>COMMUNITY GALLERY</span><h2>Recent events & daily moments</h2><p>Approved meeting and event photographs and videos.</p></div><button onClick={()=>onNavigate("Events")}>Explore events →</button></div>
+    {gallery.length?<div className="iy-home-gallery">{gallery.map(p=><article key={p.id}>{p.url&&(p.media_type==="video"?<video src={p.url} controls/>:<img src={p.url} alt={p.title}/>)}<b>{p.title}</b><p>{p.caption}</p>{p.downloadUrl&&<a className="iy-home-download" href={p.downloadUrl} download>↓ Save media</a>}</article>)}</div>:<div className="iy-home-empty">Approved community pictures and videos will appear here.</div>}
+    <div className="iy-home-section-head"><div><span>PUBLIC RESOURCES</span><h2>Documents & files you can save</h2><p>Approved public files uploaded to IYCON.</p></div><button onClick={()=>onNavigate("Documents")}>Document centre →</button></div>
+    {publicFiles.length?<div className="iy-public-files">{publicFiles.map(file=><article key={file.id}><span>▤</span><div><b>{file.title}</b><small>{file.file_name||file.mime_type||"Public file"}</small></div>{file.downloadUrl&&<a href={file.downloadUrl} download={file.file_name||true}>Download ↓</a>}</article>)}</div>:<div className="iy-home-empty">Public documents and downloadable resources will appear here when published.</div>}
+    {loadError&&<p className="iy-home-load-error">{loadError}</p>}
   </section>;
 }
-
 function App() {
   const routeName = () => {
     const slug = window.location.hash.replace(/^#\/?/, "");
