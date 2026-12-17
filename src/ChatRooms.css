@@ -32,3 +32,19 @@
 .chatrooms-page .chat-compose-line>button{min-width:72px;box-shadow:0 3px 8px #075e5422}
 .chatrooms-page .chat-message-list{scroll-behavior:smooth}
 @media(max-width:600px){.chat-attach-row{gap:6px}.chat-voice-button{padding:9px 10px}.chat-compose-line{gap:6px}.chat-compose-line>button{min-width:58px;padding:11px 12px}.chat-voice-preview{width:94%}}
+
+/* Full-screen IYCON communication workspace */
+.chatrooms-page{max-width:none;width:100%;height:calc(100dvh - 18px);min-height:620px;margin:0;padding:0 18px 14px;display:flex;flex-direction:column;overflow:hidden;background:#f4f7f5}
+.iy-chat-topbar{height:66px;flex:0 0 66px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #dfe9e3;background:#fff;margin:0 -18px;padding:0 20px}
+.iy-chat-back{width:35px;height:35px;border:1px solid #dce8e1;border-radius:10px;background:#fff;color:#075e54;font-size:21px;cursor:pointer}
+.iy-chat-brand{display:flex;align-items:center;gap:10px}.iy-chat-brand>span{width:34px;height:34px;border-radius:11px;background:#075e54;color:white;display:grid;place-items:center;font-weight:900}.iy-chat-brand>div{display:flex;flex-direction:column;gap:3px}.iy-chat-brand b{font-size:13px;color:#183e34}.iy-chat-brand small{font-size:9px;color:#82948a}.iy-chat-status{margin-left:auto;padding:7px 10px;border-radius:18px;background:#e8f5ed;color:#38765a;font-size:8px;font-weight:900;letter-spacing:1px}
+.chatrooms-tabs{flex:0 0 auto;display:flex;gap:6px;overflow-x:auto;padding:12px 0;margin:0;scrollbar-width:thin;border-bottom:1px solid #e2eae5}
+.chatrooms-tabs button{display:flex;align-items:center;gap:8px;white-space:nowrap;border:1px solid transparent;background:transparent;color:#5d756a;border-radius:10px;padding:10px 13px;font-size:11px;font-weight:800}.chatrooms-tabs button>span{font-size:16px;color:#43816a}.chatrooms-tabs button.active{background:#e5f3e9;color:#075e54;border-color:#d2e9d9;box-shadow:none}
+.chatrooms-page>.chat-panel,.chatrooms-page>.private-chat-layout,.chatrooms-page>.meeting-centre,.chatrooms-page>.moment-create{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:12px}
+.chatrooms-page .chat-message-list,.chatrooms-page .private-message-list{flex:1;min-height:0;max-height:none}
+.chatrooms-page .private-chat-layout{display:grid;grid-template-columns:minmax(230px,.72fr) minmax(0,1.7fr)}
+.chatrooms-page .chat-panel{border-radius:12px}.chatrooms-page .chat-composer,.chatrooms-page .private-compose{flex-shrink:0}
+.chatrooms-page>.moment-feed-heading{margin:12px 0 0}.chatrooms-page>.moment-grid{overflow:auto;padding:12px 0}
+.app-shell-community .utility-header,.app-shell-community .dashboard-footer,.app-shell-community .mobile-bottom-nav{display:none!important}
+.app-shell-community .chatrooms-centre-page{display:block!important;width:100%;max-width:none;margin:0;padding:0;min-height:100dvh}
+@media(max-width:700px){.chatrooms-page{height:calc(100dvh - 8px);min-height:580px;padding:0 8px 8px}.iy-chat-topbar{height:57px;flex-basis:57px;margin:0 -8px;padding:0 10px}.iy-chat-status{font-size:7px}.chatrooms-tabs{padding:8px 0}.chatrooms-tabs button{padding:9px 10px;font-size:10px}.chatrooms-page .private-chat-layout{grid-template-columns:1fr}.chatrooms-page .private-contact-list{max-height:170px;overflow:auto}.chatrooms-page .private-chat-panel{min-height:0;flex:1}.chatrooms-page>.moment-create{overflow:auto}.chatrooms-page .chat-panel-head{padding:11px}.chatrooms-page .chat-message-list{padding:11px}.chatrooms-page .chat-composer{padding:9px}.chatrooms-page .chat-compose-line textarea{min-height:42px}}
