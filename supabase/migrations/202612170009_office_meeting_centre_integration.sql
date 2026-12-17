@@ -62,6 +62,7 @@ WITH CHECK (
 CREATE OR REPLACE FUNCTION public.sync_iycon_office_meeting_link()
 RETURNS TRIGGER
 LANGUAGE plpgsql
+SECURITY DEFINER
 SET search_path = public
 AS $$
 BEGIN
