@@ -5,7 +5,7 @@ begin;
 do $$
 declare
   v_resp_type text;
-  v_resp_udt text;
+  v_resp_udt text;\n  v_resp_element text;
   v_resp_expr text;
   r record;
 begin
@@ -16,7 +16,7 @@ begin
     and table_name='executive_offices'
     and column_name='responsibilities';
 
-  if v_resp_type is null then
+  if v_resp_type='ARRAY' then\n    select element_types.udt_name into v_resp_element\n    from information_schema.element_types\n    where object_schema='public' and object_name='executive_offices' and collection_name='responsibilities';\n  end if;\n\n  if v_resp_type is null then
     raise exception 'public.executive_offices.responsibilities was not found. Check Migration 002 before applying this seed.';
   end if;
 
@@ -39,7 +39,7 @@ begin
     ) as offices(office_key,office_name,description,responsibilities,display_order)
   loop
     if v_resp_type='ARRAY' then
-      v_resp_expr := format('string_to_array(%L, ''; '')::%s', replace(r.responsibilities,'; ', '; '), v_resp_udt);
+      v_resp_expr := format('string_to_array(%L, ''; '')::%I[]', r.responsibilities, v_resp_element);
     elsif v_resp_type='jsonb' then
       v_resp_expr := format('to_jsonb(string_to_array(%L, ''; ''))', r.responsibilities);
     elsif v_resp_type='json' then
