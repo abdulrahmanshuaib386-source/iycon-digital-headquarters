@@ -148,17 +148,19 @@ function App() {
         if (!["Sign In", "Register", "Forgot Password"].includes(requested)) window.location.hash = "/sign-in";
         return;
       }
-      setActive(["Sign In", "Register", "Forgot Password"].includes(requested) ? "Community" : requested);
+      const safeRequested = requested === "Software & Development Office" && !isSoftwareOfficer ? "Community" : requested;
+      setActive(["Sign In", "Register", "Forgot Password"].includes(safeRequested) ? "Community" : safeRequested);
     };
     window.addEventListener("hashchange", syncRoute);
     syncRoute();
     return () => window.removeEventListener("hashchange", syncRoute);
-  }, [authReady, session]);
+  }, [authReady, session, isSoftwareOfficer]);
 
   const select = (item) => {
     if (item === "Meeting Register") item = "Meeting Centre";
     const authPages = ["Sign In", "Register", "Forgot Password"];
     if (authReady && !session && !authPages.includes(item)) item = "Sign In";
+    if (item === "Software & Development Office" && !isSoftwareOfficer) item = "Community";
     if (authReady && session && authPages.includes(item)) item = "Community";
     setActive(item);
     setDrawerOpen(false);
