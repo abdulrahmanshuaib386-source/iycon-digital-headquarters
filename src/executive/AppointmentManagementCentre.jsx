@@ -1,0 +1,114 @@
+import { useEffect, useState } from "react";
+import { supabase } from "../auth/AuthContext.jsx";
+
+const emptyForm = { office_key:"", appointee_name:"", appointee_email:"", appointment_reference:"", tenure_label:"", starts_at:"", ends_at:"", decision_note:"" };
+
+export default function AppointmentManagementCentre({ offices }) {
+  const [rows,setRows] = useState([]);
+  const [history,setHistory] = useState([]);
+  const [form,setForm] = useState(emptyForm);
+  const [notes,setNotes] = useState({});
+  const [filter,setFilter] = useState("all");
+  const [loading,setLoading] = useState(true);
+  const [saving,setSaving] = useState(false);
+  const [error,setError] = useState("");
+  const [notice,setNotice] = useState("");
+
+  const load = async () => {
+    setLoading(true); setError("");
+    try {
+      const a = await supabase.from("executive_appointment_records").select("*").order("created_at",{ascending:false});
+      if(a.error) throw a.error;
+      const h = await supabase.from("executive_appointment_history").select("*").order("created_at",{ascending:false}).limit(100);
+      if(h.error) throw h.error;
+      setRows(a.data || []); setHistory(h.data || []);
+    } catch(e) { setError(e.message || "Could not load appointment records."); }
+    finally { setLoading(false); }
+  };
+  useEffect(()=>{load();},[]);
+
+  const create = async e => {
+    e.preventDefault();
+    if(!form.office_key || !form.appointee_name.trim() || !form.appointee_email.trim()) return;
+    setSaving(true); setError(""); setNotice("");
+    try {
+      const userResult = await supabase.auth.getUser();
+      const user = userResult.data.user;
+      if(!user) throw new Error("Session expired. Sign in again.");
+      const office = offices.find(o=>o.office_key===form.office_key);
+      const result = await supabase.from("executive_appointment_records").insert({
+        office_key:form.office_key, office_title:office?.office_name || form.office_key,
+        appointee_name:form.appointee_name.trim(), appointee_email:form.appointee_email.trim().toLowerCase(),
+        appointment_reference:form.appointment_reference.trim() || null,
+        tenure_label:form.tenure_label.trim() || null,
+        starts_at:form.starts_at || null, ends_at:form.ends_at || null,
+        decision_note:form.decision_note.trim() || null,
+        appointment_status:"pending", appointed_by:user.id
+      });
+      if(result.error) throw result.error;
+      setForm(emptyForm);
+      setNotice("Appointment proposal recorded as pending. It grants no office access.");
+      await load();
+    } catch(e) { setError(e.message || "Could not record appointment."); }
+    finally { setSaving(false); }
+  };
+
+  const decide = async (row,status) => {
+    setSaving(true); setError(""); setNotice("");
+    try {
+      const userResult = await supabase.auth.getUser();
+      const result = await supabase.from("executive_appointment_records").update({
+        appointment_status:status,
+        decision_note:notes[row.id] ?? row.decision_note ?? "",
+        decided_by:userResult.data.user?.id || null,
+        decided_at:new Date().toISOString()
+      }).eq("id",row.id);
+      if(result.error) throw result.error;
+      setNotice(status==="confirmed" ? "Appointment confirmed. Existing database automation handles workspace synchronisation." : "Appointment decision recorded.");
+      await load();
+    } catch(e) { setError(e.message || "Could not update appointment."); }
+    finally { setSaving(false); }
+  };
+
+  const count = status => rows.filter(r=>r.appointment_status===status).length;
+  const visible = rows.filter(r=>filter==="all" || r.appointment_status===filter);
+
+  return <section className="iy-appointment-centre">
+    <header><div><span className="iy-office-eyebrow">SUPER ADMIN • INSTITUTIONAL APPOINTMENTS</span><h3>Appointment Management Centre</h3><p>Formal appointment records, tenure dates, decisions and appointment history.</p></div><button onClick={load} disabled={loading}>↻ Refresh</button></header>
+    {error && <div className="iy-office-alert error">{error}</div>}
+    {notice && <div className="iy-office-alert success">{notice}</div>}
+    <div className="iy-appointment-kpis">
+      <article><small>TOTAL RECORDS</small><b>{rows.length}</b></article>
+      <article><small>PENDING</small><b>{count("pending")}</b></article>
+      <article><small>CONFIRMED</small><b>{count("confirmed")}</b></article>
+      <article><small>DECLINED</small><b>{count("rejected")+count("declined")}</b></article>
+      <article><small>COMPLETED TENURES</small><b>{count("completed")+count("ended")}</b></article>
+    </div>
+    <div className="iy-appointment-layout">
+      <form className="iy-appointment-form" onSubmit={create}>
+        <h4>Record appointment proposal</h4><p>Pending proposals never grant office access.</p>
+        <select required value={form.office_key} onChange={e=>setForm(v=>({...v,office_key:e.target.value}))}><option value="">Select office</option>{offices.map(o=><option key={o.id} value={o.office_key}>{o.office_name}</option>)}</select>
+        <input required placeholder="Appointee full name" value={form.appointee_name} onChange={e=>setForm(v=>({...v,appointee_name:e.target.value}))}/>
+        <input required type="email" placeholder="Appointee email" value={form.appointee_email} onChange={e=>setForm(v=>({...v,appointee_email:e.target.value}))}/>
+        <input placeholder="Appointment reference" value={form.appointment_reference} onChange={e=>setForm(v=>({...v,appointment_reference:e.target.value}))}/>
+        <input placeholder="Tenure label e.g. 2026–2028" value={form.tenure_label} onChange={e=>setForm(v=>({...v,tenure_label:e.target.value}))}/>
+        <label>Tenure begins<input type="date" value={form.starts_at} onChange={e=>setForm(v=>({...v,starts_at:e.target.value}))}/></label>
+        <label>Tenure ends<input type="date" value={form.ends_at} onChange={e=>setForm(v=>({...v,ends_at:e.target.value}))}/></label>
+        <textarea rows="3" placeholder="Appointment basis / note" value={form.decision_note} onChange={e=>setForm(v=>({...v,decision_note:e.target.value}))}/>
+        <button type="submit" disabled={saving}>{saving?"Saving…":"＋ Record pending appointment"}</button>
+      </form>
+      <div className="iy-appointment-register">
+        <div className="iy-appointment-register-head"><h4>Appointment register</h4><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">All statuses</option>{["pending","confirmed","rejected","declined","completed","ended","withdrawn"].map(s=><option key={s} value={s}>{s}</option>)}</select></div>
+        {loading ? <p>Loading appointments…</p> : visible.length===0 ? <p>No appointment records in this view.</p> : visible.map(row=><article key={row.id}>
+          <div className="iy-appointment-record-top"><b>{row.office_title || row.office_key}</b><span>{row.appointment_status}</span></div>
+          <h5>{row.appointee_name || "Unnamed appointee"}</h5><small>{row.appointee_email} · {row.appointment_reference || "No reference"}</small>
+          <p>Tenure: {row.tenure_label || "Not specified"} {row.starts_at ? "· "+new Date(row.starts_at).toLocaleDateString() : ""} {row.ends_at ? "– "+new Date(row.ends_at).toLocaleDateString() : ""}</p>
+          {row.decision_note && <blockquote>{row.decision_note}</blockquote>}
+          {row.appointment_status==="pending" && <div className="iy-appointment-decision"><input value={notes[row.id] ?? ""} onChange={e=>setNotes(v=>({...v,[row.id]:e.target.value}))} placeholder="Decision note / reason"/><button disabled={saving} onClick={()=>decide(row,"confirmed")}>Confirm</button><button disabled={saving} className="reject" onClick={()=>decide(row,"rejected")}>Decline</button></div>}
+        </article>)}
+      </div>
+    </div>
+    <div className="iy-appointment-history"><h4>Recent appointment audit events</h4>{history.length===0?<p>No appointment events recorded yet.</p>:history.slice(0,12).map(event=><article key={event.id}><b>{event.event_type.replace(/_/g," ")}</b><small>{event.previous_status ? event.previous_status+" → " : ""}{event.new_status || ""} · {new Date(event.created_at).toLocaleString()}</small><p>{event.event_details?.office_title || event.event_details?.office_key || "Executive appointment record"}</p></article>)}</div>
+    <p className="iy-appointment-foot">History begins when migration 007 is activated. Existing appointments remain intact. Confirmed appointments use the existing workspace synchronisation automation.</p>
+  </section>;
+}
