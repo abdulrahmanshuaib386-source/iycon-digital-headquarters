@@ -43,3 +43,28 @@
 .iy-decision-actions{display:grid;grid-template-columns:1fr 125px;gap:7px;margin-top:8px}
 .iy-decision-foot{margin:10px 0 0;color:#8a9b90;font-size:8px;line-height:1.6}
 @media(max-width:700px){.iy-decision-centre{padding:12px}.iy-decision-centre>header{align-items:flex-start;flex-direction:column}.iy-decision-centre header button{width:100%}.iy-decision-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.iy-decision-layout{grid-template-columns:1fr}.iy-decision-actions{grid-template-columns:1fr}}
+
+
+.iy-appointment-centre{margin:16px 0;padding:17px;border:1px solid #dce9df;border-radius:13px;background:#fbfdfb;color:#315943}
+.iy-appointment-centre>header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.iy-appointment-centre h3{margin:5px 0;color:#24543f;font:800 19px Manrope,sans-serif}
+.iy-appointment-centre header p,.iy-appointment-form>p{margin:0 0 12px;color:#819388;font-size:9px;line-height:1.6}
+.iy-appointment-centre header button,.iy-appointment-form>button{border:0;border-radius:8px;padding:9px 12px;background:#176a50;color:white;font-size:9px;font-weight:900}
+.iy-appointment-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:13px 0}
+.iy-appointment-kpis article{padding:11px;border:1px solid #e1ece4;border-radius:9px;background:white}
+.iy-appointment-kpis small,.iy-appointment-kpis b{display:block}.iy-appointment-kpis small{font-size:7px;color:#82978a;font-weight:900}.iy-appointment-kpis b{margin-top:5px;font:800 21px Manrope;color:#23664b}
+.iy-appointment-layout{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.5fr);gap:10px}
+.iy-appointment-form,.iy-appointment-register{min-width:0;padding:14px;border:1px solid #e3ece5;border-radius:10px;background:white}
+.iy-appointment-form{display:grid;align-content:start;gap:8px}.iy-appointment-form h4,.iy-appointment-register h4,.iy-appointment-history h4{margin:0 0 6px;color:#315b45;font-size:12px}
+.iy-appointment-form input,.iy-appointment-form select,.iy-appointment-form textarea,.iy-appointment-register select,.iy-appointment-decision input{width:100%;min-width:0;padding:9px;border:1px solid #dce8df;border-radius:7px;background:white;color:#355d49;font:9px 'DM Sans',sans-serif}
+.iy-appointment-form label{display:grid;gap:5px;color:#819388;font-size:9px}
+.iy-appointment-register{display:grid;align-content:start;gap:8px;max-height:760px;overflow:auto}
+.iy-appointment-register-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.iy-appointment-register-head select{width:auto}
+.iy-appointment-register>article,.iy-appointment-history article{padding:11px;border:1px solid #e8efe9;border-radius:9px;background:#fbfdfb}
+.iy-appointment-record-top{display:flex;justify-content:space-between;gap:8px}.iy-appointment-record-top b{font-size:9px;color:#557663}.iy-appointment-record-top span{padding:4px 7px;border-radius:20px;background:#edf4ef;color:#3b7654;font-size:7px;text-transform:uppercase}
+.iy-appointment-register h5{margin:7px 0 3px;font-size:11px;color:#315943}.iy-appointment-register article>small,.iy-appointment-history small{color:#91a097;font-size:7px}.iy-appointment-register article>p,.iy-appointment-history article>p{margin:7px 0;color:#718579;font-size:8px;line-height:1.6}
+.iy-appointment-register blockquote{margin:7px 0;padding:8px;border-left:3px solid #d4a64d;background:#fffaf0;color:#79643e;font-size:8px}
+.iy-appointment-decision{display:grid;grid-template-columns:1fr auto auto;gap:6px;margin-top:8px}.iy-appointment-decision button{border:0;border-radius:7px;padding:8px 10px;background:#176a50;color:white;font-size:8px;font-weight:900}.iy-appointment-decision button.reject{background:#a84d45}
+.iy-appointment-history{display:grid;gap:7px;margin-top:12px;padding:14px;border:1px solid #e3ece5;border-radius:10px;background:white}.iy-appointment-history article b{display:block;font-size:9px;color:#315943}.iy-appointment-history article small{display:block;margin-top:4px}
+.iy-appointment-foot{margin:10px 0 0;color:#8a9b90;font-size:8px;line-height:1.6}
+@media(max-width:700px){.iy-appointment-centre{padding:12px}.iy-appointment-centre>header{align-items:flex-start;flex-direction:column}.iy-appointment-centre header button{width:100%}.iy-appointment-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.iy-appointment-layout{grid-template-columns:1fr}.iy-appointment-decision{grid-template-columns:1fr 1fr}.iy-appointment-decision input{grid-column:1/-1}.iy-appointment-register-head{align-items:flex-start;flex-direction:column}.iy-appointment-register-head select{width:100%}}
