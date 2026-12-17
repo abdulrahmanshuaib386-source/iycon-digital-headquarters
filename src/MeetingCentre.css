@@ -101,3 +101,5 @@ body.iylys-call-expanded .iy-livekit-room:has(.iylys-room){inset:0!important;wid
 }
 
 .iy-meeting-global-host:empty{display:none!important}
+
+.iylys-pip{touch-action:none;user-select:none}
