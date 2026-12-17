@@ -17,9 +17,9 @@ Deno.serve(async (req) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-  const providerKey = Deno.env.get("AI_API_KEY");
-  const providerUrl = Deno.env.get("AI_API_URL") || "https://api.openai.com/v1/chat/completions";
-  const model = Deno.env.get("AI_MODEL") || "gpt-4o-mini";
+  const providerKey = Deno.env.get("GEMINI_API_KEY") || Deno.env.get("AI_API_KEY");
+  const providerUrl = Deno.env.get("AI_API_URL") || "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+  const model = Deno.env.get("AI_MODEL") || "gemini-2.5-flash";
 
   const authHeader = req.headers.get("Authorization");
   if (!authHeader) return json({ error: "Sign in to use IYCON AI." }, 401);
