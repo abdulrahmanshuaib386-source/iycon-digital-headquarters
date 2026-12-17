@@ -18,13 +18,14 @@ import MemberProfile from "./auth/MemberProfile.jsx";
 import PublicProfile from "./auth/PublicProfile.jsx";
 import MemberServices from "./MemberServices.jsx";
 import IYCONAI from "./IYCONAI.jsx";
+import EventsCentre from "./EventsCentre.jsx";
 import { supabase } from "./auth/AuthContext.jsx";
 import "./auth/auth.css";
 
 const palaceImage = "/images/iwo-palace.svg";
 const commissioningImage = "/images/iycon-development-illustration.svg";
 const primaryLinks = ["Community", "Events", "Projects", "IYCON AI"];
-const secondaryLinks = ["IYCON AI", "Chat Rooms", "Meeting Centre", "Executive Connect", "Executive Headquarters", "Executive Offices", "Member Directory", "My Profile", "My Membership", "Departments", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support", "Heritage Review Desk", "Administration Centre", "Software & Development Office"];
+const secondaryLinks = ["IYCON AI", "Chat Rooms", "Meeting Register", "Meeting Centre", "Executive Connect", "Executive Headquarters", "Executive Offices", "Member Directory", "My Profile", "My Membership", "Departments", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support", "Heritage Review Desk", "Administration Centre", "Software & Development Office"];
 
 function Icon({ name, size = 20 }) {
   const paths = {
@@ -48,13 +49,39 @@ function Icon({ name, size = 20 }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name] || paths.file}</svg>;
 }
 
+
+function CommunityHome({onNavigate}) {
+  const [highlights,setHighlights]=useState([]);
+  const [gallery,setGallery]=useState([]);
+  useEffect(()=>{let live=true;(async()=>{
+    if(!supabase)return;
+    const [h,g]=await Promise.all([
+      supabase.from("meeting_highlights").select("id,title,summary,published_at,meeting_id").eq("status","published").eq("visibility","members").order("published_at",{ascending:false}).limit(6),
+      supabase.from("community_gallery_posts").select("id,title,caption,media_path,media_type,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(6)
+    ]);
+    if(!live)return;
+    setHighlights(h.data||[]);
+    const signed=await Promise.all((g.data||[]).map(async p=>{const {data}=await supabase.storage.from("community-gallery").createSignedUrl(p.media_path,3600);return {...p,url:data?.signedUrl||""};}));
+    if(live)setGallery(signed);
+  })();return()=>{live=false};},[]);
+  return <section className="iy-homepage">
+    <div className="iy-home-hero"><span className="iy-home-kicker">IWO YOUTH COMMUNITY OF NIGERIA</span><h1>One Community.<br/><em>One Vision.</em></h1><p>Welcome to IYCON Digital Headquarters — connect with members, follow our activities, preserve our heritage and build the future of Iwo together.</p><div className="iy-home-actions"><button onClick={()=>onNavigate("Events")}>Explore community events</button><button onClick={()=>onNavigate("Meeting Centre")}>Meeting register</button></div></div>
+    <div className="iy-home-section-head"><div><span>COMMUNITY LIFE</span><h2>What's happening at IYCON</h2><p>Updates, official highlights and shared community moments.</p></div><button onClick={()=>onNavigate("Events")}>All events →</button></div>
+    <div className="iy-home-grid"><article><b>Upcoming & past events</b><p>Discover programmes, meetings, cultural activities and completed community events.</p><button onClick={()=>onNavigate("Events")}>View events →</button></article><article><b>Community conversations</b><p>Connect with members and participate in community discussions.</p><button onClick={()=>onNavigate("Chat Rooms")}>Open chat rooms →</button></article><article><b>Official meeting register</b><p>Access meeting schedules, approved records, minutes and published highlights.</p><button onClick={()=>onNavigate("Meeting Centre")}>Open register →</button></article></div>
+    <div className="iy-home-section-head"><div><span>OFFICIAL RECORDS</span><h2>Meeting highlights</h2><p>Published highlights from IYCON meetings appear here for every member.</p></div><button onClick={()=>onNavigate("Meeting Centre")}>Meeting register →</button></div>
+    {highlights.length?<div className="iy-home-highlights">{highlights.map(h=><article key={h.id}><small>OFFICIAL MEETING HIGHLIGHT</small><h3>{h.title}</h3><p>{h.summary}</p><time>{h.published_at?new Date(h.published_at).toLocaleDateString():"Published"}</time></article>)}</div>:<div className="iy-home-empty">No meeting highlights have been published yet. Approved highlights will automatically appear here.</div>}
+    <div className="iy-home-section-head"><div><span>COMMUNITY GALLERY</span><h2>Recent moments</h2></div><button onClick={()=>onNavigate("Chat Rooms")}>Open gallery →</button></div>
+    {gallery.length?<div className="iy-home-gallery">{gallery.map(p=><article key={p.id}>{p.url&&(p.media_type==="video"?<video src={p.url} controls/>:<img src={p.url} alt={p.title}/>)}<b>{p.title}</b><p>{p.caption}</p></article>)}</div>:<div className="iy-home-empty">Community pictures and videos will appear here after approval.</div>}
+  </section>;
+}
+
 function App() {
   const routeName = () => {
     const slug = window.location.hash.replace(/^#\/?/, "");
     if (!slug) return "Community";
     const value = decodeURIComponent(slug).replace(/-/g, " ").toLowerCase();
     if (value === "home") return "Community";
-    const routes = ["Community", "Events", "Projects", "IYCON AI", "Chat Rooms", "Meeting Centre", "Executive Connect", "Executive Headquarters", "Executive Offices", "Member Directory", "My Profile", "My Membership", "Departments", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support", "Sign In", "Register", "Forgot Password", "Notifications", "Heritage Review Desk", "Administration Centre", "Software & Development Office"];
+    const routes = ["Community", "Events", "Projects", "IYCON AI", "Chat Rooms", "Meeting Register", "Meeting Centre", "Executive Connect", "Executive Headquarters", "Executive Offices", "Member Directory", "My Profile", "My Membership", "Departments", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support", "Sign In", "Register", "Forgot Password", "Notifications", "Heritage Review Desk", "Administration Centre", "Software & Development Office"];
     return routes.find(item => item.toLowerCase() === value) || "Community";
   };
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -64,6 +91,8 @@ function App() {
   const [profileUserId, setProfileUserId] = useState(null);
   const [session, setSession] = useState(null);
   const [authReady, setAuthReady] = useState(false);
+  const [memberProfile, setMemberProfile] = useState(null);
+  const [isSoftwareOfficer, setIsSoftwareOfficer] = useState(false);
 
   useEffect(() => {
     if (!supabase) {
@@ -77,12 +106,25 @@ function App() {
       if (error) console.error("Unable to restore IYCON session:", error);
       const currentSession = data?.session || null;
       setSession(currentSession);
+      if (currentSession?.user?.id) {
+        const [{data:profile},{data:role}] = await Promise.all([
+          supabase.from("profiles").select("full_name,display_name,avatar_url").eq("id",currentSession.user.id).maybeSingle(),
+          supabase.rpc("has_platform_role",{required_role:"software_development_officer"})
+        ]);
+        if (mounted) { setMemberProfile(profile || null); setIsSoftwareOfficer(role === true); }
+      }
       setActive(currentSession ? routeName() : "Sign In");
       setAuthReady(true);
     });
     const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!mounted) return;
       setSession(nextSession);
+      if (nextSession?.user?.id) {
+        Promise.all([
+          supabase.from("profiles").select("full_name,display_name,avatar_url").eq("id",nextSession.user.id).maybeSingle(),
+          supabase.rpc("has_platform_role",{required_role:"software_development_officer"})
+        ]).then(([p,r])=>{if(mounted){setMemberProfile(p.data||null);setIsSoftwareOfficer(r.data===true);}});
+      } else { setMemberProfile(null); setIsSoftwareOfficer(false); }
       if (!nextSession) {
         setActive("Sign In");
         if (window.location.hash !== "#/sign-in") window.location.hash = "/sign-in";
@@ -114,6 +156,7 @@ function App() {
   }, [authReady, session]);
 
   const select = (item) => {
+    if (item === "Meeting Register") item = "Meeting Centre";
     const authPages = ["Sign In", "Register", "Forgot Password"];
     if (authReady && !session && !authPages.includes(item)) item = "Sign In";
     if (authReady && session && authPages.includes(item)) item = "Community";
@@ -141,21 +184,21 @@ function App() {
     ["Submit Project", "folder", "Projects"], ["IYCON Voice", "megaphone", "IYCON Voice"],
     ["View Documents", "file", "Documents"], ["Our Gallery", "image", "Cultural Heritage"], ["Constitution & Governance", "landmark", "Constitution & Governance"]
   ];
-  return <div className={active === "Community" || active === "Chat Rooms" ? "app-shell app-shell-community" : "app-shell"}>
+  return <div className={active === "Chat Rooms" ? "app-shell app-shell-community" : "app-shell"}>
     <header className="utility-header">
       <a className="identity" href="#community" onClick={() => select("Community")}><span className="seal">I</span><span className="identity-text"><strong>IYCON <small>— IWO YOUTH COMMUNITY OF NIGERIA</small></strong><em>ONE COMMUNITY. ONE VISION. ONE ORGANISED FUTURE.</em></span></a>
       <nav className="top-links">{primaryLinks.map((item,index) => <button key={item} className={active === item ? "top-link selected" : "top-link"} onClick={() => select(item)}><span className={`top-link-icon top-icon-${index}`}><Icon name={["users2","calendar","folder","zap"][index]} size={15}/></span>{item}</button>)}</nav>
-      <div className="utility-actions"><label className="search-box"><Icon name="search" size={17}/><input aria-label="Search IYCON" placeholder="Search IYCON..."/></label><button className="header-icon" aria-label="Notifications" onClick={() => select("Notifications")}><Icon name="bell"/><span className="notification-dot"/></button><button className="account-pill" onClick={() => setDrawerOpen(true)}><span className="account-avatar">I</span><span><b>My Account</b><small>Member access</small></span><span className="down">⌄</span></button><button className="mobile-menu" onClick={() => setDrawerOpen(true)} aria-label="Open menu"><Icon name="menu"/></button></div>
+      <div className="utility-actions"><label className="search-box"><Icon name="search" size={17}/><input aria-label="Search IYCON" placeholder="Search IYCON..."/></label><button className="header-icon" aria-label="Notifications" onClick={() => select("Notifications")}><Icon name="bell"/><span className="notification-dot"/></button><button className="account-pill" onClick={() => setDrawerOpen(true)}>{memberProfile?.avatar_url ? <img className="account-avatar" src={memberProfile.avatar_url} alt="Profile"/> : <span className="account-avatar">{(memberProfile?.full_name||memberProfile?.display_name||"M").trim().charAt(0).toUpperCase()}</span>}<span><b>{memberProfile?.full_name||memberProfile?.display_name||"My Account"}</b><small>Signed in</small></span><span className="down">⌄</span></button><button className="mobile-menu" onClick={() => setDrawerOpen(true)} aria-label="Open menu"><Icon name="menu"/></button></div>
     </header>
     {drawerOpen && <button className="drawer-scrim" aria-label="Close menu" onClick={() => setDrawerOpen(false)}/>}
     <aside className={drawerOpen ? "account-drawer open" : "account-drawer"} aria-hidden={!drawerOpen}>
       <div className="drawer-head"><div><span className="eyebrow">YOUR SPACE</span><h2>Account & services</h2></div><button className="close-button" onClick={() => setDrawerOpen(false)}>×</button></div>
-      <div className="drawer-identity"><span className="account-avatar big">I</span><div><strong>Welcome to IYCON</strong><small>Sign in to access your account</small></div></div>
-      <button className="drawer-signin" onClick={() => select("Sign In")}>Sign in / Create account <span>→</span></button>
-      <p className="drawer-label">MEMBER SERVICES</p>{secondaryLinks.map(item => <button key={item} className="drawer-link" onClick={() => select(item)}><span className={`drawer-icon drawer-icon-${secondaryLinks.indexOf(item)%8}`}><Icon name={({"Executive Headquarters":"landmark","Executive Offices":"landmark","Executive Connect":"message","My Profile":"users","My Membership":"users2","Departments":"landmark","Finance":"wallet","IYCON Voice":"megaphone","Cultural Heritage":"image","Constitution & Governance":"file","Design & Graphics":"image","Documents":"file","Reports":"calendar","Settings":"zap","Help & Support":"message"})[item] || "file"} size={17}/></span><span className="drawer-link-label">{item}</span><b>›</b></button>)}
+      <div className="drawer-identity">{memberProfile?.avatar_url ? <img className="account-avatar big" src={memberProfile.avatar_url} alt="Profile"/> : <span className="account-avatar big">{(memberProfile?.full_name||memberProfile?.display_name||"M").trim().charAt(0).toUpperCase()}</span>}<div><strong>{memberProfile?.full_name||memberProfile?.display_name||"IYCON Member"}</strong><small>{session.user.email}</small></div></div>
+      <p className="drawer-label">MEMBER SERVICES</p>{secondaryLinks.filter(item => item !== "Software & Development Office" || isSoftwareOfficer).map(item => <button key={item} className="drawer-link" onClick={() => select(item)}><span className={`drawer-icon drawer-icon-${secondaryLinks.indexOf(item)%8}`}><Icon name={({"Executive Headquarters":"landmark","Executive Offices":"landmark","Executive Connect":"message","My Profile":"users","My Membership":"users2","Departments":"landmark","Finance":"wallet","IYCON Voice":"megaphone","Cultural Heritage":"image","Constitution & Governance":"file","Design & Graphics":"image","Documents":"file","Reports":"calendar","Settings":"zap","Help & Support":"message"})[item] || "file"} size={17}/></span><span className="drawer-link-label">{item}</span><b>›</b></button>)}
       <button className="drawer-signin" onClick={async () => { await supabase?.auth.signOut(); setDrawerOpen(false); }}>Sign out of IYCON <span>↗</span></button>
       <div className="drawer-note">Institutional access <small>Settings and sign-out options will be available after secure authentication is connected.</small></div>
     </aside>
+    {active === "Events" && <main className="dashboard"><EventsCentre onBack={() => select("Community")} /></main>}
     {active === "IYCON AI" && <main className="dashboard iycon-ai-page"><IYCONAI onBack={() => select("Community")} /></main>}
     {active === "Cultural Heritage" && <main className="dashboard heritage-centre-page"><CulturalHeritage onBack={() => select("Community")} /></main>}
     {active === "Heritage Review Desk" && <main className="dashboard heritage-centre-page"><HeritageReviewDesk onBack={() => select("Community")} /></main>}
@@ -164,7 +207,8 @@ function App() {
     {active === "Constitution & Governance" && <main className="dashboard constitution-centre-page"><ConstitutionCentre onBack={() => select("Community")} /></main>}
     {active === "Meeting Centre" && <main className="dashboard meeting-centre-page"><MeetingCentre onBack={() => select("Community")} /></main>}
     {active === "Finance" && <main className="dashboard finance-centre-page"><FinanceCentre onBack={() => select("Community")} /></main>}
-    {(active === "Community" || active === "Chat Rooms") && <main className="dashboard chatrooms-centre-page"><ChatRooms onBack={() => select("Community")} onOpenMeetingCentre={() => select("Meeting Centre")} onOpenAI={() => select("IYCON AI")} /></main>}
+    {active === "Community" && <main className="dashboard"><CommunityHome onNavigate={select} /></main>}
+    {active === "Chat Rooms" && <main className="dashboard chatrooms-centre-page"><ChatRooms onBack={() => select("Community")} onOpenMeetingCentre={() => select("Meeting Centre")} onOpenAI={() => select("IYCON AI")} /></main>}
     {active === "Executive Headquarters" && <main className="dashboard executive-centre-page"><ExecutiveHeadquarters onBack={() => select("Community")} /></main>}
     {active === "Executive Offices" && <main className="dashboard executive-offices-page"><ExecutiveOffices onBack={() => select("Community")} /></main>}
     {active === "Executive Connect" && <main className="dashboard executive-connect-page"><ExecutiveConnect onBack={() => select("Community")} /></main>}
