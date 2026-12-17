@@ -53,18 +53,39 @@ export default function AppointmentManagementCentre({ offices }) {
   };
 
   const decide = async (row,status) => {
+    if (!row?.id) return;
     setSaving(true); setError(""); setNotice("");
     try {
+      const decisionNote = (notes[row.id] || "").trim() || null;
       const result = await supabase.rpc("iycon_decide_appointment", {
-        p_appointment_id:row.id,
-        p_decision:status,
-        p_note:notes[row.id] ?? row.decision_note ?? null
+        p_appointment_id: row.id,
+        p_decision: status,
+        p_note: decisionNote
       });
-      if(result.error) throw result.error;
-      setNotice(status==="confirmed" ? "Appointment confirmed. Existing database automation handles workspace synchronisation." : "Appointment decision recorded.");
+      if (result.error) throw result.error;
+      if (result.data?.success === false) {
+        throw new Error(result.data.message || result.data.error || "The database did not accept this appointment decision.");
+      }
+
+      const verify = await supabase
+        .from("executive_appointment_records")
+        .select("appointment_status, decided_at")
+        .eq("id", row.id)
+        .single();
+      if (verify.error) throw verify.error;
+      if (verify.data?.appointment_status !== status) {
+        throw new Error("The decision request returned, but the appointment is still " + (verify.data?.appointment_status || "unchanged") + ". Refresh and try again; no confirmation has been recorded.");
+      }
+
+      setNotice(status === "confirmed"
+        ? "Confirmed successfully. The appointment status is confirmed and office access synchronisation has completed."
+        : "Appointment decision recorded successfully.");
       await load();
-    } catch(e) { setError(e.message || "Could not update appointment."); }
-    finally { setSaving(false); }
+    } catch(e) {
+      setError(e?.message || "Could not update appointment. No change has been confirmed.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const count = status => rows.filter(r=>r.appointment_status===status).length;
