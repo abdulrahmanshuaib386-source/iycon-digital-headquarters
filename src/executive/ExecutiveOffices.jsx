@@ -198,6 +198,8 @@ export default function ExecutiveOffices({ onBack }) {
   };
 
   const officeTools = TOOLKIT[selected?.office_name] || [];
+  const selectedMembership = repository.memberships.find(m=>m.office_id===selected?.id);
+  const canManageOffice = repository.superAdmin || selectedMembership?.access_level === "office_head";
   const count = key => (records[key] || []).length;
 
   return <section className="iy-office-repository">
@@ -263,14 +265,14 @@ export default function ExecutiveOffices({ onBack }) {
                 </div>
                 <button type="submit" disabled={saving}>{saving?"Scheduling…":"＋ Schedule office meeting"}</button>
               </form>
-              <div className="iy-office-record-list">{records.meetings.map(m=><article key={m.id}><b>{m.title}</b><p>{m.agenda||"No agenda provided."}</p><small>{new Date(m.starts_at).toLocaleString()} · {m.meeting_mode} · {m.status}</small>{m.location&&<p>Location: {m.location}</p>}{m.meeting_link&&<p><a href={m.meeting_link} target="_blank" rel="noreferrer">Open meeting link</a></p>}<div className="iy-office-record-actions"><select value={m.status} onChange={e=>changeMeetingStatus(m,e.target.value)}><option value="scheduled">Scheduled</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div></article>)}{!records.meetings.length&&<div className="iy-office-no-records">No office meetings have been scheduled.</div>}</div>
+              <div className="iy-office-record-list">{records.meetings.map(m=><article key={m.id}><b>{m.title}</b><p>{m.agenda||"No agenda provided."}</p><small>{new Date(m.starts_at).toLocaleString()} · {m.meeting_mode} · {m.status}</small>{m.location&&<p>Location: {m.location}</p>}{m.meeting_link&&<p><a href={m.meeting_link} target="_blank" rel="noreferrer">Open meeting link</a></p>}<div className="iy-office-record-actions"><select value={m.status} disabled={!canManageOffice} onChange={e=>changeMeetingStatus(m,e.target.value)}><option value="scheduled">Scheduled</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div></article>)}{!records.meetings.length&&<div className="iy-office-no-records">No office meetings have been scheduled.</div>}</div>
             </>}
             {activeModule==="Documents & Reports" && <>
               <form className="iy-office-action-form" onSubmit={addDocument}>
                 <label>Document title<input value={documentTitle} onChange={e=>setDocumentTitle(e.target.value)} placeholder="Document title (defaults to filename)"/></label>
                 <label>Description<textarea rows="2" value={documentDescription} onChange={e=>setDocumentDescription(e.target.value)} placeholder="What is this document about?"/></label>
                 <div className="iy-office-action-grid">
-                  <label>Visibility<select value={documentVisibility} onChange={e=>setDocumentVisibility(e.target.value)}><option value="general">Office</option><option value="restricted">Restricted (office head / Super Admin)</option></select></label>
+                  <label>Visibility<select value={documentVisibility} onChange={e=>setDocumentVisibility(e.target.value)}><option value="general">Office</option><option value="restricted" disabled={!canManageOffice}>Restricted (office head / Super Admin)</option></select></label>
                   <label>Select file<input required type="file" onChange={e=>setDocumentFile(e.target.files?.[0]||null)} accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.jpg,.jpeg,.png,.webp"/></label>
                 </div>
                 <button type="submit" disabled={saving||!documentFile}>{saving?"Uploading…":"＋ Upload document"}</button>
