@@ -23,6 +23,7 @@ import FaceOfWeek from "./FaceOfWeek.jsx";
 import FaceOfWeekManager from "./FaceOfWeekManager.jsx";
 import IYCONPublicLibrary from "./IYCONPublicLibrary.jsx";
 import IwoAnthem from "./IwoAnthem.jsx";
+import MeetTheExecutives from "./MeetTheExecutives.jsx";
 import { supabase } from "./auth/AuthContext.jsx";
 import "./auth/auth.css";
 
@@ -125,7 +126,7 @@ function App() {
     if (!slug) return "Community";
     const value = decodeURIComponent(slug).replace(/-/g, " ").toLowerCase();
     if (value === "home") return "Community";
-    const routes = ["Community", "Events", "Projects", "IYCON AI", "Iwo Anthem", "Chat Rooms", "Meeting Register", "Meeting Centre", "Executive Connect", "Executive Headquarters", "Executive Offices", "Member Directory", "My Profile", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support", "Sign In", "Register", "Forgot Password", "Notifications", "Heritage Review Desk", "Administration Centre", "Software & Development Office"];
+    const routes = ["Community", "Events", "Projects", "IYCON AI", "Iwo Anthem", "Meet the Executives", "Chat Rooms", "Meeting Register", "Meeting Centre", "Executive Connect", "Executive Headquarters", "Executive Offices", "Member Directory", "My Profile", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support", "Sign In", "Register", "Forgot Password", "Notifications", "Heritage Review Desk", "Administration Centre", "Software & Development Office"];
     return routes.find(item => item.toLowerCase() === value) || "Community";
   };
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -226,12 +227,12 @@ function App() {
     </div>;
   }
 
-  const quick = [["Chat Rooms","message","Chat Rooms"],["Meeting Centre","calendar","Meeting Centre"],["Finance","wallet","Finance"],["Events","calendar","Events"],["Documents","file","Documents"],["Cultural Heritage","image","Cultural Heritage"],["Constitution","landmark","Constitution & Governance"],["IYCON AI","zap","IYCON AI"]];
+  const quick = [["Meet the Executives","users2","Meet the Executives"],["Chat Rooms","message","Chat Rooms"],["Meeting Centre","calendar","Meeting Centre"],["Finance","wallet","Finance"],["Events","calendar","Events"],["Documents","file","Documents"],["Cultural Heritage","image","Cultural Heritage"],["Constitution","landmark","Constitution & Governance"],["IYCON AI","zap","IYCON AI"]];
   return <div className={active === "Chat Rooms" ? "app-shell app-shell-community" : "app-shell"}>
     <header className="utility-header">
       <a className="identity" href="#community" onClick={() => select("Community")}><span className="seal">I</span><span className="identity-text"><strong>IYCON <small>— IWO YOUTH COMMUNITY OF NIGERIA</small></strong><em>ONE COMMUNITY. ONE VISION. ONE ORGANISED FUTURE.</em></span></a>
       <nav className="top-links">{primaryLinks.map((item,index) => <button key={item} className={active === item ? "top-link selected" : "top-link"} onClick={() => select(item)}><span className={`top-link-icon top-icon-${index}`}><Icon name={["users2","calendar","folder","zap"][index]} size={15}/></span>{item}</button>)}</nav>
-      <div className="utility-actions"><label className="search-box"><Icon name="search" size={17}/><input aria-label="Search IYCON" placeholder="Search IYCON..."/></label><div className="iy-header-quick-wrap"><button className={"iy-header-quick-button "+(quickMenuOpen?"active":"")} onClick={()=>setQuickMenuOpen(v=>!v)} aria-expanded={quickMenuOpen}><Icon name="menu" size={16}/><span>Quick access</span><b>⌄</b></button>{quickMenuOpen&&<div className="iy-header-quick-menu"><div className="iy-header-quick-title"><b>Important destinations</b><small>Quick access across IYCON</small></div>{quick.map(([label,icon,destination])=><button key={destination} onClick={()=>{setQuickMenuOpen(false);select(destination);}}><Icon name={icon} size={16}/><span>{label}</span><b>›</b></button>)}</div>}</div><button className="header-icon" aria-label="Notifications" onClick={() => select("Notifications")}><Icon name="bell"/><span className="notification-dot"/></button><button className="account-pill" onClick={() => setDrawerOpen(true)}>{memberProfile?.avatar_url ? <img className="account-avatar" src={memberProfile.avatar_url} alt="Profile"/> : <span className="account-avatar">{(memberProfile?.full_name||memberProfile?.display_name||"M").trim().charAt(0).toUpperCase()}</span>}<span><b>{memberProfile?.full_name||memberProfile?.display_name||"My Account"}</b><small>Signed in</small></span><span className="down">⌄</span></button><button className="mobile-menu" onClick={() => setDrawerOpen(true)} aria-label="Open menu"><Icon name="menu"/></button></div>
+      <div className="utility-actions"><label className="search-box"><Icon name="search" size={17}/><input aria-label="Search IYCON" placeholder="Search IYCON..."/></label><div className="iy-header-quick-wrap"><button className={"iy-header-quick-button iy-header-icon-only "+(quickMenuOpen?"active":"")} onClick={()=>setQuickMenuOpen(v=>!v)} aria-label="Quick access" title="Quick access" aria-expanded={quickMenuOpen}><Icon name="menu" size={19}/></button>{quickMenuOpen&&<div className="iy-header-quick-menu"><div className="iy-header-quick-title"><b>Important destinations</b><small>Quick access across IYCON</small></div>{quick.map(([label,icon,destination])=><button key={destination} onClick={()=>{setQuickMenuOpen(false);select(destination);}}><Icon name={icon} size={16}/><span>{label}</span><b>›</b></button>)}</div>}</div><button className="header-icon iy-meet-executives-button" aria-label="Meet the Executives" title="Meet the Executives" onClick={() => select("Meet the Executives")}><Icon name="users2" size={20}/></button><button className="header-icon" aria-label="Notifications" onClick={() => select("Notifications")}><Icon name="bell"/><span className="notification-dot"/></button><button className="account-pill" onClick={() => setDrawerOpen(true)}>{memberProfile?.avatar_url ? <img className="account-avatar" src={memberProfile.avatar_url} alt="Profile"/> : <span className="account-avatar">{(memberProfile?.full_name||memberProfile?.display_name||"M").trim().charAt(0).toUpperCase()}</span>}<span><b>{memberProfile?.full_name||memberProfile?.display_name||"My Account"}</b><small>Signed in</small></span><span className="down">⌄</span></button><button className="mobile-menu" onClick={() => setDrawerOpen(true)} aria-label="Open menu"><Icon name="menu"/></button></div>
     </header>
     {drawerOpen && <button className="drawer-scrim" aria-label="Close menu" onClick={() => setDrawerOpen(false)}/>}
     <aside className={drawerOpen ? "account-drawer open" : "account-drawer"} aria-hidden={!drawerOpen}>
@@ -243,6 +244,7 @@ function App() {
     </aside>
     {active === "Events" && <main className="dashboard"><EventsCentre onBack={() => select("Community")} /></main>}
     {active === "Iwo Anthem" && <main className="dashboard"><IwoAnthem onBack={() => select("Community")} /></main>}
+    {active === "Meet the Executives" && <main className="dashboard"><MeetTheExecutives onBack={() => select("Community")} /></main>}
     {active === "IYCON AI" && <main className="dashboard iycon-ai-page"><IYCONAI onBack={() => select("Community")} /></main>}
     {active === "Cultural Heritage" && <main className="dashboard heritage-centre-page"><CulturalHeritage onBack={() => select("Community")} /></main>}
     {active === "Heritage Review Desk" && <main className="dashboard heritage-centre-page"><HeritageReviewDesk onBack={() => select("Community")} /></main>}
