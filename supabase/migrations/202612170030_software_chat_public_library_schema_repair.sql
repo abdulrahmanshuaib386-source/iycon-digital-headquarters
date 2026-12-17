@@ -119,6 +119,25 @@ CREATE INDEX IF NOT EXISTS communication_reports_status_idx
   ON public.communication_message_reports(status,created_at DESC);
 
 -- 3) PUBLIC FILE LIBRARY: align DB columns with current frontend's access controls.
+CREATE TABLE IF NOT EXISTS public.iycon_public_files (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  title text NOT NULL,
+  description text NOT NULL DEFAULT '',
+  storage_path text NOT NULL UNIQUE,
+  file_name text NOT NULL,
+  mime_type text,
+  file_size bigint,
+  category text NOT NULL DEFAULT 'general',
+  access_level text NOT NULL DEFAULT 'public',
+  restricted_role text,
+  authorized_user_ids uuid[] NOT NULL DEFAULT '{}'::uuid[],
+  status text NOT NULL DEFAULT 'draft',
+  uploaded_by uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
+  published_by uuid REFERENCES auth.users(id) ON DELETE SET NULL,
+  published_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
 ALTER TABLE public.iycon_public_files
   ADD COLUMN IF NOT EXISTS access_level text NOT NULL DEFAULT 'public',
   ADD COLUMN IF NOT EXISTS restricted_role text,
