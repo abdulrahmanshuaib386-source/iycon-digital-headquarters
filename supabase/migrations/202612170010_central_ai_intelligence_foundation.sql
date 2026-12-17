@@ -63,11 +63,6 @@ ALTER TABLE public.iycon_ai_conversations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.iycon_ai_messages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.iycon_ai_usage_logs ENABLE ROW LEVEL SECURITY;
 
-DROP POLICY IF EXISTS iycon_ai_agents_read_active ON public.iycon_ai_agents;
-CREATE POLICY iycon_ai_agents_read_active
-ON public.iycon_ai_agents FOR SELECT TO authenticated
-USING (is_active = true);
-
 DROP POLICY IF EXISTS iycon_ai_conversations_owner_read ON public.iycon_ai_conversations;
 CREATE POLICY iycon_ai_conversations_owner_read
 ON public.iycon_ai_conversations FOR SELECT TO authenticated
@@ -135,7 +130,6 @@ ON CONFLICT (agent_key) DO UPDATE SET
  sort_order=EXCLUDED.sort_order,
  updated_at=now();
 
-GRANT SELECT ON public.iycon_ai_agents TO authenticated;
 GRANT SELECT, INSERT, UPDATE ON public.iycon_ai_conversations TO authenticated;
 GRANT SELECT, INSERT ON public.iycon_ai_messages TO authenticated;
 GRANT SELECT ON public.iycon_ai_usage_logs TO authenticated;
