@@ -5,6 +5,34 @@ import "./office-reports-records.css";
 const EMPTY = { title:"", report_type:"monthly", reporting_period:"", period_start:"", period_end:"", executive_summary:"", activities_completed:"", achievements:"", challenges:"", financial_summary:"", next_steps:"" };
 const label = value => String(value || "").replaceAll("_"," ").replace(/\b\w/g, c => c.toUpperCase());
 
+
+export function ExecutiveReportsOverview() {
+  const [rows,setRows] = useState([]);
+  const [offices,setOffices] = useState([]);
+  const [error,setError] = useState("");
+  const [loading,setLoading] = useState(true);
+  const load = async () => {
+    setLoading(true); setError("");
+    const [reportsResult,officesResult] = await Promise.all([
+      supabase.from("office_reports").select("*").order("created_at",{ascending:false}).limit(250),
+      supabase.from("executive_offices").select("id,office_name")
+    ]);
+    if(reportsResult.error || officesResult.error) setError((reportsResult.error || officesResult.error).message);
+    else { setRows(reportsResult.data || []); setOffices(officesResult.data || []); }
+    setLoading(false);
+  };
+  useEffect(()=>{load();},[]);
+  const officeName = id => offices.find(o=>o.id===id)?.office_name || "Executive office";
+  const count = status => rows.filter(r=>r.status===status).length;
+  return <section className="iy-report-global">
+    <header><div><span className="iy-office-eyebrow">SUPER ADMIN • ORGANISATION-WIDE REPORTING</span><h3>Institutional Reporting Overview</h3><p>Submission and approval pipeline across all executive offices.</p></div><button onClick={load} disabled={loading}>↻ Refresh</button></header>
+    {error && <div className="iy-office-alert error">{error}</div>}
+    <div className="iy-report-global-kpis"><article><small>TOTAL REPORTS</small><b>{rows.length}</b></article><article><small>AWAITING REVIEW</small><b>{count("submitted")+count("under_review")}</b></article><article><small>APPROVED</small><b>{count("approved")}</b></article><article><small>RETURNED</small><b>{count("returned")}</b></article><article><small>ARCHIVED</small><b>{count("archived")}</b></article></div>
+    <div className="iy-report-global-list"><h4>Recent office submissions</h4>{loading?<p>Loading reporting overview…</p>:rows.length===0?<p>No office reports have been submitted yet.</p>:rows.slice(0,12).map(r=><article key={r.id}><div><b>{r.title}</b><small>{officeName(r.office_id)} · {r.reporting_period} · {r.report_reference}</small></div><span className={"status "+r.status}>{label(r.status)}</span></article>)}</div>
+    <p className="iy-report-foot">This overview aggregates reports visible to Super Admin across the organisation. Detailed review and attachments are managed inside each office workspace.</p>
+  </section>;
+}
+
 export default function OfficeReportsRecordsCentre({ office, user, isSuperAdmin, canManageOffice }) {
   const [reports,setReports] = useState([]);
   const [history,setHistory] = useState([]);
