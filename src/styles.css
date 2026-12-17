@@ -306,3 +306,13 @@ img.account-avatar.big{width:48px;height:48px;border-radius:50%;object-fit:cover
 
 /* Persistent IYCON AI quick-launch */
 .iycon-floating-ai{position:fixed;right:22px;bottom:26px;z-index:1200;display:flex;align-items:center;gap:11px;padding:10px 16px 10px 11px;border:1px solid rgba(255,255,255,.34);border-radius:999px;background:linear-gradient(135deg,#082f55,#1266a5);color:#fff;box-shadow:0 12px 32px rgba(8,47,85,.28);cursor:pointer;transition:transform .2s ease,box-shadow .2s ease;font:inherit;text-align:left}.iycon-floating-ai:hover{transform:translateY(-3px);box-shadow:0 16px 38px rgba(8,47,85,.36)}.iycon-floating-ai:focus-visible{outline:3px solid #8cc9ff;outline-offset:3px}.iycon-floating-ai-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.17);font-size:22px}.iycon-floating-ai-copy{display:flex;flex-direction:column;gap:2px}.iycon-floating-ai-copy b{font-size:13px;letter-spacing:.04em}.iycon-floating-ai-copy small{font-size:10px;opacity:.82}@media(max-width:600px){.iycon-floating-ai{right:14px;bottom:82px;padding:9px}.iycon-floating-ai-copy small{display:none}.iycon-floating-ai-icon{width:34px;height:34px}}
+
+
+/* IYCON header icon shortcuts */
+.iy-header-quick-button.iy-header-icon-only{width:40px;height:40px;justify-content:center;padding:0;border-radius:11px;background:#f1f6fc;color:#245f99}
+.iy-header-quick-button.iy-header-icon-only svg{width:19px;height:19px}
+.iy-meet-executives-button{width:40px;height:40px;display:grid;place-items:center;border:1px solid #dce7f2;border-radius:11px;background:#f7faff;color:#245f99}
+.iy-meet-executives-button:hover{background:#e8f2fc;border-color:#a9c8e5;color:#174f87}
+.iy-header-quick-button.iy-header-icon-only:focus-visible,.iy-meet-executives-button:focus-visible{outline:3px solid #8dbbe6;outline-offset:2px}
+@media(max-width:980px){.utility-header{gap:12px}.utility-actions{gap:9px}.search-box{width:150px}}
+@media(max-width:760px){.iy-header-quick-button.iy-header-icon-only,.iy-meet-executives-button{width:37px;height:37px}.iy-header-quick-menu{right:-48px}}
