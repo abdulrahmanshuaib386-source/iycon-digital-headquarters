@@ -140,7 +140,7 @@ function App() {
     ["Submit Project", "folder", "Projects"], ["IYCON Voice", "megaphone", "IYCON Voice"],
     ["View Documents", "file", "Documents"], ["Our Gallery", "image", "Cultural Heritage"], ["Constitution & Governance", "landmark", "Constitution & Governance"]
   ];
-  return <div className="app-shell">
+  return <div className={active === "Community" || active === "Chat Rooms" ? "app-shell app-shell-community" : "app-shell"}>
     <header className="utility-header">
       <a className="identity" href="#home" onClick={() => select("Home")}><span className="seal">I</span><span className="identity-text"><strong>IYCON <small>— IWO YOUTH COMMUNITY OF NIGERIA</small></strong><em>ONE COMMUNITY. ONE VISION. ONE ORGANISED FUTURE.</em></span></a>
       <nav className="top-links">{primaryLinks.map((item,index) => <button key={item} className={active === item ? "top-link selected" : "top-link"} onClick={() => select(item)}><span className={`top-link-icon top-icon-${index}`}><Icon name={["users2","calendar","calendar","folder","zap"][index]} size={15}/></span>{item}</button>)}</nav>
@@ -201,8 +201,8 @@ function App() {
     {active === "My Profile" && <MemberProfile onBack={() => select("Home")} />}
     {active === "Member Profile" && <PublicProfile userId={profileUserId} onBack={() => select("Member Directory")} />}
     {["Documents","Reports","Settings","Help & Support"].includes(active) && <main className="dashboard member-services-page"><MemberServices page={active} onBack={() => select("Home")} onNavigate={select} /></main>}
-    <footer className="dashboard-footer"><span className="footer-brand"><span className="footer-brand-icon"><Icon name="landmark" size={18}/></span><span>© {new Date().getFullYear()} Iwo Youth Community of Nigeria (IYCON)</span></span><span className="footer-motto">One Community. One Vision. One Organised Future.</span><button className="footer-help-button" onClick={() => select("Help & Support")}><span className="footer-help-icon"><Icon name="message" size={15}/></span>Help &amp; Support</button></footer>
-    <nav className="mobile-bottom-nav">{[["Home","landmark"],["Community","users2"],["Events","calendar"],["Projects","folder"]].map(([label,icon],index)=><button key={label} onClick={()=>select(label)} className={active===label?"current":""}><span className={`mobile-nav-icon mobile-nav-icon-${index}`}><Icon name={icon} size={18}/></span>{label}</button>)}<button onClick={()=>setDrawerOpen(true)}><span className="mobile-nav-icon mobile-nav-icon-menu"><Icon name="menu" size={18}/></span>Menu</button></nav>
+    {active !== "Community" && active !== "Chat Rooms" && <footer className="dashboard-footer"><span className="footer-brand"><span className="footer-brand-icon"><Icon name="landmark" size={18}/></span><span>© {new Date().getFullYear()} Iwo Youth Community of Nigeria (IYCON)</span></span><span className="footer-motto">One Community. One Vision. One Organised Future.</span><button className="footer-help-button" onClick={() => select("Help & Support")}><span className="footer-help-icon"><Icon name="message" size={15}/></span>Help &amp; Support</button></footer>}
+    {active !== "Community" && active !== "Chat Rooms" && <nav className="mobile-bottom-nav">{[["Home","landmark"],["Community","users2"],["Events","calendar"],["Projects","folder"]].map(([label,icon],index)=><button key={label} onClick={()=>select(label)} className={active===label?"current":""}><span className={`mobile-nav-icon mobile-nav-icon-${index}`}><Icon name={icon} size={18}/></span>{label}</button>)}<button onClick={()=>setDrawerOpen(true)}><span className="mobile-nav-icon mobile-nav-icon-menu"><Icon name="menu" size={18}/></span>Menu</button></nav>}
   </div>;
 }
 export default App;
