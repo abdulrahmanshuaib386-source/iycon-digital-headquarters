@@ -77,3 +77,13 @@
 .iy-moment-comments{max-height:100px;overflow:auto}.iy-moment-comments p{margin:5px 0;font-size:10px}
 .iy-moment-card form{display:flex;gap:5px}.iy-moment-card form input{min-width:0;flex:1;border:1px solid #dce7f2;border-radius:8px;padding:8px;font-size:10px}.iy-moment-card form button{border:0;border-radius:8px;background:#1d5f9f;color:#fff;padding:0 10px;font-size:10px}
 @media(max-width:760px){.iy-centre{height:calc(100dvh - 8px)}.iy-centre-tabs{padding:8px;gap:5px}.iy-centre-tabs button{padding:9px 11px;font-size:10px}.iy-centre-content{padding:9px}.iy-centre-direct{grid-template-columns:1fr;grid-template-rows:auto minmax(350px,1fr)}.iy-centre-direct>aside{max-height:260px}.iy-centre-messages{padding:12px}.iy-centre-messages article{max-width:95%}.iy-moments-grid{grid-template-columns:1fr}.iy-centre .iy-chat-topbar{gap:7px;padding:0 9px}.iy-centre .iy-chat-ai-link{font-size:9px;padding:7px 8px}.iy-centre .iy-chat-brand small{display:none}}
+
+
+/* Member identity links inside conversations */
+.iy-chat-profile-link,.iy-chat-profile-name{border:0;background:transparent;color:inherit;padding:0;cursor:pointer;font:inherit;text-align:left}
+.iy-chat-profile-link{display:inline-flex;align-self:flex-start;border-radius:50%}
+.iy-chat-profile-link:focus-visible,.iy-chat-profile-name:focus-visible{outline:2px solid #2563eb;outline-offset:3px;border-radius:6px}
+.iy-chat-profile-name{font-weight:750}
+.iy-chat-profile-name:hover{text-decoration:underline}
+.iy-chat-profile-link .avatar{overflow:hidden;display:grid;place-items:center}
+.iy-chat-profile-link .avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
