@@ -56,17 +56,22 @@ function CommunityHome({onNavigate}) {
   const [gallery,setGallery]=useState([]);
   const [faceOfWeek,setFaceOfWeek]=useState(null);
   const [publicFiles,setPublicFiles]=useState([]);
+  const [events,setEvents]=useState([]);
+  const [eventLoadError,setEventLoadError]=useState("");
   const [loadError,setLoadError]=useState("");
   useEffect(()=>{let live=true;(async()=>{
     if(!supabase)return;
-    const [h,g,face,files]=await Promise.all([
+    const [h,g,face,files,eventResult]=await Promise.all([
       supabase.from("meeting_highlights").select("id,title,summary,published_at,meeting_id").eq("status","published").in("visibility",["members","public"]).order("published_at",{ascending:false}).limit(6),
       supabase.from("community_gallery_posts").select("id,title,caption,media_path,media_type,post_type,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(8),
       supabase.from("iycon_face_of_week").select("id,display_name,story,photo_path,week_start,week_end").eq("status","published").order("week_start",{ascending:false}).limit(1).maybeSingle(),
-      supabase.from("iycon_public_files").select("id,title,description,storage_path,file_name,mime_type,created_at").eq("status","published").order("created_at",{ascending:false}).limit(8)
+      supabase.from("iycon_public_files").select("id,title,description,storage_path,file_name,mime_type,created_at").eq("status","published").order("created_at",{ascending:false}).limit(8),
+      supabase.from("iycon_events").select("id,title,description,event_type,status,starts_at,ends_at,venue,location,cover_image_url,created_at").eq("status","published").order("starts_at",{ascending:true}).limit(40)
     ]);
     if(!live)return;
     if(h.error||g.error) setLoadError(h.error?.message||g.error?.message||"Some highlights could not be loaded.");
+    if(eventResult.error) setEventLoadError(eventResult.error.message);
+    setEvents(eventResult.data||[]);
     setHighlights(h.data||[]);
     const facePhoto=face.data?.photo_path ? await supabase.storage.from("iycon-public-files").createSignedUrl(face.data.photo_path,3600) : null;
     setFaceOfWeek(face.data?{...face.data,photoUrl:facePhoto?.data?.signedUrl||""}:null);
@@ -81,10 +86,25 @@ function CommunityHome({onNavigate}) {
     }));
     if(live){setGallery(media);setPublicFiles(resources);}
   })();return()=>{live=false};},[]);
+  const eventNow=Date.now();
+  const upcomingEvents=events.filter(e=>!e.starts_at||new Date(e.starts_at).getTime()>eventNow).slice(0,3);
+  const ongoingEvents=events.filter(e=>e.starts_at&&new Date(e.starts_at).getTime()<=eventNow&&e.ends_at&&new Date(e.ends_at).getTime()>=eventNow).slice(0,3);
+  const recentEvents=[...events].filter(e=>(e.ends_at||e.starts_at)&&new Date(e.ends_at||e.starts_at).getTime()<eventNow).sort((a,b)=>new Date(b.ends_at||b.starts_at)-new Date(a.ends_at||a.starts_at)).slice(0,3);
+  const eventDate=(value)=>value?new Date(value).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}):"Date to be announced";
+  const eventCard=(event,label)=><article className="iy-event-highlight-card" key={event.id}>
+    {event.cover_image_url?<img className="iy-event-highlight-cover" src={event.cover_image_url} alt={event.title}/>:<div className="iy-event-highlight-cover iy-event-highlight-placeholder"><span>IYCON</span><small>{event.event_type||"COMMUNITY EVENT"}</small></div>}
+    <div className="iy-event-highlight-content"><span className="iy-event-highlight-status">{label}</span><h3>{event.title}</h3><p>{event.description||"More information about this community programme will be shared by the organisers."}</p><div className="iy-event-highlight-meta"><b>◷ {eventDate(event.starts_at)}</b>{(event.venue||event.location)&&<small>⌖ {[event.venue,event.location].filter(Boolean).join(" · ")}</small>}</div><button onClick={()=>onNavigate("Events")}>View event details →</button></div>
+  </article>;
   return <section className="iy-homepage">
     <div className="iy-home-hero"><span className="iy-home-kicker">IWO YOUTH COMMUNITY OF NIGERIA</span><h1>One Community.<br/><em>One Vision.</em></h1><p>Welcome to IYCON Digital Headquarters — connect with members, follow our activities, preserve our heritage and build the future of Iwo together.</p><div className="iy-home-actions"><button onClick={()=>onNavigate("Events")}>Explore community events</button><button onClick={()=>onNavigate("Meeting Centre")}>Meeting register</button></div></div>
     <div className="iy-home-section-head"><div><span>COMMUNITY LIFE</span><h2>What's happening at IYCON</h2><p>Updates, official highlights and shared community moments.</p></div><button onClick={()=>onNavigate("Events")}>All events →</button></div>
     <div className="iy-home-grid"><article><b>Upcoming & past events</b><p>Discover programmes, meetings, cultural activities and completed community events.</p><button onClick={()=>onNavigate("Events")}>View events →</button></article><article><b>Community conversations</b><p>Connect with members and participate in community discussions.</p><button onClick={()=>onNavigate("Chat Rooms")}>Open chat rooms →</button></article><article><b>Official meeting register</b><p>Access meeting schedules, approved records, minutes and published highlights.</p><button onClick={()=>onNavigate("Meeting Centre")}>Open register →</button></article></div>
+    <div className="iy-home-section-head iy-event-section-heading"><div><span>WHAT'S NEXT IN IYCON</span><h2>Upcoming Events</h2><p>Published programmes and activities coming up in our community.</p></div><button onClick={()=>onNavigate("Events")}>All events →</button></div>
+    {upcomingEvents.length?<div className="iy-event-highlight-grid">{upcomingEvents.map(e=>eventCard(e,"UPCOMING"))}</div>:<div className="iy-home-empty">{eventLoadError?"Upcoming events could not be loaded: "+eventLoadError:"No upcoming events have been published yet. Newly published events will appear here automatically."}</div>}
+    <div className="iy-home-section-head iy-event-section-heading"><div><span>HAPPENING RIGHT NOW</span><h2>Ongoing Activities</h2><p>Programmes currently taking place across the community.</p></div></div>
+    {ongoingEvents.length?<div className="iy-event-highlight-grid">{ongoingEvents.map(e=>eventCard(e,"ONGOING"))}</div>:<div className="iy-home-empty">There are no ongoing events at the moment.</div>}
+    <div className="iy-home-section-head iy-event-section-heading"><div><span>OUR COMMUNITY IN ACTION</span><h2>Recent Events</h2><p>A look back at recently completed IYCON programmes.</p></div><button onClick={()=>onNavigate("Events")}>Event archive →</button></div>
+    {recentEvents.length?<div className="iy-event-highlight-grid">{recentEvents.map(e=>eventCard(e,"COMPLETED"))}</div>:<div className="iy-home-empty">Completed events will appear here after their scheduled dates.</div>}
     <div className="iy-home-section-head"><div><span>COMMUNITY RECOGNITION</span><h2>Face of the Week</h2><p>Celebrating members who make a positive difference.</p></div></div>
     {faceOfWeek?<article className="iy-face-week"><div className="iy-face-week-photo">{faceOfWeek.photoUrl&&<img src={faceOfWeek.photoUrl} alt={faceOfWeek.display_name}/>}</div><div className="iy-face-week-copy"><span>THIS WEEK'S COMMUNITY SPOTLIGHT</span><h2>{faceOfWeek.display_name}</h2><p>{faceOfWeek.story||"Celebrating a member making a positive contribution to our community."}</p><small>{faceOfWeek.week_start?new Date(faceOfWeek.week_start).toLocaleDateString():"This week"}{faceOfWeek.week_end?" – "+new Date(faceOfWeek.week_end).toLocaleDateString():""}</small></div></article>:<div className="iy-home-empty">The next Face of the Week will appear here when the community selection is published.</div>}
     <div className="iy-home-section-head"><div><span>OFFICIAL RECORDS</span><h2>Meeting highlights</h2><p>Published meeting entries, reports and decisions.</p></div><button onClick={()=>onNavigate("Meeting Centre")}>Meeting register →</button></div>
