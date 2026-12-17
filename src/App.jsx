@@ -249,7 +249,7 @@ function App() {
     {active === "Administration Centre" && <main className="dashboard administration-centre-page"><AdministrationCentre onBack={() => select("Community")} /></main>}
     {active === "Software & Development Office" && <main className="dashboard executive-centre-page"><SoftwareDevelopmentOffice onBack={() => select("Community")} /></main>}
     {active === "Constitution & Governance" && <main className="dashboard constitution-centre-page"><ConstitutionCentre onBack={() => select("Community")} /></main>}
-    {active === "Meeting Centre" && <main className="dashboard meeting-centre-page"><MeetingCentre onBack={() => select("Community")} /></main>}
+    <main className="dashboard meeting-centre-page iy-meeting-global-host"><MeetingCentre active={active === "Meeting Centre"} onBack={() => select("Community")} /></main>
     {active === "Finance" && <main className="dashboard finance-centre-page"><FinanceCentre onBack={() => select("Community")} /></main>}
     {active === "Community" && <main className="dashboard"><CommunityHome onNavigate={select} /></main>}
     {active === "Chat Rooms" && <main className="dashboard chatrooms-centre-page"><ChatRooms onBack={() => select("Community")} onOpenMeetingCentre={() => select("Meeting Centre")} onOpenAI={() => select("IYCON AI")} /></main>}
