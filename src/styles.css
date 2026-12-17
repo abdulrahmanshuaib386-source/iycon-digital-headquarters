@@ -353,3 +353,9 @@ img.account-avatar.big{width:48px;height:48px;border-radius:50%;object-fit:cover
   .iycon-floating-ai{width:42px;height:42px;min-width:42px;min-height:42px;right:12px;bottom:76px}
   .iycon-floating-ai-icon{font-size:20px}
 }
+
+
+/* IYCON unread notification badge */
+.iy-notification-bell{position:relative}
+.iy-notification-count{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;display:grid;place-items:center;border:2px solid #fff;border-radius:20px;background:#d52d3b;color:#fff;font-size:10px;font-weight:900;line-height:1;box-shadow:0 2px 6px #14283d33}
+.iy-notification-bell:focus-visible{outline:3px solid #8dbbe6;outline-offset:3px}
