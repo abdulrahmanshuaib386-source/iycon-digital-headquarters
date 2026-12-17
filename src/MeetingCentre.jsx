@@ -15,6 +15,7 @@ export default function MeetingCentre({ onBack }) {
   const [busy,setBusy]=useState(false);
   const [session,setSession]=useState(null);
   const [connectionState,setConnectionState]=useState("connecting");
+  const [showConnectionAlert,setShowConnectionAlert]=useState(true);
   const [callError,setCallError]=useState("");
   const [form,setForm]=useState({title:"",description:"",meeting_type:"community",modality:"video",access_level:"invitation",starts_at:"",ends_at:""});
   const [filter,setFilter]=useState("all");
@@ -63,7 +64,7 @@ export default function MeetingCentre({ onBack }) {
       const {data,error:tokenError}=await supabase.functions.invoke("meeting-token",{body:{meeting_id:meeting.id}});
       if(tokenError)throw tokenError;
       if(!data?.token||!data?.server_url)throw new Error(data?.error||"The meeting service did not return a connection token.");
-      setCallError("");setConnectionState("connecting");setSession({token:data.token,serverUrl:data.server_url,meeting});
+      setCallError("");setShowConnectionAlert(true);setConnectionState("connecting");setSession({token:data.token,serverUrl:data.server_url,meeting});
     }catch(e){setError(e.message||"Unable to prepare the meeting room.");}
     setBusy(false);
   };
@@ -126,7 +127,7 @@ export default function MeetingCentre({ onBack }) {
   const visible=meetings.filter(m=>filter==="all"||(filter==="upcoming"&&["draft","scheduled"].includes(m.status))||(filter==="live"&&m.status==="live")||(filter==="past"&&["completed","cancelled"].includes(m.status)));
   const stats=[["Total meetings",meetings.length],["Upcoming",meetings.filter(m=>["draft","scheduled"].includes(m.status)).length],["Live now",meetings.filter(m=>m.status==="live").length],["Past records",meetings.filter(m=>["completed","cancelled"].includes(m.status)).length]];
 
-  if(session)return <div className="iy-meeting-call"><div className="iy-call-top"><div><span>LIVE CONFERENCE · {connectionState==="connected"?"CONNECTED":connectionState==="disconnected"?"CONNECTION INTERRUPTED":"CONNECTING"}</span><h2>{session.meeting.title}</h2></div><button onClick={()=>{setSession(null);setCallError("");setConnectionState("connecting");}}>Leave meeting</button></div>{(connectionState!=="connected"||callError)&&<div className="iy-call-connection-alert" role="status"><b>{connectionState==="disconnected"?"Connection interrupted":"Connecting to meeting"}</b><span>{callError||"The meeting interface will remain open while LiveKit attempts to reconnect. Check your network and camera permission if video does not return."}</span><button onClick={()=>{setCallError("");setConnectionState("connecting");}}>Dismiss notice</button></div>}<LiveKitRoom token={session.token} serverUrl={session.serverUrl} connect={true} video={session.meeting.modality!=="voice"} audio={true} onConnected={()=>{setConnectionState("connected");setCallError("");}} onDisconnected={()=>setConnectionState("disconnected")} onError={error=>{setCallError(error?.message||"LiveKit reported a meeting connection error.");setConnectionState("disconnected");}} data-lk-theme="default" className="iy-livekit-room"><VideoConference /></LiveKitRoom></div>;
+  if(session)return <div className="iy-meeting-call"><div className="iy-call-top"><div><span>LIVE CONFERENCE · {connectionState==="connected"?"CONNECTED":connectionState==="disconnected"?"CONNECTION INTERRUPTED":"CONNECTING"}</span><h2>{session.meeting.title}</h2></div><button onClick={()=>{setSession(null);setCallError("");setConnectionState("connecting");}}>Leave meeting</button></div>{showConnectionAlert&&(connectionState!=="connected"||callError)&&<div className="iy-call-connection-alert" role="status"><b>{connectionState==="disconnected"?"Connection interrupted":"Connecting to meeting"}</b><span>{callError||"The meeting interface will remain open while LiveKit attempts to reconnect. If the server reports an invalid token, the LiveKit URL, API key and API secret must all belong to the same LiveKit project."}</span><button onClick={()=>setShowConnectionAlert(false)}>Dismiss notice</button></div>}<LiveKitRoom token={session.token} serverUrl={session.serverUrl} connect={true} video={session.meeting.modality!=="voice"} audio={true} onConnected={()=>{setConnectionState("connected");setCallError("");setShowConnectionAlert(false);}} onDisconnected={()=>{setConnectionState("disconnected");setShowConnectionAlert(true);}} onError={error=>{const detail=error?.message||"LiveKit reported a meeting connection error.";setCallError(/token|unauthori[sz]ed|401/i.test(detail)?detail+" Check that LIVEKIT_URL, LIVEKIT_API_KEY and LIVEKIT_API_SECRET are from the same LiveKit project, then redeploy this Edge Function.":detail);setShowConnectionAlert(true);setConnectionState("disconnected");}} data-lk-theme="default" className="iy-livekit-room"><VideoConference /></LiveKitRoom></div>;
 
   return <div className="iy-meeting-centre">
     <section className="iy-meeting-hero">
