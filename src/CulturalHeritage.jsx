@@ -14,6 +14,11 @@ function IwoImageCollection({limit=6}) {
  return <div className="heritage-image-collection">{iwoImageArchive.slice(0,limit).map(item=><article className="heritage-archive-image" key={item.file}><a href={item.source} target="_blank" rel="noreferrer" className="heritage-archive-photo-link"><img src={"https://commons.wikimedia.org/wiki/Special:FilePath/"+item.file} alt={item.title} loading="lazy"/></a><div><small>{item.category}</small><h3>{item.title}</h3><p>{item.note}</p><a className="heritage-image-credit" href={item.source} target="_blank" rel="noreferrer">Source & image credit: {item.credit} ↗</a></div></article>)}</div>;
 }
 
+function IwoInfrastructureCollection() {
+ const items=iwoImageArchive.filter(item=>item.category.includes("Infrastructure")||item.category.includes("Environment")||item.category.includes("Local landmark"));
+ return <div className="heritage-image-collection">{items.map(item=><article className="heritage-archive-image" key={item.file}><a href={item.source} target="_blank" rel="noreferrer" className="heritage-archive-photo-link"><img src={"https://commons.wikimedia.org/wiki/Special:FilePath/"+item.file} alt={item.title} loading="lazy"/></a><div><small>{item.category}</small><h3>{item.title}</h3><p>{item.note}</p><a className="heritage-image-credit" href={item.source} target="_blank" rel="noreferrer">Source & image credit: {item.credit} ↗</a></div></article>)}</div>;
+}
+
 const pages = [
   ["overview","Heritage Home"],["history","History of Iwo"],["wars","Wars & Migration"],
   ["visionaries","Iwo Visionaries"],["royal","Royal Institution"],["landmarks","Landmarks & Institutions"],
@@ -231,7 +236,9 @@ export default function CulturalHeritage({ onBack }) {
   </section>}
 
   {page==="development"&&<section className="heritage-section">
-   <div className="heritage-section-heading"><div><span className="heritage-centre-kicker">A RECORD OF PROGRESS — AND WHAT REMAINS</span><h2>Iwo today: development and infrastructure</h2><p>We record announcements, projects and residents' priorities with dates and evidence. An award or announcement is never labelled completed without verification.</p></div></div>
+   <div className="heritage-section-heading"><div><span className="heritage-centre-kicker">A RECORD OF PROGRESS — AND WHAT REMAINS</span><h2>Iwo today: development and infrastructure</h2><p>We record announcements, projects and residents' priorities with dates and evidence. An award or announcement is never labelled completed without verification.</p></div>
+   <div className="heritage-image-archive-heading"><span className="heritage-centre-kicker">INFRASTRUCTURE IN PICTURES</span><h3>Roads, bridges, environment and local landmarks</h3></div><IwoInfrastructureCollection/>
+</div>
    <div className="heritage-development-intro"><h3>Development must be measured by what residents can use.</h3><p>Roads matter, but so do clean water, reliable electricity, functioning healthcare, good schools, jobs, drainage, waste management, safe transport and opportunities for young people. This page is a living public-interest tracker, not a government publicity page.</p></div>
    <div className="heritage-topic-grid">{projects.map(project=><article className="heritage-project-card" key={project.name}><small>{project.sector}</small><h3>{project.name}</h3><span className="heritage-project-status">{project.status}</span><p>{project.detail}</p><a href={project.source} target="_blank" rel="noreferrer">Evidence / report ↗</a></article>)}</div>
    <div className="heritage-development-needs"><h3>Development priorities to keep measuring</h3><div>{["Roads, bridges and drainage","Reliable public water and borehole maintenance","Electricity and street lighting","Healthcare access, staffing and medicines","Schools, libraries and skills training","Markets, transport and support for traders","Agriculture, processing and local industry","Youth employment and entrepreneurship","Waste management and environmental protection","Housing, planning and public spaces"].map(item=><span key={item}>{item}</span>)}</div></div>
