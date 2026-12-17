@@ -22,13 +22,14 @@ import EventsCentre from "./EventsCentre.jsx";
 import FaceOfWeek from "./FaceOfWeek.jsx";
 import FaceOfWeekManager from "./FaceOfWeekManager.jsx";
 import IYCONPublicLibrary from "./IYCONPublicLibrary.jsx";
+import IwoAnthem from "./IwoAnthem.jsx";
 import { supabase } from "./auth/AuthContext.jsx";
 import "./auth/auth.css";
 
 const palaceImage = "/images/iwo-palace.svg";
 const commissioningImage = "/images/iycon-development-illustration.svg";
 const primaryLinks = ["Community", "Events", "Projects", "IYCON AI"];
-const secondaryLinks = ["IYCON AI", "Chat Rooms", "Events", "Meeting Register", "Meeting Centre", "Executive Connect", "Executive Headquarters", "Executive Offices", "Member Directory", "My Profile", "My Membership", "Departments", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support", "Heritage Review Desk", "Administration Centre", "Software & Development Office"];
+const secondaryLinks = ["IYCON AI", "Chat Rooms", "Events", "Meeting Register", "Meeting Centre", "Executive Connect", "Executive Headquarters", "Executive Offices", "Member Directory", "My Profile", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support", "Heritage Review Desk", "Administration Centre", "Software & Development Office"];
 
 function Icon({ name, size = 20 }) {
   const paths = {
@@ -98,8 +99,8 @@ function CommunityHome({onNavigate}) {
     <div className="iy-event-highlight-content"><span className="iy-event-highlight-status">{label}</span><h3>{event.title}</h3><p>{event.description||"More information about this community programme will be shared by the organisers."}</p><div className="iy-event-highlight-meta"><b>◷ {eventDate(event.starts_at)}</b>{(event.venue||event.location)&&<small>⌖ {[event.venue,event.location].filter(Boolean).join(" · ")}</small>}</div><button onClick={()=>onNavigate("Events")}>View event details →</button></div>
   </article>;
   return <section className="iy-homepage">
-    <div className="iy-home-hero"><span className="iy-home-kicker">IWO YOUTH COMMUNITY OF NIGERIA</span><h1>One Community.<br/><em>One Vision.</em></h1><p>Welcome to IYCON Digital Headquarters — connect with members, follow our activities, preserve our heritage and build the future of Iwo together.</p><div className="iy-home-actions"><button onClick={()=>onNavigate("Events")}>Explore community events</button><button onClick={()=>onNavigate("Meeting Centre")}>Meeting register</button></div></div>
-    <div className="iy-home-section-head"><div><span>COMMUNITY LIFE</span><h2>What's happening at IYCON</h2><p>Updates, official highlights and shared community moments.</p></div><button onClick={()=>onNavigate("Events")}>All events →</button></div>
+    <div className="iy-home-hero" style={{backgroundImage:"linear-gradient(105deg,rgba(9,34,62,.94),rgba(15,65,105,.78)),url("+palaceImage+")"}}><span className="iy-home-kicker">IWO YOUTH COMMUNITY OF NIGERIA</span><h1>One Community.<br/><em>One Vision.</em></h1><p>Welcome to IYCON Digital Headquarters — connect with members, follow our activities, preserve our heritage and build the future of Iwo together.</p><div className="iy-home-actions"><button onClick={()=>onNavigate("Events")}>Explore community events</button><button onClick={()=>onNavigate("Meeting Centre")}>Meeting register</button></div></div>
+    <article className="iy-anthem-highlight"><div className="iy-anthem-mark">♫</div><div><span>OUR IDENTITY · OUR HERITAGE</span><h2>The Iwo Anthem</h2><p>A dedicated space for the anthem that celebrates our shared identity, history and belonging.</p></div><button onClick={()=>onNavigate("Iwo Anthem")}>Explore anthem page →</button></article><div className="iy-home-section-head"><div><span>COMMUNITY LIFE</span><h2>What's happening at IYCON</h2><p>Updates, official highlights and shared community moments.</p></div><button onClick={()=>onNavigate("Events")}>All events →</button></div>
     <div className="iy-home-grid"><article><b>Upcoming & past events</b><p>Discover programmes, meetings, cultural activities and completed community events.</p><button onClick={()=>onNavigate("Events")}>View events →</button></article><article><b>Community conversations</b><p>Connect with members and participate in community discussions.</p><button onClick={()=>onNavigate("Chat Rooms")}>Open chat rooms →</button></article><article><b>Official meeting register</b><p>Access meeting schedules, approved records, minutes and published highlights.</p><button onClick={()=>onNavigate("Meeting Centre")}>Open register →</button></article></div>
     <div className="iy-home-section-head iy-event-section-heading"><div><span>WHAT'S NEXT IN IYCON</span><h2>Upcoming Events</h2><p>Published programmes and activities coming up in our community.</p></div><button onClick={()=>onNavigate("Events")}>All events →</button></div>
     {upcomingEvents.length?<div className="iy-event-highlight-grid">{upcomingEvents.map(e=>eventCard(e,"UPCOMING"))}</div>:<div className="iy-home-empty">{eventLoadError?"Upcoming events could not be loaded: "+eventLoadError:"No upcoming events have been published yet. Newly published events will appear here automatically."}</div>}
@@ -124,10 +125,11 @@ function App() {
     if (!slug) return "Community";
     const value = decodeURIComponent(slug).replace(/-/g, " ").toLowerCase();
     if (value === "home") return "Community";
-    const routes = ["Community", "Events", "Projects", "IYCON AI", "Chat Rooms", "Meeting Register", "Meeting Centre", "Executive Connect", "Executive Headquarters", "Executive Offices", "Member Directory", "My Profile", "My Membership", "Departments", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support", "Sign In", "Register", "Forgot Password", "Notifications", "Heritage Review Desk", "Administration Centre", "Software & Development Office"];
+    const routes = ["Community", "Events", "Projects", "IYCON AI", "Iwo Anthem", "Chat Rooms", "Meeting Register", "Meeting Centre", "Executive Connect", "Executive Headquarters", "Executive Offices", "Member Directory", "My Profile", "My Membership", "Departments", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support", "Sign In", "Register", "Forgot Password", "Notifications", "Heritage Review Desk", "Administration Centre", "Software & Development Office"];
     return routes.find(item => item.toLowerCase() === value) || "Community";
   };
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [quickMenuOpen, setQuickMenuOpen] = useState(false);
   const [active, setActive] = useState(routeName);
   const [track, setTrack] = useState("Iwo Anthem");
   const [playing, setPlaying] = useState(false);
@@ -224,16 +226,12 @@ function App() {
     </div>;
   }
 
-  const quick = [
-    ["Chat Rooms", "message", "Chat Rooms"], ["Meeting Centre", "calendar", "Meeting Centre"], ["Make Payment", "wallet", "Finance"],
-    ["Submit Project", "folder", "Projects"], ["IYCON Voice", "megaphone", "IYCON Voice"],
-    ["View Documents", "file", "Documents"], ["Our Gallery", "image", "Cultural Heritage"], ["Constitution & Governance", "landmark", "Constitution & Governance"]
-  ];
+  const quick = [["Chat Rooms","message","Chat Rooms"],["Meeting Centre","calendar","Meeting Centre"],["Finance","wallet","Finance"],["Events","calendar","Events"],["Documents","file","Documents"],["Cultural Heritage","image","Cultural Heritage"],["Constitution","landmark","Constitution & Governance"],["IYCON AI","zap","IYCON AI"]];
   return <div className={active === "Chat Rooms" ? "app-shell app-shell-community" : "app-shell"}>
     <header className="utility-header">
       <a className="identity" href="#community" onClick={() => select("Community")}><span className="seal">I</span><span className="identity-text"><strong>IYCON <small>— IWO YOUTH COMMUNITY OF NIGERIA</small></strong><em>ONE COMMUNITY. ONE VISION. ONE ORGANISED FUTURE.</em></span></a>
       <nav className="top-links">{primaryLinks.map((item,index) => <button key={item} className={active === item ? "top-link selected" : "top-link"} onClick={() => select(item)}><span className={`top-link-icon top-icon-${index}`}><Icon name={["users2","calendar","folder","zap"][index]} size={15}/></span>{item}</button>)}</nav>
-      <div className="utility-actions"><label className="search-box"><Icon name="search" size={17}/><input aria-label="Search IYCON" placeholder="Search IYCON..."/></label><button className="header-icon" aria-label="Notifications" onClick={() => select("Notifications")}><Icon name="bell"/><span className="notification-dot"/></button><button className="account-pill" onClick={() => setDrawerOpen(true)}>{memberProfile?.avatar_url ? <img className="account-avatar" src={memberProfile.avatar_url} alt="Profile"/> : <span className="account-avatar">{(memberProfile?.full_name||memberProfile?.display_name||"M").trim().charAt(0).toUpperCase()}</span>}<span><b>{memberProfile?.full_name||memberProfile?.display_name||"My Account"}</b><small>Signed in</small></span><span className="down">⌄</span></button><button className="mobile-menu" onClick={() => setDrawerOpen(true)} aria-label="Open menu"><Icon name="menu"/></button></div>
+      <div className="utility-actions"><label className="search-box"><Icon name="search" size={17}/><input aria-label="Search IYCON" placeholder="Search IYCON..."/></label><div className="iy-header-quick-wrap"><button className={"iy-header-quick-button "+(quickMenuOpen?"active":"")} onClick={()=>setQuickMenuOpen(v=>!v)} aria-expanded={quickMenuOpen}><Icon name="menu" size={16}/><span>Quick access</span><b>⌄</b></button>{quickMenuOpen&&<div className="iy-header-quick-menu"><div className="iy-header-quick-title"><b>Important destinations</b><small>Quick access across IYCON</small></div>{quick.map(([label,icon,destination])=><button key={destination} onClick={()=>{setQuickMenuOpen(false);select(destination);}}><Icon name={icon} size={16}/><span>{label}</span><b>›</b></button>)}</div>}</div><button className="header-icon" aria-label="Notifications" onClick={() => select("Notifications")}><Icon name="bell"/><span className="notification-dot"/></button><button className="account-pill" onClick={() => setDrawerOpen(true)}>{memberProfile?.avatar_url ? <img className="account-avatar" src={memberProfile.avatar_url} alt="Profile"/> : <span className="account-avatar">{(memberProfile?.full_name||memberProfile?.display_name||"M").trim().charAt(0).toUpperCase()}</span>}<span><b>{memberProfile?.full_name||memberProfile?.display_name||"My Account"}</b><small>Signed in</small></span><span className="down">⌄</span></button><button className="mobile-menu" onClick={() => setDrawerOpen(true)} aria-label="Open menu"><Icon name="menu"/></button></div>
     </header>
     {drawerOpen && <button className="drawer-scrim" aria-label="Close menu" onClick={() => setDrawerOpen(false)}/>}
     <aside className={drawerOpen ? "account-drawer open" : "account-drawer"} aria-hidden={!drawerOpen}>
@@ -244,6 +242,7 @@ function App() {
       <div className="drawer-note">SECURE MEMBER SESSION <small>Your account access is protected. Sign out when using a shared device.</small></div>
     </aside>
     {active === "Events" && <main className="dashboard"><EventsCentre onBack={() => select("Community")} /></main>}
+    {active === "Iwo Anthem" && <main className="dashboard"><IwoAnthem onBack={() => select("Community")} /></main>}
     {active === "IYCON AI" && <main className="dashboard iycon-ai-page"><IYCONAI onBack={() => select("Community")} /></main>}
     {active === "Cultural Heritage" && <main className="dashboard heritage-centre-page"><CulturalHeritage onBack={() => select("Community")} /></main>}
     {active === "Heritage Review Desk" && <main className="dashboard heritage-centre-page"><HeritageReviewDesk onBack={() => select("Community")} /></main>}
@@ -264,7 +263,7 @@ function App() {
     {active === "My Profile" && <MemberProfile onBack={() => select("Community")} />}
     {active === "Member Profile" && <PublicProfile userId={profileUserId} onBack={() => select("Member Directory")} />}
     {active === "Documents" && <main className="dashboard member-services-page"><IYCONPublicLibrary onBack={() => select("Community")} /></main>}
-    {["Reports","Settings","Help & Support"].includes(active) && <main className="dashboard member-services-page"><MemberServices page={active} onBack={() => select("Community")} onNavigate={select} /></main>}
+    {["Reports","Settings","Help & Support","IYCON Voice","Design & Graphics"].includes(active) && <main className="dashboard member-services-page"><MemberServices page={active} onBack={() => select("Community")} onNavigate={select} /></main>}
     {active !== "Community" && active !== "Chat Rooms" && <footer className="dashboard-footer"><span className="footer-brand"><span className="footer-brand-icon"><Icon name="landmark" size={18}/></span><span>© {new Date().getFullYear()} Iwo Youth Community of Nigeria (IYCON)</span></span><span className="footer-motto">One Community. One Vision. One Organised Future.</span><button className="footer-help-button" onClick={() => select("Help & Support")}><span className="footer-help-icon"><Icon name="message" size={15}/></span>Help &amp; Support</button></footer>}
     {active !== "Community" && active !== "Chat Rooms" && <nav className="mobile-bottom-nav">{[["Community","users2"],["Events","calendar"],["Projects","folder"]].map(([label,icon],index)=><button key={label} onClick={()=>select(label)} className={active===label?"current":""}><span className={`mobile-nav-icon mobile-nav-icon-${index}`}><Icon name={icon} size={18}/></span>{label}</button>)}<button onClick={()=>setDrawerOpen(true)}><span className="mobile-nav-icon mobile-nav-icon-menu"><Icon name="menu" size={18}/></span>Menu</button></nav>}
   </div>;
