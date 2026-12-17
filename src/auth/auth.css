@@ -13,3 +13,9 @@
 .iy-avatar-editor{display:flex;align-items:center;gap:13px;flex-wrap:wrap;padding:14px;border:1px solid #e3ebf6;border-radius:13px;background:#f8faff}.iy-avatar-editor img,.iy-avatar-editor span{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#dce8f8}.iy-avatar-editor span{display:grid;place-items:center;color:#fff;font:900 24px Manrope;background:linear-gradient(135deg,#123f82,#4b8ee0)}.iy-avatar-editor label{display:grid;gap:6px!important}.iy-avatar-editor input{font-size:10px!important;padding:7px!important}.iy-avatar-editor small{font-size:9px;color:#6c7f9d}
 
 .iy-member-avatar{object-fit:cover;flex:0 0 42px}.iy-member-card img.iy-member-avatar{display:block;border-radius:13px}
+
+
+/* Member profile photo in the signed-in public profile */
+.iy-public-profile-photo{display:flex;justify-content:center;margin:8px auto 18px}
+.iy-public-profile-photo>img{width:148px;height:148px;max-width:42vw;object-fit:cover;border-radius:50%;border:5px solid #fff;box-shadow:0 5px 22px #173b5c22;background:#edf3f8}
+.iy-public-profile-photo .iy-member-avatar{margin:0}
