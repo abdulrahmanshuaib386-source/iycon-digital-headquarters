@@ -247,10 +247,7 @@ export async function createOfficeMeeting({ office, user, meeting }) {
       throw new Error("Conference room created, but office invitations could not be registered: " + inviteError.message);
     }
 
-    const { error: linkError } = await db.from("office_meetings")
-      .update({ central_meeting_id: central.id, meeting_link: null })
-      .eq("id", officeRecord.id);
-    if (linkError) throw new Error("Meeting was created but its central link could not be saved: " + linkError.message);
+    // The database trigger writes the reciprocal central_meeting_id link.
     officeRecord.central_meeting_id = central.id;
     officeRecord.meeting_link = null;
   }
