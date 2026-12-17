@@ -28,6 +28,9 @@ Deno.serve(async (req) => {
     return json({ error: "LiveKit is not configured by the platform administrator yet." }, 503);
   }
 
+  const serverUrl = livekitUrl.trim().replace(/^https:/i, "wss:").replace(/^http:/i, "ws:");
+  if (!/^wss?:\\/\\//i.test(serverUrl)) return json({ error: "LiveKit URL must be a valid ws:// or wss:// server address." }, 503);
+
   const userClient = createClient(supabaseUrl, anonKey, {
     global: { headers: { Authorization: `Bearer ${jwt}` } },
     auth: { persistSession: false },
@@ -83,5 +86,5 @@ Deno.serve(async (req) => {
     roomAdmin: isHost,
   });
   const jwtToken = await token.toJwt();
-  return json({ token: jwtToken, server_url: livekitUrl, room_name: roomName });
+  return json({ token: jwtToken, server_url: serverUrl, room_name: roomName });
 });
