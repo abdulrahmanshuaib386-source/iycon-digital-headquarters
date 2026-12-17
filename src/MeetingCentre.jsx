@@ -21,8 +21,8 @@ function MeetingRoomExperience({meeting,connectionState,callError,showConnection
   useEffect(()=>{const id=setInterval(()=>setElapsed(v=>v+1),1000);return()=>clearInterval(id);},[]);
   const clock=(Math.floor(elapsed/60)).toString().padStart(2,"0")+":"+(elapsed%60).toString().padStart(2,"0");
   const voice=meeting.modality==="voice";
-  const screenTracks=tracks.filter(t=>t.source===Track.Source.ScreenShare);
-  const cameraTracks=tracks.filter(t=>t.source===Track.Source.Camera);
+  const screenTracks=tracks.filter(t=>t.source===Track.Source.ScreenShare&&t.publication?.track);
+  const cameraTracks=tracks.filter(t=>t.source===Track.Source.Camera&&t.publication?.track);
   const toggleMic=()=>localParticipant.setMicrophoneEnabled(!isMicrophoneEnabled);
   const toggleCamera=()=>localParticipant.setCameraEnabled(!isCameraEnabled);
   const toggleShare=async()=>{try{await localParticipant.setScreenShareEnabled(!isScreenShareEnabled);}catch(e){setReaction("Screen sharing was not started. Check browser permission.");}};
