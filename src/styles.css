@@ -320,3 +320,19 @@ img.account-avatar.big{width:48px;height:48px;border-radius:50%;object-fit:cover
 /* Facebook-style IYCON app launcher in the global header */
 .iy-header-quick-button.iy-header-icon-only{width:44px;height:44px;border:1px solid #c9d9e9;border-radius:13px;background:linear-gradient(145deg,#f7fbff,#e8f1fb);color:#174f87;box-shadow:0 3px 10px rgba(24,73,119,.10);transition:transform .18s ease,background .18s ease,box-shadow .18s ease}.iy-header-quick-button.iy-header-icon-only svg{width:22px;height:22px;stroke-width:2}.iy-header-quick-button.iy-header-icon-only:hover,.iy-header-quick-button.iy-header-icon-only.active{background:#dcecff;border-color:#8fb6dc;box-shadow:0 5px 15px rgba(24,73,119,.18);transform:translateY(-1px)}
 @media(max-width:760px){.iy-header-quick-button.iy-header-icon-only{width:42px;height:42px;border-radius:12px}}
+
+
+/* Header icon navigation: persistent, prominent shortcuts inspired by the supplied layout. */
+.utility-header{gap:clamp(10px,2vw,26px)}
+.top-links.iy-header-icon-nav{display:flex;align-items:center;justify-content:center;gap:5px;margin-left:auto;margin-right:auto;min-width:0;max-width:min(48vw,660px);overflow-x:auto;scrollbar-width:none}
+.top-links.iy-header-icon-nav::-webkit-scrollbar{display:none}
+.iy-header-icon-link{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:58px;padding:8px 9px;border-radius:12px;line-height:1.1;white-space:nowrap}
+.iy-header-icon-link:after{display:none}
+.iy-header-nav-icon{width:30px;height:28px;display:grid;place-items:center;border-radius:9px;color:#60748d;transition:background .18s ease,color .18s ease,transform .18s ease}
+.iy-header-nav-label{font-size:9px;font-weight:800;color:#718198;letter-spacing:.05px}
+.iy-header-icon-link:hover .iy-header-nav-icon{background:#edf4fc;color:#1e5fa8;transform:translateY(-1px)}
+.iy-header-icon-link.selected{background:#edf4fc}
+.iy-header-icon-link.selected .iy-header-nav-icon{background:#1e5fa8;color:#fff;box-shadow:0 4px 12px #1e5fa833}
+.iy-header-icon-link.selected .iy-header-nav-label{color:#174b82}
+@media(max-width:1100px){.utility-header{gap:10px}.top-links.iy-header-icon-nav{max-width:48vw}.iy-header-icon-link{min-width:48px;padding:7px 6px}.iy-header-nav-label{font-size:8px}}
+@media(max-width:760px){.top-links.iy-header-icon-nav{display:flex;order:3;position:absolute;left:0;right:0;top:100%;width:100%;max-width:none;margin:0;padding:6px 10px;background:#fff;border-bottom:1px solid #e7edf4;justify-content:flex-start;gap:8px}.utility-header{position:sticky;top:0;z-index:40}.app-shell{padding-top:44px}.iy-header-icon-link{min-width:58px;padding:5px 7px}.iy-header-nav-icon{width:28px;height:25px}.iy-header-nav-label{font-size:8px}}
