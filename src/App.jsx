@@ -20,6 +20,7 @@ import MemberServices from "./MemberServices.jsx";
 import IYCONAI from "./IYCONAI.jsx";
 import EventsCentre from "./EventsCentre.jsx";
 import FaceOfWeek from "./FaceOfWeek.jsx";
+import FaceOfWeekManager from "./FaceOfWeekManager.jsx";
 import IYCONPublicLibrary from "./IYCONPublicLibrary.jsx";
 import { supabase } from "./auth/AuthContext.jsx";
 import "./auth/auth.css";
