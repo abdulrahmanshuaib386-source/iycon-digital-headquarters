@@ -47,9 +47,27 @@ export default function IYCONAI({ onBack }) {
       if(!answer)throw new Error(data?.error||"The assistant returned an empty response.");
       setMessages(current=>[...current,{id:Date.now()+1,role:"assistant",content:String(answer)}]);
     }catch(err){
-      setError(err?.message?.includes("Failed to send")||err?.message?.includes("Function")
-        ?"The secure IYCON AI service is temporarily unavailable. Please try again shortly."
-        :(err?.message||"Unable to reach the assistant. Please try again."));
+      // Supabase FunctionsHttpError carries the Edge Function response in context.
+      // Read that response so members see the real configuration/provider error.
+      let detail = "";
+      try {
+        const response = err?.context;
+        if (response && typeof response.clone === "function") {
+          const payload = await response.clone().json();
+          detail = payload?.error || payload?.message || payload?.detail || "";
+        }
+      } catch {}
+      const raw = String(detail || err?.message || "");
+      const friendly = raw.includes("GEMINI_API_KEY") || raw.includes("AI_API_KEY")
+        ? "IYCON AI is not connected to its AI provider yet. The platform administrator needs to configure the provider secret in Supabase."
+        : raw.includes("401") || raw.toLowerCase().includes("invalid api key") || raw.toLowerCase().includes("api key not valid")
+          ? "IYCON AI's provider rejected its API key. The platform administrator needs to check the Gemini API key in Supabase."
+          : raw.includes("429") || raw.toLowerCase().includes("quota") || raw.toLowerCase().includes("rate")
+            ? "IYCON AI has reached the provider's usage limit. Please try again later."
+            : raw.includes("404") && raw.toLowerCase().includes("model")
+              ? "IYCON AI's configured model is unavailable. The platform administrator needs to check the model setting."
+              : raw || "Unable to reach IYCON AI. Please try again.";
+      setError(friendly);
     }finally{setBusy(false);}
   }
 
