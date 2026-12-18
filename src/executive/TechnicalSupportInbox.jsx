@@ -2,7 +2,7 @@ import {useCallback,useEffect,useState} from "react";
 import {supabase} from "../auth/AuthContext.jsx";
 export default function TechnicalSupportInbox({userId}){
  const [rows,setRows]=useState([]),[loading,setLoading]=useState(true),[busy,setBusy]=useState(""),[notice,setNotice]=useState(""),[replies,setReplies]=useState({}),[drafts,setDrafts]=useState({});
- const load=useCallback(async()=>{setLoading(true);const {data,error}=await supabase.from("iycon_support_requests").select("id,user_id,subject,category,message,status,priority,created_at").ilike("category","Technical issue").order("created_at",{ascending:false}).limit(100);if(error)setNotice(error.message);else setRows(data||[]);setLoading(false);},[]);
+ const load=useCallback(async()=>{setLoading(true);const {data,error}=await supabase.from("iycon_support_requests").select("id,user_id,subject,category,message,status,priority,assigned_to,created_at").ilike("category","Technical issue").order("created_at",{ascending:false}).limit(100);if(error)setNotice(error.message);else setRows(data||[]);setLoading(false);},[]);
  useEffect(()=>{load();},[load]);
  const status=async(row,value)=>{setBusy(row.id);const {error}=await supabase.from("iycon_support_requests").update({status:value,assigned_to:userId}).eq("id",row.id);setNotice(error?error.message:"Ticket status updated.");if(!error)await load();setBusy("");};
  const openReplies=async id=>{const {data,error}=await supabase.from("iycon_support_replies").select("id,sender_id,message,is_staff_reply,created_at").eq("request_id",id).order("created_at");if(error)setNotice(error.message);else setReplies(v=>({...v,[id]:data||[]}));};
