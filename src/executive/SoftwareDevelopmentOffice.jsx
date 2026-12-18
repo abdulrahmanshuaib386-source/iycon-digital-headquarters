@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../auth/AuthContext.jsx";
 import "./software-office.css";
+import TechnicalSupportInbox from "./TechnicalSupportInbox.jsx";
+import SoftwareSystemHealth from "./SoftwareSystemHealth.jsx";
 
 const areas = [
   ["Command Overview","⌂","Office mandate, service status and current priorities","overview"],
+  ["System Health","◉","Live checks for authentication, database and support workload","health"],
   ["Platform Engineering","⌘","Product releases, features, bug triage and technical roadmap","engineering"],
   ["Infrastructure & Integrations","◇","Supabase, hosting, LiveKit and connected services","infrastructure"],
   ["Security & Access","◈","Role boundaries, RLS reviews and security incidents","security"],
-  ["Support & Incidents","⚑","Technical requests, incidents and resolution notes","support"],
+  ["Technical Support Inbox","⚑","Member-reported technical issues and resolution conversations","support"],
   ["Change Register","↗","Deployment notes, version history and approvals","change"]
 ];
 const emptyForm = { title:"", description:"", status:"open", priority:"normal", reference_url:"", due_date:"" };
@@ -95,21 +98,23 @@ export default function SoftwareDevelopmentOffice({ onBack }) {
   const selected=areas.find(a=>a[3]===tab)||areas[0];
   return <section className="iy-sdo">
     <button className="iy-sdo-back" onClick={onBack}>← IYCON Headquarters</button>
-    <header className="iy-sdo-hero"><div><span className="iy-sdo-kicker">IYCON • DIGITAL OPERATIONS DIVISION</span><h1>Software &amp; Development <em>Office</em></h1><p>Engineering the digital infrastructure, safeguarding platform integrity and turning institutional needs into reliable technology.</p><div className="iy-sdo-person"><span>AS</span><div><b>AbdulRahman Shuaib</b><small>Software &amp; Development Officer · Private office</small></div></div></div><div className="iy-sdo-seal">IYCON<small>TECHNOLOGY<br/>OFFICE</small></div></header>
+    <header className="iy-sdo-hero"><div><span className="iy-sdo-kicker">IYCON • DIGITAL OPERATIONS DIVISION</span><h1>Software &amp; Development <em>Office</em></h1><p>Engineering the digital infrastructure, safeguarding platform integrity and turning institutional needs into reliable technology.</p><div className="iy-sdo-person"><span>{(user?.user_metadata?.full_name||user?.email||"SD").split(/\\s+/).map(x=>x[0]).slice(0,2).join("").toUpperCase()}</span><div><b>{user?.user_metadata?.full_name||user?.email||"Software Officer"}</b><small>Software &amp; Development Officer · Private office</small></div></div></div><div className="iy-sdo-seal">IYCON<small>TECHNOLOGY<br/>OFFICE</small></div></header>
     <div className="iy-sdo-banner"><b>Technical authority is not constitutional authority.</b><span>This office manages software and technical operations. It does not automatically grant access to confidential finance, private executive correspondence or appointment decisions.</span></div>
     <div className="iy-sdo-layout">
       <nav className="iy-sdo-nav" aria-label="Software office sections">{areas.map(([name,icon,desc,key])=><button type="button" className={tab===key?"active":""} key={key} onClick={()=>{setTab(key);setShowForm(false);setNotice("");}}><i>{icon}</i><span><b>{name}</b><small>{desc}</small></span>›</button>)}</nav>
       <main className="iy-sdo-main">
         <span className="iy-sdo-kicker">OFFICIAL OFFICE WORKSPACE</span><h2>{selected[0]}</h2><p>{selected[2]}</p>
+        {tab==="health"&&<SoftwareSystemHealth userId={user?.id}/>}
+        {tab==="support"&&<TechnicalSupportInbox userId={user?.id}/>}
         {tab==="overview"?<>
           <div className="iy-sdo-cards">
-            <article><small>OFFICEHOLDER</small><b>AbdulRahman Shuaib</b><span>Software &amp; Development Officer</span></article>
+            <article><small>OFFICEHOLDER</small><b>{user?.user_metadata?.full_name||user?.email||"Software Officer"}</b><span>Software &amp; Development Officer</span></article>
             <article><small>PRIMARY MANDATE</small><b>Digital Headquarters</b><span>Platform development &amp; reliability</span></article>
             <article><small>SECURITY STANDARD</small><b>Least privilege</b><span>Access granted by role, not by convenience</span></article>
             <article><small>OPERATING PRINCIPLE</small><b>Document every change</b><span>Technical decisions should be traceable</span></article>
           </div>
           <div className="iy-sdo-overview-actions"><h3>Office workspaces</h3><p>Choose a workspace from the left to create, review and update its operational records.</p>{areas.slice(1).map(a=><button key={a[3]} onClick={()=>setTab(a[3])}>{a[0]} <span>Open workspace →</span></button>)}</div>
-        </>:<>
+        </>:!["health","support"].includes(tab)&&<>
           <div className="iy-sdo-record-toolbar"><div className="iy-sdo-record-stats"><span><b>{records.length}</b> total</span><span><b>{counts.open}</b> open</span><span><b>{counts.progress}</b> in progress</span><span><b>{counts.resolved}</b> resolved</span></div><button className="iy-sdo-primary" onClick={startNew}>＋ New record</button></div>
           {notice&&<div className="iy-sdo-notice" role="status">{notice}</div>}
           {showForm&&<form className="iy-sdo-record-form" onSubmit={saveRecord}>
