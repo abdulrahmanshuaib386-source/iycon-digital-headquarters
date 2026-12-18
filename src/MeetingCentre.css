@@ -103,3 +103,8 @@ body.iylys-call-expanded .iy-livekit-room:has(.iylys-room){inset:0!important;wid
 .iy-meeting-global-host:empty{display:none!important}
 
 .iylys-pip{touch-action:none;user-select:none}
+
+/* Always-visible meeting exit control */
+.iylys-exit-button{min-height:38px;padding:0 14px;border:1px solid #ef6473;border-radius:9px;background:#a92e3d;color:#fff;font:800 10px "DM Sans",sans-serif;white-space:nowrap;box-shadow:0 4px 14px #0003}
+.iylys-exit-button:active{transform:translateY(1px);background:#8f2635}
+@media(max-width:760px){.iylys-window-actions{width:100%;justify-content:flex-end}.iylys-exit-button{min-height:36px;padding:0 12px;font-size:9px}}
