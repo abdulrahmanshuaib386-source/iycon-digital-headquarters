@@ -119,7 +119,7 @@ Deno.serve(async (req) => {
       return json({ error: "Conversation not found or access denied." }, 404);
     }
   } else {
-    const title = message.replace(/\\s+/g, " ").slice(0, 72) || "New conversation";
+    const title = message.replace(/\s+/g, " ").slice(0, 72) || "New conversation";
     const { data: created, error: createError } = await admin
       .from("iycon_ai_conversations")
       .insert({ user_id: user.id, agent_id: agent.id, title })
