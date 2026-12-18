@@ -8,6 +8,7 @@ export default function AppointmentManagementCentre({ offices }) {
   const [history,setHistory] = useState([]);
   const [form,setForm] = useState(emptyForm);
   const [notes,setNotes] = useState({});
+  const [tenures,setTenures] = useState({});
   const [filter,setFilter] = useState("all");
   const [loading,setLoading] = useState(true);
   const [saving,setSaving] = useState(false);
@@ -57,11 +58,21 @@ export default function AppointmentManagementCentre({ offices }) {
     setSaving(true); setError(""); setNotice("");
     try {
       const decisionNote = (notes[row.id] || "").trim() || null;
-      const result = await supabase.rpc("iycon_decide_appointment", {
-        p_appointment_id: row.id,
-        p_decision: status,
-        p_note: decisionNote
-      });
+      const tenure = tenures[row.id] || {};
+      const result = status === "confirmed"
+        ? await supabase.rpc("iycon_decide_appointment_with_tenure", {
+            p_appointment_id: row.id,
+            p_decision: status,
+            p_note: decisionNote,
+            p_tenure_label: (tenure.label || "").trim() || null,
+            p_starts_at: tenure.starts_at || null,
+            p_ends_at: tenure.ends_at || null
+          })
+        : await supabase.rpc("iycon_decide_appointment", {
+            p_appointment_id: row.id,
+            p_decision: status,
+            p_note: decisionNote
+          });
       if (result.error) throw result.error;
       if (result.data?.success === false) {
         throw new Error(result.data.message || result.data.error || "The database did not accept this appointment decision.");
@@ -122,7 +133,15 @@ export default function AppointmentManagementCentre({ offices }) {
           <h5>{row.appointee_name || "Unnamed appointee"}</h5><small>{row.appointee_email} · {row.appointment_reference || "No reference"}</small>
           <p>Tenure: {row.tenure_label || "Not specified"} {row.starts_at ? "· "+new Date(row.starts_at).toLocaleDateString() : ""} {row.ends_at ? "– "+new Date(row.ends_at).toLocaleDateString() : ""}</p>
           {row.decision_note && <blockquote>{row.decision_note}</blockquote>}
-          {row.appointment_status==="pending" && <div className="iy-appointment-decision"><input value={notes[row.id] ?? ""} onChange={e=>setNotes(v=>({...v,[row.id]:e.target.value}))} placeholder="Decision note / reason"/><button disabled={saving} onClick={()=>decide(row,"confirmed")}>Confirm</button><button disabled={saving} className="reject" onClick={()=>decide(row,"rejected")}>Decline</button></div>}
+          {row.appointment_status==="pending" && <div className="iy-appointment-decision">
+            <strong>Set tenure before confirmation</strong>
+            <input value={tenures[row.id]?.label ?? row.tenure_label ?? ""} onChange={e=>setTenures(v=>({...v,[row.id]:{...v[row.id],label:e.target.value}}))} placeholder="Tenure label e.g. 2026–2028"/>
+            <label>Tenure begins<input type="date" value={tenures[row.id]?.starts_at ?? (row.starts_at ? String(row.starts_at).slice(0,10) : "")} onChange={e=>setTenures(v=>({...v,[row.id]:{...v[row.id],starts_at:e.target.value}}))}/></label>
+            <label>Tenure ends<input type="date" value={tenures[row.id]?.ends_at ?? (row.ends_at ? String(row.ends_at).slice(0,10) : "")} onChange={e=>setTenures(v=>({...v,[row.id]:{...v[row.id],ends_at:e.target.value}}))}/></label>
+            <input value={notes[row.id] ?? ""} onChange={e=>setNotes(v=>({...v,[row.id]:e.target.value}))} placeholder="Decision note / reason"/>
+            <button disabled={saving || !(tenures[row.id]?.starts_at || row.starts_at) || !(tenures[row.id]?.ends_at || row.ends_at)} onClick={()=>decide(row,"confirmed")}>Confirm appointment</button>
+            <button disabled={saving} className="reject" onClick={()=>decide(row,"rejected")}>Decline</button>
+          </div>}
         </article>)}
       </div>
     </div>
