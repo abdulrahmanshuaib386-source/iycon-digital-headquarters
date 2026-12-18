@@ -18,8 +18,13 @@ export default function AdministrationCentre({onBack}) {
    const boot=await supabase.rpc("iycon_bootstrap_initial_admin");
    if(boot.error) console.warn("Initial admin bootstrap:",boot.error.message);
   }
-  const check=await supabase.rpc("has_platform_role",{required_role:"super_admin"});
-  if(check.error||!check.data){setAllowed(false);setLoading(false);setNotice("This page is restricted to the IYCON Super Administrator account.");return;}
+  const [superAdminCheck,presidentCheck]=await Promise.all([
+   supabase.rpc("has_platform_role",{required_role:"super_admin"}),
+   supabase.rpc("has_platform_role",{required_role:"president"})
+  ]);
+  if((superAdminCheck.error||!superAdminCheck.data)&&(presidentCheck.error||!presidentCheck.data)){
+   setAllowed(false);setLoading(false);setNotice("This page is restricted to the IYCON President and Super Administrator.");return;
+  }
   setAllowed(true);
   const [a,l,s]=await Promise.all([
    supabase.from("executive_appointment_records").select("*").order("created_at",{ascending:false}),
@@ -66,7 +71,7 @@ export default function AdministrationCentre({onBack}) {
  const pending=appointments.filter(x=>x.appointment_status==="pending"),confirmed=appointments.filter(x=>x.appointment_status==="confirmed");
  return <section className="iy-admin-shell">
   <button className="iy-admin-back" onClick={onBack}>← IYCON Headquarters</button>
-  <header className="iy-admin-hero"><div><span className="iy-admin-kicker">IYCON • INSTITUTIONAL COMMAND</span><h1>Administration <em>Centre</em></h1><p>Governance, appointments, platform authority and institutional accountability — in one secure command space.</p><div className="iy-admin-seal-line"><span>✦</span> FOUNDING SUPER ADMINISTRATOR CONSOLE <span>✦</span></div></div><div className="iy-admin-crest">IYCON<small>ADMINISTRATION<br/>& GOVERNANCE</small></div></header>
+  <header className="iy-admin-hero"><div><span className="iy-admin-kicker">IYCON • INSTITUTIONAL COMMAND</span><h1>Administration <em>Centre</em></h1><p>Governance, appointments, platform authority and institutional accountability — in one secure command space.</p><div className="iy-admin-seal-line"><span>✦</span> PRESIDENT & SUPER ADMINISTRATOR CONSOLE <span>✦</span></div></div><div className="iy-admin-crest">IYCON<small>ADMINISTRATION<br/>& GOVERNANCE</small></div></header>
   <nav className="iy-admin-tabs">{[["overview","Overview"],["appointments","Appointments"],["admins","Administrator Access"],["support","Support Inbox"],["audit","Audit Trail"]].map(([id,label])=><button key={id} className={tab===id?"active":""} onClick={()=>setTab(id)}>{label}</button>)}</nav>
   {notice&&<div className="iy-admin-notice">{notice}</div>}
   {tab==="overview"&&<><div className="iy-admin-stats"><article><small>CONFIRMED OFFICEHOLDERS</small><b>{confirmed.length}</b><span>Active appointments</span></article><article><small>PENDING APPOINTMENTS</small><b>{pending.length}</b><span>Awaiting your decision</span></article><article><small>REGISTERED APPOINTMENTS</small><b>{appointments.length}</b><span>All appointment records</span></article><article><small>AUDIT EVENTS</small><b>{audit.length}</b><span>Latest 40 events</span></article></div><div className="iy-admin-columns"><article className="iy-admin-panel"><span className="iy-admin-kicker">EXECUTIVE GOVERNANCE</span><h2>Appointment control</h2><p>Create a formal appointment request, then confirm or reject it. A pending request never grants office access.</p><button className="iy-admin-primary" onClick={()=>setTab("appointments")}>Manage appointments →</button></article><article className="iy-admin-panel"><span className="iy-admin-kicker">INSTITUTIONAL SECURITY</span><h2>Authority with accountability</h2><p>Super Administrator access is separate from technical office duties. Finance, audit and private correspondence remain subject to their own permissions.</p><button className="iy-admin-secondary" onClick={()=>setTab("audit")}>Review audit trail →</button></article></div></>}
