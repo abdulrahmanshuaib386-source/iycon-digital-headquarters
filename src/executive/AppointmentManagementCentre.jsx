@@ -9,6 +9,7 @@ export default function AppointmentManagementCentre({ offices }) {
   const [form,setForm] = useState(emptyForm);
   const [notes,setNotes] = useState({});
   const [tenures,setTenures] = useState({});
+  const [tenureEditor,setTenureEditor] = useState({});
   const [filter,setFilter] = useState("all");
   const [loading,setLoading] = useState(true);
   const [saving,setSaving] = useState(false);
@@ -134,10 +135,16 @@ export default function AppointmentManagementCentre({ offices }) {
           <p>Tenure: {row.tenure_label || "Not specified"} {row.starts_at ? "· "+new Date(row.starts_at).toLocaleDateString() : ""} {row.ends_at ? "– "+new Date(row.ends_at).toLocaleDateString() : ""}</p>
           {row.decision_note && <blockquote>{row.decision_note}</blockquote>}
           {row.appointment_status==="pending" && <div className="iy-appointment-decision">
-            <strong>Set tenure before confirmation</strong>
-            <input value={tenures[row.id]?.label ?? row.tenure_label ?? ""} onChange={e=>setTenures(v=>({...v,[row.id]:{...v[row.id],label:e.target.value}}))} placeholder="Tenure label e.g. 2026–2028"/>
-            <label>Tenure begins<input type="date" value={tenures[row.id]?.starts_at ?? (row.starts_at ? String(row.starts_at).slice(0,10) : "")} onChange={e=>setTenures(v=>({...v,[row.id]:{...v[row.id],starts_at:e.target.value}}))}/></label>
-            <label>Tenure ends<input type="date" value={tenures[row.id]?.ends_at ?? (row.ends_at ? String(row.ends_at).slice(0,10) : "")} onChange={e=>setTenures(v=>({...v,[row.id]:{...v[row.id],ends_at:e.target.value}}))}/></label>
+            <button type="button" className="iy-tenure-toggle" onClick={()=>setTenureEditor(v=>({...v,[row.id]:!v[row.id]}))}>
+              {tenureEditor[row.id] ? "− Hide tenure specification" : "＋ Specify appointment tenure"}
+            </button>
+            {tenureEditor[row.id] && <div className="iy-tenure-editor">
+              <strong>Appointment tenure specification</strong>
+              <p>Set the official service period before confirming this appointment.</p>
+              <input value={tenures[row.id]?.label ?? row.tenure_label ?? ""} onChange={e=>setTenures(v=>({...v,[row.id]:{...v[row.id],label:e.target.value}}))} placeholder="Tenure label e.g. 2026–2028"/>
+              <label>Tenure begins<input type="date" value={tenures[row.id]?.starts_at ?? (row.starts_at ? String(row.starts_at).slice(0,10) : "")} onChange={e=>setTenures(v=>({...v,[row.id]:{...v[row.id],starts_at:e.target.value}}))}/></label>
+              <label>Tenure ends<input type="date" value={tenures[row.id]?.ends_at ?? (row.ends_at ? String(row.ends_at).slice(0,10) : "")} onChange={e=>setTenures(v=>({...v,[row.id]:{...v[row.id],ends_at:e.target.value}}))}/></label>
+            </div>}
             <input value={notes[row.id] ?? ""} onChange={e=>setNotes(v=>({...v,[row.id]:e.target.value}))} placeholder="Decision note / reason"/>
             <button disabled={saving || !(tenures[row.id]?.starts_at || row.starts_at) || !(tenures[row.id]?.ends_at || row.ends_at)} onClick={()=>decide(row,"confirmed")}>Confirm appointment</button>
             <button disabled={saving} className="reject" onClick={()=>decide(row,"rejected")}>Decline</button>
