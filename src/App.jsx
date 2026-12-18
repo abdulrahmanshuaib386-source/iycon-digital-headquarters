@@ -158,11 +158,12 @@ function App() {
       const currentSession = data?.session || null;
       setSession(currentSession);
       if (currentSession?.user?.id) {
-        const [{data:profile},{data:role}] = await Promise.all([
+        const [{data:profile},{data:role},{data:adminRole}] = await Promise.all([
           supabase.from("profiles").select("full_name,display_name,avatar_url").eq("id",currentSession.user.id).maybeSingle(),
-          supabase.rpc("has_platform_role",{required_role:"software_development_officer"})
+          supabase.rpc("has_platform_role",{required_role:"software_development_officer"}),
+          supabase.rpc("has_platform_role",{required_role:"super_admin"})
         ]);
-        if (mounted) { setMemberProfile(profile || null); setIsSoftwareOfficer(role === true); }
+        if (mounted) { setMemberProfile(profile || null); setIsSoftwareOfficer(role === true || adminRole === true); }
       }
       setActive(currentSession ? routeName() : "Sign In");
       setAuthReady(true);
@@ -174,7 +175,7 @@ function App() {
         Promise.all([
           supabase.from("profiles").select("full_name,display_name,avatar_url").eq("id",nextSession.user.id).maybeSingle(),
           supabase.rpc("has_platform_role",{required_role:"software_development_officer"})
-        ]).then(([p,r])=>{if(mounted){setMemberProfile(p.data||null);setIsSoftwareOfficer(r.data===true);}});
+        ]).then(([p,r,ar])=>{if(mounted){setMemberProfile(p.data||null);setIsSoftwareOfficer(r.data===true||ar.data===true);}});
       } else { setMemberProfile(null); setIsSoftwareOfficer(false); }
       if (!nextSession) {
         setActive("Sign In");
