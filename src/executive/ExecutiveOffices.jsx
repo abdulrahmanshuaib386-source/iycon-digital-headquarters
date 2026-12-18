@@ -73,7 +73,7 @@ function ExecutiveIntelligenceCentre({ offices, intelligence, loading, onRefresh
   };
   return <section className="iy-executive-intelligence">
     <div className="iy-executive-intelligence-head">
-      <div><span className="iy-office-eyebrow">SUPER ADMIN • ORGANISATION-WIDE OVERSIGHT</span><h3>Executive Intelligence Centre</h3><p>Consolidated operational indicators across accessible executive offices.</p></div>
+      <div><span className="iy-office-eyebrow">PRESIDENT & SUPER ADMIN • ORGANISATION-WIDE OVERSIGHT</span><h3>Executive Intelligence Centre</h3><p>Consolidated operational indicators across accessible executive offices.</p></div>
       <div><button type="button" onClick={onRefresh} disabled={loading}>↻ {loading?"Updating…":"Refresh intelligence"}</button><button type="button" onClick={exportOrganisationReport} disabled={!rows.length}>↓ Export organisation report</button></div>
     </div>
     {loading && !rows.length ? <div className="iy-office-no-records">Collecting office performance records…</div> : <>
@@ -88,7 +88,7 @@ function ExecutiveIntelligenceCentre({ offices, intelligence, loading, onRefresh
       <div className="iy-executive-intelligence-table-wrap"><table className="iy-executive-intelligence-table"><thead><tr><th>Executive office</th><th>Tasks</th><th>Completed</th><th>Progress</th><th>Overdue</th><th>Meetings</th><th>Pending mail</th></tr></thead><tbody>
         {rows.map(r=><tr key={r.office.id}><td><b>{r.office.office_name}</b>{r.warnings.length>0&&<small>Some records unavailable</small>}</td><td>{r.tasks}</td><td>{r.completed}</td><td><span className="iy-executive-progress-label">{r.completion}%</span><div className="iy-executive-mini-progress"><span style={{width:r.completion+"%"}}/></div></td><td>{r.overdue}</td><td>{r.upcoming}</td><td>{r.pending}</td></tr>)}
       </tbody></table></div>
-      <p className="iy-executive-intelligence-note">These are operational counts derived from database records visible to Super Admin. They are not an automatic judgement or ranking of individual officers. A zero may mean no record has been entered yet.</p>
+      <p className="iy-executive-intelligence-note">These are operational counts derived from database records visible to authorised executive oversight. They are not an automatic judgement or ranking of individual officers. A zero may mean no record has been entered yet.</p>
     </>}
   </section>;
 }
@@ -155,7 +155,7 @@ function OfficePerformanceDashboard({ records, office }) {
 }
 
 export default function ExecutiveOffices({ onBack }) {
-  const [repository,setRepository] = useState({ user:null, superAdmin:false, offices:[], memberships:[], appointments:[] });
+  const [repository,setRepository] = useState({ user:null, superAdmin:false, president:false, executiveOversight:false, offices:[], memberships:[], appointments:[] });
   const [selected,setSelected] = useState(null);
   const [activeModule,setActiveModule] = useState("Overview");
   const [records,setRecords] = useState({ responsibilities:[], tasks:[], correspondence:[], documents:[], activities:[], notifications:[] });
@@ -179,7 +179,7 @@ export default function ExecutiveOffices({ onBack }) {
   const [intelligenceLoading,setIntelligenceLoading] = useState(false);
 
   const loadExecutiveIntelligence = async (officeList = repository.offices) => {
-    if (!repository.superAdmin || !officeList.length) return;
+    if (!repository.executiveOversight || !officeList.length) return;
     setIntelligenceLoading(true);
     try {
       const results = await Promise.all(officeList.map(async office => ({
@@ -204,8 +204,8 @@ export default function ExecutiveOffices({ onBack }) {
   useEffect(() => { refreshRepository(); }, []);
 
   useEffect(() => {
-    if (repository.superAdmin && repository.offices.length) loadExecutiveIntelligence(repository.offices);
-  }, [repository.superAdmin, repository.offices.length]);
+    if (repository.executiveOversight && repository.offices.length) loadExecutiveIntelligence(repository.offices);
+  }, [repository.executiveOversight, repository.offices.length]);
 
   useEffect(() => {
     let alive = true;
@@ -224,7 +224,7 @@ export default function ExecutiveOffices({ onBack }) {
     return {
       ...office,
       holder: appointment?.appointee_name || appointment?.appointee_email || "",
-      accessLevel: repository.superAdmin ? "Super Admin oversight" : membership?.access_level || "Authorised member"
+      accessLevel: repository.executiveOversight ? (repository.president && !repository.superAdmin ? "President • Institutional oversight" : "Super Admin • Platform oversight") : membership?.access_level || "Authorised member"
     };
   }), [repository]);
 
@@ -338,7 +338,7 @@ export default function ExecutiveOffices({ onBack }) {
 
   const officeTools = TOOLKIT[selected?.office_name] || [];
   const selectedMembership = repository.memberships.find(m=>m.office_id===selected?.id);
-  const canManageOffice = repository.superAdmin || selectedMembership?.access_level === "office_head";
+  const canManageOffice = repository.executiveOversight || selectedMembership?.access_level === "office_head";
   const count = key => (records[key] || []).length;
 
   return <section className="iy-office-repository">
@@ -352,12 +352,12 @@ export default function ExecutiveOffices({ onBack }) {
 
     {!selected ? <>
       <div className="iy-office-metrics">
-        <article><small>ACCESSIBLE OFFICES</small><b>{offices.length}</b><span>{repository.superAdmin?"Platform-wide oversight":"Offices assigned to your account"}</span></article>
+        <article><small>ACCESSIBLE OFFICES</small><b>{offices.length}</b><span>{repository.executiveOversight?"All 14 executive offices":"Offices assigned to your account"}</span></article>
         <article><small>ACTIVE APPOINTMENTS</small><b>{offices.filter(o=>o.holder).length}</b><span>Confirmed appointment records</span></article>
-        <article><small>YOUR ACCESS</small><b>{repository.superAdmin?"SUPER ADMIN":"OFFICE MEMBER"}</b><span>Verified through database permissions</span></article>
+        <article><small>YOUR ACCESS</small><b>{repository.executiveOversight?(repository.president && !repository.superAdmin?"PRESIDENT":"SUPER ADMIN"):"OFFICE MEMBER"}</b><span>Verified through database permissions</span></article>
         <article><small>WORKSPACE MODULES</small><b>08</b><span>Available within each office</span></article>
       </div>
-      {repository.superAdmin && <><ExecutiveIntelligenceCentre offices={offices} intelligence={intelligence} loading={intelligenceLoading} onRefresh={() => loadExecutiveIntelligence(repository.offices)} /><ExecutiveAccountabilityCentre offices={offices} /><ExecutiveDecisionCentre offices={offices} /><AppointmentManagementCentre offices={offices} /><ExecutiveReportsOverview /></>}
+      {repository.executiveOversight && <><ExecutiveIntelligenceCentre offices={offices} intelligence={intelligence} loading={intelligenceLoading} onRefresh={() => loadExecutiveIntelligence(repository.offices)} /><ExecutiveAccountabilityCentre offices={offices} /><ExecutiveDecisionCentre offices={offices} /><AppointmentManagementCentre offices={offices} /><ExecutiveReportsOverview /></>}
       <div className="iy-office-toolbar">
         <label className="iy-office-search">⌕ <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search offices or responsibilities"/></label>
         <select value={group} onChange={e=>setGroup(e.target.value)} aria-label="Filter offices">{groups.map(g=><option key={g}>{g}</option>)}</select>
@@ -371,7 +371,7 @@ export default function ExecutiveOffices({ onBack }) {
         <h3>{o.office_name}</h3><p>{o.description}</p>
         <div className="iy-office-card-foot"><span className="iy-office-avatar">{o.holder?o.holder[0].toUpperCase():"I"}</span><span><b>{o.holder||"No confirmed officeholder"}</b><small>{o.accessLevel}</small></span><i>→</i></div>
        </button>)}</div>}
-      <p className="iy-office-disclaimer">{repository.superAdmin?"Super Admin access is platform-wide. Appointments remain subject to your explicit decision.":"Only offices assigned to your signed-in account are displayed. Access is enforced by Supabase policies."}</p>
+      <p className="iy-office-disclaimer">{repository.executiveOversight?"President and Super Administrator have organisation-wide office oversight. Appointments remain subject to formal decisions.":"Only offices assigned to your signed-in account are displayed. Access is enforced by Supabase policies."}</p>
     </> : <>
       <button className="iy-office-back" onClick={()=>{setSelected(null);refreshRepository();}}>← All accessible offices</button>
       <div className="iy-office-workspace-head"><div><span className="iy-office-eyebrow">{(selected.office_key||"").replaceAll("_"," ").toUpperCase()} • LIVE WORKSPACE</span><h2>{selected.office_name}</h2><p>{selected.description}</p></div><span className="iy-office-live-tag">DATABASE CONNECTED</span></div>
@@ -405,14 +405,14 @@ export default function ExecutiveOffices({ onBack }) {
               </form>
               <div className="iy-office-record-list">{records.meetings.map(m=><article key={m.id}><b>{m.title}</b><p>{m.agenda||"No agenda provided."}</p><small>{new Date(m.starts_at).toLocaleString()} · {m.meeting_mode} · {m.status}</small>{m.location&&<p>Location: {m.location}</p>}{m.central_meeting_id&&<p className="iy-office-meeting-linked">✓ Connected to the central Meeting Centre · Office members have been invited to the secure room.</p>}{m.meeting_link&&<p><a href={m.meeting_link} target="_blank" rel="noreferrer">Open external meeting link</a></p>}<div className="iy-office-record-actions"><select value={m.status} disabled={!canManageOffice} onChange={e=>changeMeetingStatus(m,e.target.value)}><option value="scheduled">Scheduled</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div></article>)}{!records.meetings.length&&<div className="iy-office-no-records">No office meetings have been scheduled.</div>}</div>
             </>}
-            {activeModule==="Documents & Reports" && <OfficeReportsRecordsCentre office={selected} user={repository.user} isSuperAdmin={repository.superAdmin} canManageOffice={canManageOffice} />}
+            {activeModule==="Documents & Reports" && <OfficeReportsRecordsCentre office={selected} user={repository.user} isSuperAdmin={repository.executiveOversight} canManageOffice={canManageOffice} />}
             {activeModule==="Responsibilities" && <div className="iy-office-record-list">{records.responsibilities.map(r=><article key={r.id}><b>{r.title}</b><p>{r.description||"No description provided."}</p><small>Priority: {r.priority} · {new Date(r.created_at).toLocaleString()}</small></article>)}{!records.responsibilities.length&&<div className="iy-office-no-records">No additional responsibilities have been recorded.</div>}</div>}
             {activeModule==="Tasks & Assignments" && <div className="iy-office-record-list">{records.tasks.map(t=><article key={t.id}><b>{t.title}</b><p>{t.description||"No additional details."}</p><small>{t.priority} · {t.status} · {t.due_at?"Due "+new Date(t.due_at).toLocaleDateString():"No due date"}</small><div className="iy-office-record-actions"><select value={t.status} onChange={e=>changeTaskStatus(t,e.target.value)}><option value="open">Open</option><option value="in_progress">In progress</option><option value="blocked">Blocked</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div></article>)}{!records.tasks.length&&<div className="iy-office-no-records">No tasks have been created for this office.</div>}</div>}
             {activeModule==="Correspondence" && <div className="iy-office-record-list">{records.correspondence.map(c=><article key={c.id}><b>{c.subject}</b><p>{c.body||"No message body."}</p><small>{c.direction} · {c.reference_number||"No reference"} · {c.confidentiality} · {new Date(c.created_at).toLocaleString()}</small><div className="iy-office-record-actions"><select value={c.status||"received"} onChange={e=>changeCorrespondenceStatus(c,e.target.value)}><option value="draft">Draft</option><option value="received">Received</option><option value="under_review">Under review</option><option value="replied">Replied</option><option value="dispatched">Dispatched</option><option value="archived">Archived</option></select></div></article>)}{!records.correspondence.length&&<div className="iy-office-no-records">No correspondence has been recorded.</div>}</div>}
             {activeModule==="Activity Register" && <div className="iy-office-record-list">{records.activities.map(a=><article key={a.id}><b>{a.description}</b><p>{a.activity_type}</p><small>{new Date(a.created_at).toLocaleString()}</small></article>)}{!records.activities.length&&<div className="iy-office-no-records">No activity records are available.</div>}</div>}
             {activeModule==="Notifications" && <div className="iy-office-record-list">{records.notifications.map(n=><article key={n.id} className={n.read_at?"":"unread"}><b>{n.title}</b><p>{n.body}</p><small>{new Date(n.created_at).toLocaleString()}</small>{!n.read_at&&<button className="iy-office-mark-read" onClick={()=>markRead(n)}>Mark as read</button>}</article>)}{!records.notifications.length&&<div className="iy-office-no-records">No office notifications.</div>}</div>}
           </>}
-          <div className="iy-office-security"><b>Access and accountability</b><p>{repository.superAdmin?"You are viewing this office with Super Admin oversight. All writes are still subject to database security policies.":"Your access is limited to the office workspace assigned to your account."} Confidential finance, welfare and audit records remain subject to restricted database policies.</p></div>
+          <div className="iy-office-security"><b>Access and accountability</b><p>{repository.executiveOversight?"You are viewing this office with organisation-wide executive oversight. All writes remain subject to database security policies.":"Your access is limited to the office workspace assigned to your account."} Confidential finance, welfare and audit records remain subject to restricted database policies.</p></div>
         </main>
       </div>
     </>}
