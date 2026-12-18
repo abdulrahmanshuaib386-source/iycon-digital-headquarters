@@ -38,7 +38,9 @@ begin
     'office_notifications',
     'office_meetings',
     'office_reports',
-    'office_report_history'
+    'office_report_history',
+    'executive_appointment_records',
+    'executive_appointment_history'
   ] loop
     if to_regclass('public.' || t) is not null then
       execute format('drop policy if exists iycon_executive_oversight_all on public.%I', t);
