@@ -174,7 +174,8 @@ function App() {
       if (nextSession?.user?.id) {
         Promise.all([
           supabase.from("profiles").select("full_name,display_name,avatar_url").eq("id",nextSession.user.id).maybeSingle(),
-          supabase.rpc("has_platform_role",{required_role:"software_development_officer"})
+          supabase.rpc("has_platform_role",{required_role:"software_development_officer"}),
+          supabase.rpc("has_platform_role",{required_role:"super_admin"})
         ]).then(([p,r,ar])=>{if(mounted){setMemberProfile(p.data||null);setIsSoftwareOfficer(r.data===true||ar.data===true);}});
       } else { setMemberProfile(null); setIsSoftwareOfficer(false); }
       if (!nextSession) {
