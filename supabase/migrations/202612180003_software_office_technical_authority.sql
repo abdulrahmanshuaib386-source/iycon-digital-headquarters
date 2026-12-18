@@ -1,5 +1,11 @@
 -- IYCON: Scoped technical support authority for the Software & Development Office.
 begin;
+
+alter table public.iycon_support_requests
+  add column if not exists priority text not null default 'normal'
+    check(priority in ('low','normal','high','critical','urgent'));
+alter table public.iycon_support_requests
+  add column if not exists assigned_to uuid references auth.users(id) on delete set null;
 drop policy if exists iycon_support_read_own_or_admin on public.iycon_support_requests;
 drop policy if exists iycon_support_member_read_own on public.iycon_support_requests;
 create policy iycon_support_read_own_or_admin on public.iycon_support_requests
