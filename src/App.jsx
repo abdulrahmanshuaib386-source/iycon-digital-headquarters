@@ -165,7 +165,9 @@ function App() {
         ]);
         if (mounted) { setMemberProfile(profile || null); setIsSoftwareOfficer(role === true || adminRole === true); }
       }
-      setActive(currentSession ? routeName() : "Sign In");
+      const storedRoute = localStorage.getItem("iycon-last-member-route") || "Community";
+      const requestedRoute = routeName();
+      setActive(currentSession ? (["Sign In","Register","Forgot Password"].includes(requestedRoute) ? storedRoute : requestedRoute) : "Sign In");
       setAuthReady(true);
     });
     const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
@@ -183,7 +185,8 @@ function App() {
         if (window.location.hash !== "#/sign-in") window.location.hash = "/sign-in";
       } else if (event === "SIGNED_IN") {
         const requested = routeName();
-        const destination = ["Sign In", "Register", "Forgot Password"].includes(requested) ? "Community" : requested;
+        const remembered = localStorage.getItem("iycon-last-member-route") || "Community";
+        const destination = ["Sign In", "Register", "Forgot Password"].includes(requested) ? remembered : requested;
         setActive(destination);
         const slug = destination.toLowerCase().replace(/\s+/g, "-");
         if (window.location.hash !== "#/" + slug) window.location.hash = "/" + slug;
@@ -233,6 +236,7 @@ function App() {
     if (authReady && !session && !authPages.includes(item)) item = "Sign In";
     if (item === "Software & Development Office" && !isSoftwareOfficer) item = "Community";
     if (authReady && session && authPages.includes(item)) item = "Community";
+    if (session && !authPages.includes(item)) localStorage.setItem("iycon-last-member-route", item);
     setActive(item);
     setDrawerOpen(false);
     const slug = item.toLowerCase().replace(/\s+/g, "-");
