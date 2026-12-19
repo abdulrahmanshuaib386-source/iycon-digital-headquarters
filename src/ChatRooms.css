@@ -87,3 +87,16 @@
 .iy-chat-profile-name:hover{text-decoration:underline}
 .iy-chat-profile-link .avatar{overflow:hidden;display:grid;place-items:center}
 .iy-chat-profile-link .avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+
+/* File attachments and voice notes */
+.iy-centre-compose{flex-wrap:wrap}
+.iy-chat-compose-tools{display:flex;gap:7px;align-items:center}
+.iy-chat-tool-button{width:42px;height:42px;border:1px solid #d7e5f2;border-radius:12px;background:#f4f8fd;color:#205f98;font-size:19px;display:grid;place-items:center}
+.iy-chat-tool-button:hover{background:#e6f1fb;border-color:#8db5d8}
+.iy-chat-tool-button.recording{background:#fff0f0;border-color:#e99;color:#c22;animation:iy-record-pulse 1.2s infinite}
+.iy-chat-attachment{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:9px;padding:9px 11px;border-radius:9px;background:#f1f6fc;color:#1c5f98;text-decoration:none;font-size:11px;font-weight:800}
+.iy-chat-attachment small{width:100%;font-size:9px;color:#8195aa;font-weight:500}
+.iy-chat-audio{display:block;max-width:min(280px,65vw);height:38px;margin-top:8px}
+.iy-chat-media-loading{display:block;margin-top:7px;color:#8295a8;font-size:10px}
+@keyframes iy-record-pulse{50%{box-shadow:0 0 0 5px #e5393520}}
+@media(max-width:600px){.iy-centre-compose{gap:7px;padding:8px}.iy-chat-tool-button{width:38px;height:40px}.iy-centre-compose textarea{flex:1 1 55%;min-width:100px}.iy-centre-compose>button[type=submit]{padding:11px 13px}}
