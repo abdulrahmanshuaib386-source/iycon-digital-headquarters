@@ -71,7 +71,7 @@ function CommunityHome({onNavigate}) {
     if(!supabase)return;
     const [h,g,face,files,eventResult]=await Promise.all([
       supabase.from("meeting_highlights").select("id,title,summary,published_at,meeting_id").eq("status","published").in("visibility",["members","public"]).order("published_at",{ascending:false}).limit(6),
-      supabase.from("community_gallery_posts").select("id,title,caption,media_path,media_type,post_type,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(8),
+      supabase.from("community_gallery_posts").select("id,title,caption,media_path,media_type,post_type,created_at").eq("status","approved").is("deleted_at",null).order("created_at",{ascending:false}).limit(8),
       supabase.from("iycon_face_of_week").select("id,display_name,story,photo_path,week_start,week_end").eq("status","published").order("week_start",{ascending:false}).limit(1).maybeSingle(),
       supabase.from("iycon_public_files").select("id,title,description,storage_path,file_name,mime_type,created_at").eq("status","published").order("created_at",{ascending:false}).limit(8),
       supabase.from("iycon_events").select("id,title,description,event_type,status,starts_at,ends_at,venue,location,cover_image_url,created_at").eq("status","published").order("starts_at",{ascending:true}).limit(40)
