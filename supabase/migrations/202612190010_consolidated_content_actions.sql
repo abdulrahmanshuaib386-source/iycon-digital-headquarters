@@ -93,7 +93,8 @@ CREATE POLICY communication_messages_edit_own
 ON public.communication_messages FOR UPDATE TO authenticated
 USING(sender_id=auth.uid() AND deleted_at IS NULL)
 WITH CHECK(sender_id=auth.uid());
-REVOKE UPDATE ON public.communication_messages FROM authenticated;\nGRANT UPDATE(body,edited_at,deleted_at) ON public.communication_messages TO authenticated;
+REVOKE UPDATE ON public.communication_messages FROM authenticated;
+GRANT UPDATE(body,edited_at,deleted_at) ON public.communication_messages TO authenticated;
 
 -- =========================================================
 -- 3. COMMUNITY MOMENTS AND COMMENTS
@@ -117,7 +118,8 @@ DROP POLICY IF EXISTS community_gallery_comments_delete_own ON public.community_
 CREATE POLICY community_gallery_comments_delete_own
 ON public.community_gallery_comments FOR DELETE TO authenticated
 USING(user_id=auth.uid());
-GRANT UPDATE(body) ON public.community_gallery_comments TO authenticated;\nGRANT DELETE ON public.community_gallery_comments TO authenticated;
+GRANT UPDATE(body) ON public.community_gallery_comments TO authenticated;
+GRANT DELETE ON public.community_gallery_comments TO authenticated;
 
 -- =========================================================
 -- 4. ANONYMOUS POSTS: private owner controls, identity hidden
