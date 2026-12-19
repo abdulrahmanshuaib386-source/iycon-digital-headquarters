@@ -115,3 +115,8 @@
 .iy-content-actions-menu button.danger:hover{background:#fff0f0}
 .iy-centre-messages article>div>time{display:inline-block;margin-right:34px}
 @media(max-width:600px){.iy-content-actions>summary{width:32px;height:32px}.iy-content-actions-menu{min-width:185px}}
+
+
+.iy-announcement-card{position:relative;padding-right:48px}
+.iy-announcement-card>.iy-content-actions{right:12px;top:12px}
+.iy-centre-messages article>div{position:relative}
