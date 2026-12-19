@@ -24,14 +24,14 @@ values('iycon-chat-media','iycon-chat-media',false,20971520,
 on conflict(id) do update set public=false,file_size_limit=excluded.file_size_limit,allowed_mime_types=excluded.allowed_mime_types;
 drop policy if exists iycon_chat_media_read_members on storage.objects;
 create policy iycon_chat_media_read_members on storage.objects for select to authenticated
-using (bucket_id='iycon-chat-media' and public.is_communication_member((storage.foldername(name))[1]::uuid));
+using (case when bucket_id='iycon-chat-media' then public.is_communication_member((storage.foldername(name))[1]::uuid) else false end);
 drop policy if exists iycon_chat_media_upload_members on storage.objects;
 create policy iycon_chat_media_upload_members on storage.objects for insert to authenticated
-with check (bucket_id='iycon-chat-media' and (storage.foldername(name))[2]=auth.uid()::text
- and public.is_communication_member((storage.foldername(name))[1]::uuid));
+with check (case when bucket_id='iycon-chat-media' then (storage.foldername(name))[2]=auth.uid()::text
+ and public.is_communication_member((storage.foldername(name))[1]::uuid) else false end);
 drop policy if exists iycon_chat_media_delete_own on storage.objects;
 create policy iycon_chat_media_delete_own on storage.objects for delete to authenticated
-using (bucket_id='iycon-chat-media' and (storage.foldername(name))[2]=auth.uid()::text
- and public.is_communication_member((storage.foldername(name))[1]::uuid));
+using (case when bucket_id='iycon-chat-media' then (storage.foldername(name))[2]=auth.uid()::text
+ and public.is_communication_member((storage.foldername(name))[1]::uuid) else false end);
 notify pgrst,'reload schema';
 commit;
