@@ -79,6 +79,7 @@ export default function MeetingCentre({ onBack, active = true }) {
   const [centreMode,setCentreMode]=useState("all");
   const [recordMeeting,setRecordMeeting]=useState(null);
   const [attendance,setAttendance]=useState([]);
+  const [recordRows,setRecordRows]=useState([]);
   const [attendanceLoading,setAttendanceLoading]=useState(false);
   const [attendeeForm,setAttendeeForm]=useState({attendee_name:"",attendee_phone:"",attendance_status:"present"});
   const [recordTab,setRecordTab]=useState("attendance");
@@ -147,6 +148,30 @@ export default function MeetingCentre({ onBack, active = true }) {
     setAttendanceLoading(false);
   };
 
+  const loadRecordRows=async(tab=recordTab,meeting=recordMeeting)=>{
+    if(!meeting)return;
+    const table={agenda:"meeting_agenda_items",minutes:"meeting_minutes",resolutions:"meeting_resolutions",actions:"meeting_action_items",highlights:"meeting_highlights"}[tab];
+    if(!table){setRecordRows([]);return;}
+    const {data,error:e}=await supabase.from(table).select("*").eq("meeting_id",meeting.id).order("created_at",{ascending:false});
+    if(e){setError(e.message);setRecordRows([]);}else setRecordRows(data||[]);
+  };
+  const editMeetingRecord=async row=>{
+    const fields={agenda:["title","description"],minutes:["content"],resolutions:["resolution_text"],actions:["title","description"],highlights:["title","summary"]}[recordTab]||[];
+    const changes={};
+    for(const field of fields){const value=window.prompt("Edit "+field.replaceAll("_"," "),row[field]||"");if(value===null)return;if(field==="title"||field==="content"||field==="resolution_text"||field==="summary"){if(!value.trim()){setError("This field cannot be empty.");return;}}changes[field]=value.trim()||null;}
+    if(recordTab==="minutes"&&row.status==="approved"||recordTab==="resolutions"&&["adopted","approved"].includes(row.decision_status)||recordTab==="highlights"&&row.status==="published"){setError("Approved or published institutional records cannot be edited here. Use the formal correction process.");return;}
+    setRecordBusy(true);const table={agenda:"meeting_agenda_items",minutes:"meeting_minutes",resolutions:"meeting_resolutions",actions:"meeting_action_items",highlights:"meeting_highlights"}[recordTab];
+    const {error:e}=await supabase.from(table).update(changes).eq("id",row.id);
+    setRecordBusy(false);if(e){setError(e.message);return;}setNotice("Meeting record updated.");loadRecordRows();
+  };
+  const deleteMeetingRecord=async row=>{
+    const protectedRecord=recordTab==="minutes"&&row.status==="approved"||recordTab==="resolutions"&&["adopted","approved"].includes(row.decision_status)||recordTab==="highlights"&&row.status==="published";
+    if(protectedRecord){setError("Approved minutes, adopted resolutions and published highlights are protected as official records.");return;}
+    if(!window.confirm("Delete this "+recordTab+" entry?"))return;
+    const table={agenda:"meeting_agenda_items",minutes:"meeting_minutes",resolutions:"meeting_resolutions",actions:"meeting_action_items",highlights:"meeting_highlights"}[recordTab];
+    const {error:e}=await supabase.from(table).delete().eq("id",row.id);
+    if(e){setError(e.message);return;}setRecordRows(old=>old.filter(x=>x.id!==row.id));setNotice("Meeting entry deleted.");
+  };
   const addAttendee=async e=>{
     e.preventDefault();if(!recordMeeting||!attendeeForm.attendee_name.trim())return;
     const {data:{user}}=await supabase.auth.getUser();
@@ -228,7 +253,7 @@ export default function MeetingCentre({ onBack, active = true }) {
     {loading?<div className="iy-meeting-empty">Loading your meeting schedule…</div>:visible.length===0?<div className="iy-meeting-empty"><span>▣</span><h3>No meetings to display</h3><p>Meetings you host or are invited to will appear here. Create a meeting to get started.</p><button onClick={()=>setShowCreate(true)}>Schedule your first meeting</button></div>:<div className="iy-meeting-list">{visible.map(m=><article className="iy-meeting-card" key={m.id}><div className="iy-meeting-card-icon">{m.modality==="voice"?"🎙️":"▣"}</div><div className="iy-meeting-card-main"><div className="iy-meeting-card-top"><span className={"iy-meeting-status status-"+m.status}>{m.status.replace("_"," ")}</span><span>{m.access_level==="invitation"?"Invitation only":m.access_level}</span>{m.office_meeting_id&&<span className="iy-meeting-office-origin">EXECUTIVE OFFICE</span>}</div><h3>{m.title}</h3><p>{m.description||"No description provided."}</p><div className="iy-meeting-meta"><span>◷ {fmt(m.starts_at)}</span><span>{m.modality==="voice"?"Voice meeting":m.modality==="hybrid"?"Hybrid meeting":"Video meeting"}</span><span>{m.meeting_type.replaceAll("_"," ")}</span>{m.office_meeting_id&&<span>Official office meeting</span>}</div></div><div className="iy-meeting-card-actions"><button disabled={busy||m.status==="completed"||m.status==="cancelled"} onClick={()=>joinMeeting(m)}>{busy?"Please wait…":m.status==="live"?"Join live room":"Open meeting"}</button><button className="iy-record-button" onClick={()=>openMeetingRecords(m)}>Meeting records</button><details className="iy-meeting-actions-menu"><summary aria-label="Meeting actions">⋮</summary><div>{!m.archived_at&&<button type="button" onClick={()=>archiveMeeting(m)}>Archive meeting</button>}<button type="button" className="danger" onClick={()=>deleteMeeting(m)}>Delete empty entry</button></div></details>{m.archived_at&&<span className="iy-meeting-archived-label">Archived</span>}</div></article>)}</div>}
     {recordMeeting&&<section className="iy-record-workspace">
       <div className="iy-record-workspace-head"><div><span className="iy-meeting-eyebrow">OFFICIAL MEETING REGISTER</span><h2>{recordMeeting.title}</h2><p>Attendance, agenda, minutes, resolutions and publishable highlights.</p></div><button onClick={()=>setRecordMeeting(null)}>Close ×</button></div>
-      <div className="iy-record-tabs">{[["attendance","Attendance register"],["agenda","Agenda"],["minutes","Minutes"],["resolutions","Resolutions"],["actions","Action tracking"],["highlights","Highlights"]].map(([id,label])=><button key={id} className={recordTab===id?"active":""} onClick={async()=>{setRecordTab(id);if(id==="attendance")openMeetingRecords(recordMeeting);}}>{label}</button>)}</div>
+      <div className="iy-record-tabs">{[["attendance","Attendance register"],["agenda","Agenda"],["minutes","Minutes"],["resolutions","Resolutions"],["actions","Action tracking"],["highlights","Highlights"]].map(([id,label])=><button key={id} className={recordTab===id?"active":""} onClick={async()=>{setRecordTab(id);if(id==="attendance")openMeetingRecords(recordMeeting);else loadRecordRows(id,recordMeeting);}}>{label}</button>)}</div>
       {recordTab==="attendance"?<>
         <form className="iy-attendance-form" onSubmit={addAttendee}>
           <label>Attendee full name<input required value={attendeeForm.attendee_name} onChange={e=>setAttendeeForm({...attendeeForm,attendee_name:e.target.value})} placeholder="Enter member or guest name"/></label>
@@ -245,6 +270,7 @@ export default function MeetingCentre({ onBack, active = true }) {
         {recordTab==="highlights"&&<><label>Highlight title<input required value={recordForm.highlight_title} onChange={e=>setRecordForm({...recordForm,highlight_title:e.target.value})}/></label><label>Summary<textarea required rows="5" value={recordForm.highlight_summary} onChange={e=>setRecordForm({...recordForm,highlight_summary:e.target.value})}/></label><small>Highlights are saved as drafts. Publishing permissions remain with the meeting host or Super Administrator.</small></>}
         <button disabled={recordBusy}>{recordBusy?"Saving…":"Save "+recordTab}</button>
       </form>}
+      {recordTab!=="attendance"&&<div className="iy-record-entry-list"><div className="iy-record-entry-list-head"><b>Saved {recordTab} entries</b><span>{recordRows.length} record(s)</span></div>{recordRows.map(row=><article key={row.id}><div><b>{row.title||row.resolution_text||row.content?.slice(0,90)||row.summary||"Meeting entry"}</b><p>{row.description||row.summary||row.content||row.due_at||row.status||row.decision_status||""}</p></div><details className="iy-record-entry-menu"><summary aria-label="Record actions">⋮</summary><div><button type="button" onClick={()=>editMeetingRecord(row)}>Edit</button><button type="button" className="danger" onClick={()=>deleteMeetingRecord(row)}>Delete</button></div></details></article>)}{!recordRows.length&&<p className="iy-record-empty">No saved entries in this section yet.</p>}</div>}
     </section>}
     <section className="iy-meeting-records"><div><span className="iy-meeting-eyebrow">ACCOUNTABILITY & CONTINUITY</span><h2>Every meeting leaves a record.</h2><p>Agendas, attendance, approved minutes, resolutions and assigned actions remain part of IYCON's institutional record — not tied to one officeholder.</p></div><div className="iy-record-pills"><button type="button" onClick={()=>{const m=meetings.find(x=>!x.archived_at)||meetings[0];if(m){openMeetingRecords(m);setRecordTab("agenda");}else setShowCreate(true);}}>Agenda & papers <small>Open agenda workspace</small></button><button type="button" onClick={()=>{const m=meetings.find(x=>!x.archived_at)||meetings[0];if(m){openMeetingRecords(m);setRecordTab("attendance");}else setShowCreate(true);}}>Attendance register <small>Open attendance records</small></button><button type="button" onClick={()=>{const m=meetings.find(x=>!x.archived_at)||meetings[0];if(m){openMeetingRecords(m);setRecordTab("minutes");}else setShowCreate(true);}}>Minutes & resolutions <small>Open official minutes</small></button><button type="button" onClick={()=>{const m=meetings.find(x=>!x.archived_at)||meetings[0];if(m){openMeetingRecords(m);setRecordTab("actions");}else setShowCreate(true);}}>Action tracking <small>Open decisions workspace</small></button></div></section>
     <p className="iy-meeting-footnote">Live voice and video are powered by LiveKit. Joining uses a secure, signed meeting token and the meeting access rules.</p>
