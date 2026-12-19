@@ -100,3 +100,18 @@
 .iy-chat-media-loading{display:block;margin-top:7px;color:#8295a8;font-size:10px}
 @keyframes iy-record-pulse{50%{box-shadow:0 0 0 5px #e5393520}}
 @media(max-width:600px){.iy-centre-compose{gap:7px;padding:8px}.iy-chat-tool-button{width:38px;height:40px}.iy-centre-compose textarea{flex:1 1 55%;min-width:100px}.iy-centre-compose>button[type=submit]{padding:11px 13px}}
+
+
+/* Message three-dot action menu */
+.iy-centre-messages article>div{position:relative}
+.iy-content-actions{position:absolute;right:0;top:0;z-index:8}
+.iy-content-actions>summary{list-style:none;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;border:1px solid #dbe6f0;border-radius:9px;background:#fff;color:#315b7e;font-size:20px;font-weight:800;line-height:1;box-shadow:0 2px 8px #163a5b12}
+.iy-content-actions>summary::-webkit-details-marker{display:none}
+.iy-content-actions>summary:hover,.iy-content-actions[open]>summary{background:#edf5fc;border-color:#9dbbd5}
+.iy-content-actions-menu{position:absolute;right:0;top:34px;min-width:174px;padding:5px;background:#fff;border:1px solid #dbe5ef;border-radius:11px;box-shadow:0 12px 30px #163a5b24;display:grid;gap:2px}
+.iy-content-actions-menu button{border:0;background:transparent;text-align:left;padding:9px 10px;border-radius:7px;color:#294965;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.iy-content-actions-menu button:hover{background:#eff5fb}
+.iy-content-actions-menu button.danger{color:#c0393b}
+.iy-content-actions-menu button.danger:hover{background:#fff0f0}
+.iy-centre-messages article>div>time{display:inline-block;margin-right:34px}
+@media(max-width:600px){.iy-content-actions>summary{width:32px;height:32px}.iy-content-actions-menu{min-width:185px}}
