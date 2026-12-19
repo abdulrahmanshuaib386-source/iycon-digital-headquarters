@@ -54,6 +54,8 @@ CREATE POLICY meetings_delete_empty_host_admin ON public.meetings
     AND NOT EXISTS (SELECT 1 FROM public.meeting_resolutions r WHERE r.meeting_id = id)
     AND NOT EXISTS (SELECT 1 FROM public.meeting_action_items a WHERE a.meeting_id = id)
     AND NOT EXISTS (SELECT 1 FROM public.meeting_recordings r WHERE r.meeting_id = id)
+    AND NOT EXISTS (SELECT 1 FROM public.meeting_chat_messages c WHERE c.meeting_id = id)
+    AND NOT EXISTS (SELECT 1 FROM public.meeting_highlights h WHERE h.meeting_id = id)
   );
 
 -- Archived records are visible to their host, participants and Super Administrators.
