@@ -252,7 +252,7 @@ function App() {
         ? <Register onBack={() => select("Sign In")} onSignIn={() => select("Sign In")} onRegistered={() => select("Sign In")} />
         : active === "Forgot Password"
           ? <ForgotPassword onBack={() => select("Sign In")} onSignIn={() => select("Sign In")} />
-          : <SignIn onBack={() => {}} onRegister={() => select("Register")} onForgot={() => select("Forgot Password")} onSignedIn={() => { setActive("Community"); window.location.hash = "/community"; }} />}
+          : <SignIn onBack={() => {}} onRegister={() => select("Register")} onForgot={() => select("Forgot Password")} onSignedIn={() => { const remembered=localStorage.getItem("iycon-last-member-route")||"Community"; setActive(remembered); window.location.hash="/"+remembered.toLowerCase().replace(/\s+/g,"-"); }} />}
     </div>;
   }
 
