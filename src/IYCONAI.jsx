@@ -38,7 +38,7 @@ export default function IYCONAI({ onBack }) {
     const next=[...messages,userMessage];
     setMessages(next);setDraft("");setError("");setBusy(true);
     try{
-      const {data,error:invokeError}=await supabase.functions.invoke("iycon-ai",{
+      const {data,error:invokeError}=await supabase.functions.invoke("iycon-ai-hydrogen",{
         body:{assistant:assistantId,message:text,conversation_id:conversationId}
       });
       if(invokeError)throw invokeError;
