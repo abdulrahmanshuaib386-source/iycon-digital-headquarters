@@ -250,7 +250,7 @@ Deno.serve(async (req) => {
     await admin.from("iycon_ai_usage_logs").insert({
       user_id: user.id,
       agent_key: agentKey,
-      model: actualModel,
+      model,
       request_status: "failed",
       error_code: messageText.slice(0, 120),
     });
