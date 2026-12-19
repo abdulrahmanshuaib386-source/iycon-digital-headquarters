@@ -177,7 +177,9 @@ export default function MeetingCentre({ onBack, active = true }) {
       result=await supabase.from("meeting_minutes").upsert({meeting_id:recordMeeting.id,content:recordForm.minutes.trim(),status:"draft",prepared_by:user.id},{onConflict:"meeting_id"});
     }else if(recordTab==="resolutions"){
       result=await supabase.from("meeting_resolutions").insert({meeting_id:recordMeeting.id,resolution_text:recordForm.resolution.trim(),decision_status:"proposed",recorded_by:user.id});
-    }else if(recordTab==="actions"){\n      result=await supabase.from("meeting_action_items").insert({meeting_id:recordMeeting.id,title:recordForm.action_title.trim(),description:recordForm.action_description.trim()||null,due_at:recordForm.action_due?new Date(recordForm.action_due).toISOString():null,created_by:user.id,assigned_to:user.id,status:"open"});\n    }else if(recordTab==="highlights"){
+    }else if(recordTab==="actions"){
+      result=await supabase.from("meeting_action_items").insert({meeting_id:recordMeeting.id,title:recordForm.action_title.trim(),description:recordForm.action_description.trim()||null,due_at:recordForm.action_due?new Date(recordForm.action_due).toISOString():null,created_by:user.id,assigned_to:user.id,status:"open"});
+    }else if(recordTab==="highlights"){
       result=await supabase.from("meeting_highlights").insert({meeting_id:recordMeeting.id,title:recordForm.highlight_title.trim(),summary:recordForm.highlight_summary.trim(),highlight_type:"summary",visibility:"members",status:"draft",created_by:user.id});
     }
     setRecordBusy(false);
