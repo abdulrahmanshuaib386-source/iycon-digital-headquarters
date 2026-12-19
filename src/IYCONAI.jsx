@@ -17,7 +17,7 @@ const WELCOME = {
 };
 
 export default function IYCONAI({ onBack }) {
-  const [assistantId,setAssistantId]=useState("events");
+  const [assistantId,setAssistantId]=useState(()=>localStorage.getItem("iycon-ai-assistant")||"events");
   const [draft,setDraft]=useState("");
   const [messages,setMessages]=useState([]);
   const [busy,setBusy]=useState(false);
