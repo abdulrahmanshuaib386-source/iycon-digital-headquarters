@@ -93,7 +93,7 @@ CREATE POLICY communication_messages_edit_own
 ON public.communication_messages FOR UPDATE TO authenticated
 USING(sender_id=auth.uid() AND deleted_at IS NULL)
 WITH CHECK(sender_id=auth.uid());
-GRANT UPDATE ON public.communication_messages TO authenticated;
+REVOKE UPDATE ON public.communication_messages FROM authenticated;\nGRANT UPDATE(body,edited_at,deleted_at) ON public.communication_messages TO authenticated;
 
 -- =========================================================
 -- 3. COMMUNITY MOMENTS AND COMMENTS
@@ -117,7 +117,7 @@ DROP POLICY IF EXISTS community_gallery_comments_delete_own ON public.community_
 CREATE POLICY community_gallery_comments_delete_own
 ON public.community_gallery_comments FOR DELETE TO authenticated
 USING(user_id=auth.uid());
-GRANT UPDATE(body),DELETE ON public.community_gallery_comments TO authenticated;
+GRANT UPDATE(body) ON public.community_gallery_comments TO authenticated;\nGRANT DELETE ON public.community_gallery_comments TO authenticated;
 
 -- =========================================================
 -- 4. ANONYMOUS POSTS: private owner controls, identity hidden
@@ -200,14 +200,18 @@ USING (
 CREATE OR REPLACE FUNCTION public.iycon_protect_official_meeting_record_delete()
 RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$
 BEGIN
-  IF TG_TABLE_NAME='meeting_minutes' AND OLD.status='approved' THEN
-    RAISE EXCEPTION 'Approved minutes are protected. Use the formal correction process.';
-  END IF;
-  IF TG_TABLE_NAME='meeting_resolutions' AND OLD.decision_status IN ('adopted','approved') THEN
-    RAISE EXCEPTION 'Adopted resolutions are protected as institutional records.';
-  END IF;
-  IF TG_TABLE_NAME='meeting_highlights' AND OLD.status='published' THEN
-    RAISE EXCEPTION 'Published meeting highlights are protected.';
+  IF TG_TABLE_NAME='meeting_minutes' THEN
+    IF OLD.status='approved' THEN
+      RAISE EXCEPTION 'Approved minutes are protected. Use the formal correction process.';
+    END IF;
+  ELSIF TG_TABLE_NAME='meeting_resolutions' THEN
+    IF OLD.decision_status IN ('adopted','approved') THEN
+      RAISE EXCEPTION 'Adopted resolutions are protected as institutional records.';
+    END IF;
+  ELSIF TG_TABLE_NAME='meeting_highlights' THEN
+    IF OLD.status='published' THEN
+      RAISE EXCEPTION 'Published meeting highlights are protected.';
+    END IF;
   END IF;
   RETURN OLD;
 END;
