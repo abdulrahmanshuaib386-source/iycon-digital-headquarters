@@ -5,3 +5,27 @@
 .iyai-error{margin:0 6% 10px;padding:11px 13px;background:#f1f7fc;border:1px solid #c9def2;border-radius:10px;color:#3e6994;font-size:11px;line-height:1.6}.iyai-composer{position:relative;max-width:850px;width:calc(100% - 56px);margin:0 auto 22px;padding:10px 54px 27px 16px;background:white;border:1px solid #dce2e7;border-radius:17px;box-shadow:0 8px 28px #214b3510}.iyai-composer textarea{width:100%;min-height:32px;max-height:130px;resize:vertical;border:0;outline:0;font:inherit;font-size:14px;line-height:1.6;color:#26303a;background:transparent;padding:5px 0}.iyai-composer>button{position:absolute;right:12px;top:10px;width:36px;height:36px;border:0;border-radius:11px;background:var(--iyai-green);color:white;font-size:22px;cursor:pointer}.iyai-composer>button:disabled{opacity:.4;cursor:not-allowed}.iyai-composer small{position:absolute;left:17px;bottom:8px;font-size:9px;color:#9aa7a0}
 @media(max-width:800px){.iyai-page{min-height:calc(100vh - 12px);border-radius:12px}.iyai-layout{grid-template-columns:1fr;min-height:0}.iyai-sidebar{padding:11px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;border-right:0;border-bottom:1px solid var(--iyai-line)}.iyai-sidebar-title{grid-column:1/-1;padding:0 4px 3px}.iyai-assistant{padding:9px 7px;gap:8px}.iyai-assistant-icon{width:32px;height:32px}.iyai-assistant-copy b{font-size:10px}.iyai-assistant-copy small{font-size:9px}.iyai-sidebar-note{display:none}.iyai-chat{min-height:590px}.iyai-chat-heading{padding:16px;align-items:flex-start;flex-direction:column}.iyai-chat-heading h1{font-size:19px}.iyai-conversation{padding:20px 14px;min-height:350px}.iyai-welcome{margin:7vh auto 0}.iyai-composer{width:calc(100% - 24px);margin-bottom:12px}.iyai-secure-label{font-size:8px;padding:6px 8px}}
 @media(max-width:390px){.iyai-assistant-copy small{display:none}.iyai-assistant{min-height:52px}.iyai-font-controls{width:100%}}
+
+
+/* Gemini-inspired history workspace */
+.iyai-page{height:calc(100vh - 24px);max-height:1100px;display:flex;flex-direction:column}
+.iyai-new-chat{width:100%;padding:11px 12px;margin:2px 0 7px;border:1px solid #cbdbea;border-radius:11px;background:#edf4fa;color:#173e62;font-size:12px;font-weight:800;text-align:left;cursor:pointer}
+.iyai-history-head{display:flex;align-items:center;justify-content:space-between;margin:12px 5px 3px;font-size:9px;letter-spacing:1px;color:#7b8998}
+.iyai-history-head button{border:0;background:transparent;color:#416b91;font-size:10px;font-weight:700;cursor:pointer}
+.iyai-history-search{width:100%;padding:9px 10px;border:1px solid #e1e7ed;border-radius:9px;font-size:11px;outline:0}
+.iyai-history-list{display:grid;gap:3px;max-height:300px;overflow:auto}
+.iyai-history-item{display:flex;align-items:center;gap:3px;border-radius:9px;padding:2px}
+.iyai-history-item:hover,.iyai-history-item.selected{background:#eef3f8}
+.iyai-history-open{flex:1;min-width:0;border:0;background:transparent;text-align:left;padding:8px 6px;display:flex;flex-direction:column;gap:4px;cursor:pointer;color:#2c4054}
+.iyai-history-open span{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iyai-history-open small{font-size:9px;color:#8795a3}
+.iyai-history-menu{position:relative}
+.iyai-history-menu summary{list-style:none;width:27px;height:27px;display:grid;place-items:center;cursor:pointer;border-radius:7px;color:#526d87}
+.iyai-history-menu summary::-webkit-details-marker{display:none}
+.iyai-history-menu>div{position:absolute;z-index:12;right:0;top:29px;min-width:125px;padding:5px;background:#fff;border:1px solid #e1e7ed;border-radius:9px;box-shadow:0 10px 25px #152f4a20;display:grid}
+.iyai-history-menu button{border:0;background:#fff;text-align:left;padding:8px;border-radius:6px;font-size:10px;color:#304a62;cursor:pointer}
+.iyai-history-menu button.danger{color:#b33b42}
+.iyai-history-empty{font-size:10px;color:#8795a3;padding:8px}
+.iyai-mobile-history{display:none}
+.iyai-chat-heading{flex-wrap:wrap}
+@media(max-width:800px){.iyai-page{height:calc(100vh - 12px);min-height:620px}.iyai-layout{position:relative}.iyai-sidebar{display:none;position:absolute;z-index:20;left:0;top:0;bottom:0;width:min(88%,330px);box-shadow:12px 0 35px #102b4525}.iyai-sidebar.open{display:flex}.iyai-mobile-history{display:inline-flex;align-items:center;gap:6px;border:1px solid #dce5ed;background:#fff;border-radius:9px;padding:7px 10px;color:#284b6b;font-size:11px;font-weight:700}.iyai-chat-heading{align-items:flex-start}.iyai-history-list{max-height:34vh}}
