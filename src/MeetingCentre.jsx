@@ -189,6 +189,7 @@ export default function MeetingCentre({ onBack, active = true }) {
     openMeetingRecords(recordMeeting);
   };
 
+  const deleteAttendance=async row=>{if(!window.confirm("Remove this attendance entry from the register?"))return;const {error:e}=await supabase.from("meeting_attendance").delete().eq("id",row.id);if(e){setError(e.message);return;}setAttendance(old=>old.filter(x=>x.id!==row.id));setNotice("Attendance entry removed.");};
   const saveMeetingRecord=async e=>{
     e.preventDefault();if(!recordMeeting)return;
     const {data:{user}}=await supabase.auth.getUser();
@@ -210,6 +211,7 @@ export default function MeetingCentre({ onBack, active = true }) {
     setRecordBusy(false);
     if(result?.error){setError(result.error.message);return;}
     setNotice("Meeting record saved successfully.");
+    await loadRecordRows(recordTab,recordMeeting);
     setRecordForm({agenda_title:"",agenda_description:"",minutes:"",resolution:"",action_title:"",action_description:"",action_due:"",highlight_title:"",highlight_summary:""});
   };
 
@@ -262,7 +264,7 @@ export default function MeetingCentre({ onBack, active = true }) {
           <button disabled={recordBusy}>{recordBusy?"Saving…":"＋ Add attendee"}</button>
         </form>
         <div className="iy-attendance-summary"><b>{attendance.length} register entries</b><span>{attendance.filter(a=>a.attendance_status==="present"||a.attendance_status==="late").length} present / late</span></div>
-        {attendanceLoading?<p>Loading register…</p>:attendance.length?<div className="iy-attendance-list">{attendance.map(a=><article key={a.id}><div><b>{a.attendee_name||"Registered member"}</b><small>{a.attendee_phone||a.user_id||"Guest / member"}</small></div><span className={"iy-attendance-status "+a.attendance_status}>{(a.attendance_status||"present").replace("_"," ")}</span><time>{a.joined_at?new Date(a.joined_at).toLocaleString(): "Manual entry"}</time></article>)}</div>:<p className="iy-record-empty">No attendance entries recorded for this meeting yet.</p>}
+        {attendanceLoading?<p>Loading register…</p>:attendance.length?<div className="iy-attendance-list">{attendance.map(a=><article key={a.id}><div><b>{a.attendee_name||"Registered member"}</b><small>{a.attendee_phone||a.user_id||"Guest / member"}</small></div><span className={"iy-attendance-status "+a.attendance_status}>{(a.attendance_status||"present").replace("_"," ")}</span><time>{a.joined_at?new Date(a.joined_at).toLocaleString(): "Manual entry"}</time><details className="iy-record-entry-menu"><summary aria-label="Attendance actions">⋮</summary><div><button type="button" className="danger" onClick={()=>deleteAttendance(a)}>Remove entry</button></div></details></article>)}</div>:<p className="iy-record-empty">No attendance entries recorded for this meeting yet.</p>}
       </>:<form className="iy-record-entry-form" onSubmit={saveMeetingRecord}>
         {recordTab==="agenda"&&<><label>Agenda item<input required value={recordForm.agenda_title} onChange={e=>setRecordForm({...recordForm,agenda_title:e.target.value})}/></label><label>Description / notes<textarea rows="3" value={recordForm.agenda_description} onChange={e=>setRecordForm({...recordForm,agenda_description:e.target.value})}/></label></>}
         {recordTab==="minutes"&&<label>Meeting minutes<textarea required rows="8" value={recordForm.minutes} onChange={e=>setRecordForm({...recordForm,minutes:e.target.value})} placeholder="Opening, attendance, matters arising, discussions, decisions and closing…"/></label>}
