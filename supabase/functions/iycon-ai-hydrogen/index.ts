@@ -1,11 +1,10 @@
-// IYCON AI HYDROGEN — Gemini 4 Hydrogen via the Interactions API.
-// Keeps IYCON's existing authentication, agent permissions, conversation records,
-// and usage logging. Provider credentials remain server-side in Supabase secrets.
+// IYCON AI — OpenRouter chat completions gateway.
+// Preserves IYCON authentication, agent permissions, conversation history and usage logging.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const MODEL = "gemini-4-hydrogen";
-const API_BASE = "https://aiplatform.googleapis.com/v1";
+const DEFAULT_MODEL = "openrouter/free";
+const API_URL = "https://openrouter.ai/api/v1/chat/completions";
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -35,16 +34,14 @@ Deno.serve(async (req) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const providerKey = Deno.env.get("GEMINI_API_KEY");
-  const projectId = Deno.env.get("GOOGLE_CLOUD_PROJECT_ID");
+  const providerKey = Deno.env.get("OPENROUTER_API_KEY");
+  const model = Deno.env.get("OPENROUTER_MODEL") || DEFAULT_MODEL;
 
   if (!supabaseUrl || !anonKey || !serviceKey) {
     return json({ error: "IYCON's database connection is not configured." }, 503);
   }
-  if (!providerKey || !projectId) {
-    return json({
-      error: "Gemini 4 Hydrogen requires GEMINI_API_KEY and GOOGLE_CLOUD_PROJECT_ID Supabase secrets.",
-    }, 503);
+  if (!providerKey) {
+    return json({ error: "OpenRouter is not configured. Add the OPENROUTER_API_KEY secret in Supabase." }, 503);
   }
 
   const authHeader = req.headers.get("Authorization");
@@ -164,30 +161,29 @@ Deno.serve(async (req) => {
     return json({ error: "Could not save your message." }, 500);
   }
 
-  const input = [
-    ...history,
-    { type: "user_input", content: [{ type: "text", text: message }] },
+  const messages = [
+    { role: "system", content: agent.system_prompt || "You are IYCON AI, the official community assistant for Iwo Youth Community of Nigeria." },
+    ...history.map((item: any) => ({
+      role: item.type === "model_output" ? "assistant" : "user",
+      content: item.content?.map((part: any) => part.text || "").join("") || "",
+    })),
+    { role: "user", content: message },
   ];
 
   try {
-    const endpoint =
-      `${API_BASE}/projects/${encodeURIComponent(projectId)}/locations/global/interactions`;
-
-    const response = await fetch(endpoint, {
+    const response = await fetch(API_URL, {
       method: "POST",
       headers: {
-        "x-goog-api-key": providerKey,
+        "Authorization": `Bearer ${providerKey}`,
         "Content-Type": "application/json",
+        "HTTP-Referer": "https://iycon-digital-headquarters.vercel.app",
+        "X-Title": "IYCON Digital Headquarters",
       },
       body: JSON.stringify({
-        model: MODEL,
-        store: false,
-        system_instruction: agent.system_prompt || "You are IYCON AI, the official community assistant for Iwo Youth Community of Nigeria.",
-        input,
-        generation_config: {
-          thinking_level: "medium",
-          max_output_tokens: 4096,
-        },
+        model,
+        messages,
+        temperature: 0.5,
+        max_tokens: 4096,
       }),
       signal: AbortSignal.timeout(90000),
     });
@@ -197,22 +193,22 @@ Deno.serve(async (req) => {
       const providerMessage =
         result?.error?.message ||
         result?.message ||
-        `Gemini Interactions API returned HTTP ${response.status}.`;
+        `OpenRouter returned HTTP ${response.status}.`;
       throw new Error(providerMessage);
     }
 
-    const reply = getOutputText(result?.steps || []);
-    if (!reply) {
-      throw new Error(
-        result?.status === "completed"
-          ? "Gemini completed the interaction without returning text."
-          : `Gemini returned no completed text (status: ${result?.status || "unknown"}).`,
-      );
-    }
+    const rawReply = result?.choices?.[0]?.message?.content;
+    const reply = typeof rawReply === "string"
+      ? rawReply.trim()
+      : Array.isArray(rawReply)
+        ? rawReply.map((part: any) => part?.text || "").join("").trim()
+        : "";
+    if (!reply) throw new Error("OpenRouter returned an empty response.");
 
+    const actualModel = result?.model || model;
     const usage = result?.usage || {};
-    const inputTokens = usage.total_input_tokens ?? null;
-    const outputTokens = usage.total_output_tokens ?? null;
+    const inputTokens = usage.prompt_tokens ?? null;
+    const outputTokens = usage.completion_tokens ?? null;
 
     const { error: saveError } = await admin
       .from("iycon_ai_messages")
@@ -221,7 +217,7 @@ Deno.serve(async (req) => {
         user_id: user.id,
         role: "assistant",
         content: reply,
-        model: MODEL,
+        model: actualModel,
         input_tokens: inputTokens,
         output_tokens: outputTokens,
       });
@@ -236,7 +232,7 @@ Deno.serve(async (req) => {
     await admin.from("iycon_ai_usage_logs").insert({
       user_id: user.id,
       agent_key: agentKey,
-      model: MODEL,
+      model: actualModel,
       request_status: "success",
       input_tokens: inputTokens,
       output_tokens: outputTokens,
@@ -246,7 +242,7 @@ Deno.serve(async (req) => {
       reply,
       conversation_id: conversationId,
       agent: agentKey,
-      model: MODEL,
+      model: actualModel,
       interaction_id: result?.id || null,
     });
   } catch (error) {
@@ -254,10 +250,10 @@ Deno.serve(async (req) => {
     await admin.from("iycon_ai_usage_logs").insert({
       user_id: user.id,
       agent_key: agentKey,
-      model: MODEL,
+      model: actualModel,
       request_status: "failed",
       error_code: messageText.slice(0, 120),
     });
-    return json({ error: messageText, model: MODEL }, 502);
+    return json({ error: messageText, model }, 502);
   }
 });
