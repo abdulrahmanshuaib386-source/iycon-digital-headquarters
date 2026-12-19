@@ -182,8 +182,11 @@ function App() {
         setActive("Sign In");
         if (window.location.hash !== "#/sign-in") window.location.hash = "/sign-in";
       } else if (event === "SIGNED_IN") {
-        setActive("Community");
-        if (window.location.hash !== "#/community") window.location.hash = "/community";
+        const requested = routeName();
+        const destination = ["Sign In", "Register", "Forgot Password"].includes(requested) ? "Community" : requested;
+        setActive(destination);
+        const slug = destination.toLowerCase().replace(/\s+/g, "-");
+        if (window.location.hash !== "#/" + slug) window.location.hash = "/" + slug;
       }
     });
     return () => {
