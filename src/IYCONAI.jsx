@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { supabase } from "./auth/AuthContext.jsx";
 import "./IYCONAI.css";
 
@@ -23,11 +23,24 @@ export default function IYCONAI({ onBack }) {
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const [fontSize,setFontSize]=useState(15);
-  const [conversationId,setConversationId]=useState(null);
+  const [conversationId,setConversationId]=useState(()=>localStorage.getItem("iycon-ai-last-conversation")||null);
+  const [user,setUser]=useState(null),[agents,setAgents]=useState([]),[history,setHistory]=useState([]),[historySearch,setHistorySearch]=useState(""),[showArchived,setShowArchived]=useState(false),[historyOpen,setHistoryOpen]=useState(false),[historyLoading,setHistoryLoading]=useState(true);
   const active=useMemo(()=>ASSISTANTS.find(a=>a.id===assistantId)||ASSISTANTS[0],[assistantId]);
+  const activeAgent=agents.find(a=>a.agent_key===assistantId);
+  const visibleHistory=history.filter(c=>c.agent_id===activeAgent?.id&&(showArchived?c.status==="archived":c.status!=="archived")&&(c.title||"").toLowerCase().includes(historySearch.toLowerCase()));
+  async function refreshHistory(uid=user?.id){if(!uid)return;const {data,error:e}=await supabase.from("iycon_ai_conversations").select("id,user_id,agent_id,title,status,created_at,updated_at").eq("user_id",uid).order("updated_at",{ascending:false}).limit(100);if(e)setError("Chat history: "+e.message);else setHistory(data||[]);}
+  async function openConversation(id){if(!user||!id)return;setHistoryLoading(true);setError("");const {data:row,error:e}=await supabase.from("iycon_ai_conversations").select("id,agent_id,status").eq("id",id).eq("user_id",user.id).maybeSingle();if(e||!row){setError(e?.message||"Conversation not found.");setHistoryLoading(false);return;}const agent=agents.find(a=>a.id===row.agent_id);if(agent){setAssistantId(agent.agent_key);localStorage.setItem("iycon-ai-assistant",agent.agent_key);}const {data:rows,error:me}=await supabase.from("iycon_ai_messages").select("id,role,content,created_at").eq("conversation_id",id).order("created_at",{ascending:true}).limit(300);if(me)setError(me.message);else{setConversationId(id);localStorage.setItem("iycon-ai-last-conversation",id);setMessages((rows||[]).filter(m=>m.role==="user"||m.role==="assistant"));}setHistoryLoading(false);setHistoryOpen(false);}
+  function newConversation(){setConversationId(null);localStorage.removeItem("iycon-ai-last-conversation");setMessages([]);setDraft("");setError("");setHistoryOpen(false);}
+  async function archiveConversation(row){if(!window.confirm("Archive this conversation?"))return;const {error:e}=await supabase.from("iycon_ai_conversations").update({status:"archived"}).eq("id",row.id).eq("user_id",user.id);if(e){setError(e.message);return;}setHistory(old=>old.map(x=>x.id===row.id?{...x,status:"archived"}:x));if(conversationId===row.id)newConversation();}
+  async function deleteConversation(row){if(!window.confirm("Permanently delete this conversation and all its messages?"))return;const {error:e}=await supabase.from("iycon_ai_conversations").delete().eq("id",row.id).eq("user_id",user.id);if(e){setError(e.message);return;}setHistory(old=>old.filter(x=>x.id!==row.id));if(conversationId===row.id)newConversation();}
+  async function renameConversation(row){const title=window.prompt("Rename conversation",row.title||"New conversation");if(title===null||!title.trim())return;const clean=title.trim().slice(0,100);const {error:e}=await supabase.from("iycon_ai_conversations").update({title:clean}).eq("id",row.id).eq("user_id",user.id);if(e)setError(e.message);else setHistory(old=>old.map(x=>x.id===row.id?{...x,title:clean}:x));}
+  useEffect(()=>{let live=true;(async()=>{if(!supabase){setHistoryLoading(false);return;}const [{data:{user:u}},{data:a,error:ae}]=await Promise.all([supabase.auth.getUser(),supabase.from("iycon_ai_agents").select("id,agent_key,name,audience").eq("is_active",true).order("sort_order")]);if(!live)return;if(!u){setHistoryLoading(false);return;}setUser(u);if(ae){setError(ae.message);setHistoryLoading(false);return;}setAgents(a||[]);const {data:h,error:he}=await supabase.from("iycon_ai_conversations").select("id,user_id,agent_id,title,status,created_at,updated_at").eq("user_id",u.id).order("updated_at",{ascending:false}).limit(100);if(!live)return;if(he){setError(he.message);setHistoryLoading(false);return;}setHistory(h||[]);const saved=localStorage.getItem("iycon-ai-last-conversation"),chosen=(h||[]).find(x=>x.id===saved&&x.status!=="archived")||(h||[]).find(x=>x.status!=="archived"&&a?.find(z=>z.id===x.agent_id)?.agent_key===(localStorage.getItem("iycon-ai-assistant")||"events"));if(chosen){const ag=(a||[]).find(x=>x.id===chosen.agent_id);if(ag){setAssistantId(ag.agent_key);localStorage.setItem("iycon-ai-assistant",ag.agent_key);}const {data:m,error:me}=await supabase.from("iycon_ai_messages").select("id,role,content,created_at").eq("conversation_id",chosen.id).order("created_at",{ascending:true}).limit(300);if(!live)return;if(me)setError(me.message);else{setConversationId(chosen.id);localStorage.setItem("iycon-ai-last-conversation",chosen.id);setMessages((m||[]).filter(x=>x.role==="user"||x.role==="assistant"));}}setHistoryLoading(false);})();return()=>{live=false;};},[]);
 
-  function chooseAssistant(id){
-    setAssistantId(id);setMessages([]);setConversationId(null);setError("");setDraft("");
+
+  async function chooseAssistant(id){
+    setAssistantId(id);localStorage.setItem("iycon-ai-assistant",id);setMessages([]);setConversationId(null);setError("");setDraft("");
+    const agent=agents.find(a=>a.agent_key===id),recent=history.find(x=>x.agent_id===agent?.id&&x.status!=="archived");
+    if(recent)await openConversation(recent.id);else newConversation();
   }
 
   async function sendMessage(value=draft){
@@ -42,7 +55,7 @@ export default function IYCONAI({ onBack }) {
         body:{assistant:assistantId,message:text,conversation_id:conversationId}
       });
       if(invokeError)throw invokeError;
-      if(data?.conversation_id)setConversationId(data.conversation_id);
+      if(data?.conversation_id){setConversationId(data.conversation_id);localStorage.setItem("iycon-ai-last-conversation",data.conversation_id);await refreshHistory(user?.id);}
       const answer=data?.reply||data?.message||data?.response;
       if(!answer)throw new Error(data?.error||"The assistant returned an empty response.");
       setMessages(current=>[...current,{id:Date.now()+1,role:"assistant",content:String(answer)}]);
@@ -79,15 +92,19 @@ export default function IYCONAI({ onBack }) {
       <span className="iyai-secure-label">MEMBER SPACE</span>
     </header>
     <div className="iyai-layout">
-      <aside className="iyai-sidebar">
+      <aside className={"iyai-sidebar "+(historyOpen?"open":"")}>
+        <button className="iyai-new-chat" onClick={newConversation}>＋ New chat</button>
         <div className="iyai-sidebar-title">YOUR ASSISTANTS</div>
         {ASSISTANTS.map(a=><button key={a.id} className={assistantId===a.id?"iyai-assistant active":"iyai-assistant"} onClick={()=>chooseAssistant(a.id)}>
           <span className="iyai-assistant-icon">{a.icon}</span><span className="iyai-assistant-copy"><b>{a.name}</b><small>{a.description}</small></span>
         </button>)}
+        <div className="iyai-history-head"><b>{showArchived?"ARCHIVED CHATS":"RECENT CHATS"}</b><button onClick={()=>setShowArchived(v=>!v)}>{showArchived?"Active":"Archived"}</button></div>
+        <input className="iyai-history-search" value={historySearch} onChange={e=>setHistorySearch(e.target.value)} placeholder="Search conversations…" aria-label="Search conversations"/>
+        <div className="iyai-history-list">{visibleHistory.map(row=><div className={"iyai-history-item "+(conversationId===row.id?"selected":"")} key={row.id}><button className="iyai-history-open" onClick={()=>openConversation(row.id)}><span>{row.title||"New conversation"}</span><small>{new Date(row.updated_at).toLocaleDateString()}</small></button><details className="iyai-history-menu"><summary aria-label="Conversation actions">⋮</summary><div><button onClick={()=>renameConversation(row)}>Rename</button>{row.status!=="archived"&&<button onClick={()=>archiveConversation(row)}>Archive</button>}<button className="danger" onClick={()=>deleteConversation(row)}>Delete</button></div></details></div>)}{!visibleHistory.length&&<p className="iyai-history-empty">{historyLoading?"Loading history…":"No conversations here yet."}</p>}</div>
         <div className="iyai-sidebar-note"><b>Private by design</b><p>Your conversations are for your member experience. Restricted organisational records are not available to Member AI.</p></div>
       </aside>
       <main className="iyai-chat">
-        <div className="iyai-chat-heading">
+        <div className="iyai-chat-heading"><button className="iyai-mobile-history" onClick={()=>setHistoryOpen(v=>!v)}>☰ Chats</button>
           <div><span className="iyai-eyebrow">IYCON MEMBER AI</span><h1>{active.name}</h1><p>{active.description}</p></div>
           <div className="iyai-font-controls" aria-label="Response text size">
             <span>Text size</span><button onClick={()=>setFontSize(s=>Math.max(12,s-1))} aria-label="Decrease response text size" disabled={fontSize<=12}>A−</button><button onClick={()=>setFontSize(s=>Math.min(22,s+1))} aria-label="Increase response text size" disabled={fontSize>=22}>A+</button><button onClick={()=>setFontSize(15)} aria-label="Reset response text size">Reset</button>
