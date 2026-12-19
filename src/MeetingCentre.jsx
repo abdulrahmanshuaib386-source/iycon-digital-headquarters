@@ -8,7 +8,7 @@ import "./MeetingCentre.css";
 const fmt = value => value ? new Date(value).toLocaleString([], { dateStyle:"medium", timeStyle:"short" }) : "Time to be confirmed";
 
 
-function MeetingRoomExperience({meeting,connectionState,callError,showConnectionAlert,dismissAlert,alertDetails,setAlertDetails,expanded,minimized,pipPosition,setPipPosition,onMinimize,onMaximize,onLeave}){
+function MeetingRoomExperience({meeting,connectionState,callError,showConnectionAlert,dismissAlert,alertDetails,setAlertDetails,expanded,minimized,pipPosition,setPipPosition,onMinimize,onMaximize,onLeave,busy,retryMeetingConnection}){
   const participants=useParticipants();
   const tracks=useTracks([Track.Source.Camera,Track.Source.ScreenShare],{onlySubscribed:false});
   const {localParticipant,isMicrophoneEnabled,isCameraEnabled,isScreenShareEnabled}=useLocalParticipant();
@@ -20,13 +20,27 @@ function MeetingRoomExperience({meeting,connectionState,callError,showConnection
   const [view,setView]=useState("gallery");
   const [reaction,setReaction]=useState("");
   const [elapsed,setElapsed]=useState(0);
+  const [localMediaError,setLocalMediaError]=useState("");
+  const [cameraStarting,setCameraStarting]=useState(false);
   useEffect(()=>{const id=setInterval(()=>setElapsed(v=>v+1),1000);return()=>clearInterval(id);},[]);
   const clock=(Math.floor(elapsed/60)).toString().padStart(2,"0")+":"+(elapsed%60).toString().padStart(2,"0");
   const voice=meeting.modality==="voice";
   const screenTracks=tracks.filter(t=>t.source===Track.Source.ScreenShare&&t.publication?.track);
   const cameraTracks=tracks.filter(t=>t.source===Track.Source.Camera&&t.publication?.track);
   const toggleMic=()=>localParticipant.setMicrophoneEnabled(!isMicrophoneEnabled);
-  const toggleCamera=()=>localParticipant.setCameraEnabled(!isCameraEnabled);
+  const toggleCamera=async()=>{
+    if(isCameraEnabled){await localParticipant.setCameraEnabled(false);setLocalMediaError("");return;}
+    setCameraStarting(true);setLocalMediaError("");
+    try{await localParticipant.setCameraEnabled(true);}
+    catch(e){setLocalMediaError(e?.message||"Camera could not start. Allow camera permission in your browser and try again.");}
+    finally{setCameraStarting(false);}
+  };
+  useEffect(()=>{
+    if(voice||connectionState!=="connected"||isCameraEnabled)return;
+    let alive=true;setCameraStarting(true);
+    localParticipant.setCameraEnabled(true).catch(e=>{if(alive)setLocalMediaError(e?.message||"Camera permission is unavailable. Tap Start video to retry.");}).finally(()=>{if(alive)setCameraStarting(false);});
+    return()=>{alive=false;};
+  },[connectionState,voice,localParticipant]);
   const toggleShare=async()=>{try{await localParticipant.setScreenShareEnabled(!isScreenShareEnabled);}catch(e){setReaction("Screen sharing was not started. Check browser permission.");}};
   return <section className={"iylys-room "+(voice?"iylys-voice":"iylys-video")+(focusMode?" iylys-focus":"")}>
     {minimized?<div className="iylys-pip" onPointerDown={e=>e.currentTarget.setPointerCapture(e.pointerId)} onPointerMove={e=>{if(e.buttons===1)setPipPosition({x:Math.max(8,window.innerWidth-e.clientX-170),y:Math.max(8,window.innerHeight-e.clientY-35)});}} style={{right:pipPosition.x,bottom:pipPosition.y}}><div className="iylys-pip-avatar">{(participants.find(p=>p.isSpeaking)?.name||"Y").slice(0,1).toUpperCase()}</div><div className="iylys-pip-info"><b>{participants.find(p=>p.isSpeaking)?.name||"IYCON Meeting"}</b><small>● {connectionState==="connected"?"Connected":"Reconnecting"}</small></div><button onClick={toggleMic} aria-label="Toggle microphone">{isMicrophoneEnabled?"Mic":"Muted"}</button><button onClick={onMaximize} aria-label="Maximize call">□</button><button className="pip-leave" onClick={leaveMeeting}>×</button></div>:<><header className="iylys-topbar"><div className="iylys-brand"><span className="iylys-mark">I</span><div><b>iylys</b><small>IYCON MEETING SPACE</small></div></div><div className="iylys-meeting-title"><b>{meeting.title}</b><span><i/> {connectionState==="connected"?"Connected":connectionState==="disconnected"?"Reconnecting":"Connecting"} · {clock}</span></div><div className="iylys-mode-switch"><span className={!voice?"selected":""}>Video</span><span className={voice?"selected":""}>Voice</span></div><div className="iylys-window-actions"><button className={"iylys-focus-button "+(focusMode?"on":"")} onClick={()=>setFocusMode(v=>!v)}>✧ Focus mode</button><button className="iylys-window-button" onClick={onMaximize} aria-label="Full screen">⛶</button><button className="iylys-window-button" onClick={onMinimize} aria-label="Minimize">—</button><button className="iylys-exit-button" onClick={leaveMeeting}>Exit meeting</button></div></header>
@@ -34,7 +48,8 @@ function MeetingRoomExperience({meeting,connectionState,callError,showConnection
     <div className="iylys-stage-wrap">
       <main className={"iylys-stage "+(view==="screen"?"screen-view":"")+(magnify?" magnified":"")}>
         {screenTracks.length>0&&<div className="iylys-screen-stage"><div className="iylys-screen-label">▣ LIVE SCREEN SHARE · {screenTracks[0].participant.isLocal?"You":(screenTracks[0].participant.name||"Presenter")}</div><VideoTrack trackRef={screenTracks[0]} /></div>}
-        {!voice&&view!=="screen"&&<div className="iylys-participant-grid">{cameraTracks.map(track=><article className="iylys-participant-tile" key={track.publication.trackSid||track.participant.identity}><VideoTrack trackRef={track}/><span>{track.participant.isLocal?"You":(track.participant.name||"IYCON member")}</span></article>)}{participants.filter(p=>!cameraTracks.some(t=>t.participant.identity===p.identity)).map(p=><article className="iylys-participant-tile iylys-avatar-tile" key={p.identity}><div>{(p.isLocal?"Y":(p.name||"M")).slice(0,1).toUpperCase()}</div><b>{p.isLocal?"You":(p.name||"IYCON member")}</b><small>Camera off</small></article>)}</div>}
+        {!voice&&localMediaError&&<div className="iylys-camera-warning"><b>Your camera is not active</b><span>{localMediaError}</span><button onClick={toggleCamera} disabled={cameraStarting}>{cameraStarting?"Starting camera…":"Allow camera & retry"}</button></div>}
+        {!voice&&view!=="screen"&&<div className="iylys-participant-grid">{cameraTracks.map(track=><article className="iylys-participant-tile" key={track.publication.trackSid||track.participant.identity}><VideoTrack trackRef={track}/><span>{track.participant.isLocal?"You":(track.participant.name||"IYCON member")}</span></article>)}{participants.filter(p=>!cameraTracks.some(t=>t.participant.identity===p.identity)).map(p=><article className="iylys-participant-tile iylys-avatar-tile" key={p.identity}><div>{(p.isLocal?"Y":(p.name||"M")).slice(0,1).toUpperCase()}</div><b>{p.isLocal?"You":(p.name||"IYCON member")}</b><small>{p.isLocal&&cameraStarting?"Starting camera…":p.isLocal?"Your camera is off":"Camera off"}</small>{p.isLocal&&!isCameraEnabled&&<button className="iylys-camera-inline" onClick={toggleCamera}>{cameraStarting?"Starting…":"Turn camera on"}</button>}</article>)}</div>}
         {voice&&<div className="iylys-voice-stage"><div className="iylys-voice-orbit"><span>◖</span></div><span className="iylys-live-pill">● LIVE VOICE ROOM</span><h2>{meeting.title}</h2><p>{participants.length} participant{participants.length===1?"":"s"} connected</p><div className="iylys-voice-people">{participants.map(p=><div key={p.identity}><span>{(p.isLocal?"Y":(p.name||"M")).slice(0,1).toUpperCase()}</span><b>{p.isLocal?"You":(p.name||"Member")}</b><small>{p.isLocal?"You": "Connected"}</small></div>)}</div></div>}
         {privacyVeil&&<div className="iylys-privacy-veil"><span>◈</span><b>Privacy veil enabled</b><small>Your local view is covered. This does not hide content from other participants.</small><button onClick={()=>setPrivacyVeil(false)}>Return to meeting</button></div>}
         <div className="iylys-stage-caption">{voice?"VOICE-ONLY SESSION":"IYCON · SECURE COMMUNITY CONFERENCE"} <span>{participants.length} IN ROOM</span></div>
@@ -192,7 +207,7 @@ export default function MeetingCentre({ onBack, active = true }) {
   };
 
   if(session)return <LiveKitRoom key={session.token} token={session.token} serverUrl={session.serverUrl} connect={true} video={session.meeting.modality!=="voice"} audio={true} onConnected={()=>{setConnectionState("connected");setCallError("");setShowConnectionAlert(false);}} onDisconnected={reason=>{setConnectionState("disconnected");setCallError(reason?`LiveKit disconnected (${reason.toString?.()||String(reason)}).`:"LiveKit ended the connection. Check your network and try reconnecting.");setShowConnectionAlert(true);}} onError={error=>{const detail=error?.message||"LiveKit reported a meeting connection error.";setCallError(/token|unauthori[sz]ed|401/i.test(detail)?detail+" Check that LIVEKIT_URL, LIVEKIT_API_KEY and LIVEKIT_API_SECRET are from the same LiveKit project, then redeploy this Edge Function.":detail);setShowConnectionAlert(true);setConnectionState("disconnected");}} data-lk-theme="default" className="iy-livekit-room">
-    <MeetingRoomExperience meeting={session.meeting} connectionState={connectionState} callError={callError} showConnectionAlert={showConnectionAlert} dismissAlert={()=>setShowConnectionAlert(false)} alertDetails={alertDetails} setAlertDetails={setAlertDetails} expanded={expanded} minimized={minimized} pipPosition={pipPosition} setPipPosition={setPipPosition} onMinimize={minimizeCall} onMaximize={maximizeCall} onLeave={()=>{setSession(null);setMinimized(false);setExpanded(false);setCallError("");setConnectionState("connecting");}} />
+    <MeetingRoomExperience busy={busy} retryMeetingConnection={retryMeetingConnection} meeting={session.meeting} connectionState={connectionState} callError={callError} showConnectionAlert={showConnectionAlert} dismissAlert={()=>setShowConnectionAlert(false)} alertDetails={alertDetails} setAlertDetails={setAlertDetails} expanded={expanded} minimized={minimized} pipPosition={pipPosition} setPipPosition={setPipPosition} onMinimize={minimizeCall} onMaximize={maximizeCall} onLeave={()=>{setSession(null);setMinimized(false);setExpanded(false);setCallError("");setConnectionState("connecting");}} />
   </LiveKitRoom>;
 
   if(!active)return null;
