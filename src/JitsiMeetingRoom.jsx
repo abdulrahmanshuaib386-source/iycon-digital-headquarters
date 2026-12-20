@@ -26,7 +26,16 @@ export default function JitsiMeetingRoom({ session, minimized, onLeave, onConnec
   const [elapsed, setElapsed] = useState(0);
   const [loadState, setLoadState] = useState("loading");
   const [details, setDetails] = useState("");
+  const [controlsOpen, setControlsOpen] = useState(true);
+  const [audioMuted, setAudioMuted] = useState(false);
+  const [videoMuted, setVideoMuted] = useState(session.meeting.modality === "voice");
+  const [sharing, setSharing] = useState(false);
   const voice = session.meeting.modality === "voice";
+
+  const command = name => {
+    try { apiRef.current?.executeCommand(name); }
+    catch (error) { setDetails(error?.message || "That meeting control is unavailable."); }
+  };
 
   useEffect(() => {
     const id = setInterval(() => setElapsed(value => value + 1), 1000);
@@ -76,6 +85,9 @@ export default function JitsiMeetingRoom({ session, minimized, onLeave, onConnec
             setDetails("");
           }
         });
+        api.addListener("audioMuteStatusChanged", event => { if (alive) setAudioMuted(!!event?.muted); });
+        api.addListener("videoMuteStatusChanged", event => { if (alive) setVideoMuted(!!event?.muted); });
+        api.addListener("screenSharingStatusChanged", event => { if (alive) setSharing(!!event?.on); });
         api.addListener("videoConferenceLeft", () => { if (alive) onLeave(); });
         api.addListener("readyToClose", () => { if (alive) onLeave(); });
         api.addListener("errorOccurred", event => {
@@ -122,6 +134,22 @@ export default function JitsiMeetingRoom({ session, minimized, onLeave, onConnec
     {loadState === "loading" && <div className="iylys-jitsi-status">Preparing your secure IYCON meeting room…</div>}
     {loadState === "error" && <div className="iylys-alert"><b>Unable to connect</b><span>{details}</span><button onClick={() => window.location.reload()}>Reload page</button><button onClick={leave}>Close meeting</button></div>}
     <div className="iylys-jitsi-frame" ref={mountRef} aria-label="IYCON JaaS video conference" />
+    {!minimized && <section className={"iylys-control-drawer" + (controlsOpen ? " is-open" : " is-closed")} aria-label="Video call controls">
+      <button type="button" className="iylys-drawer-handle" onClick={() => setControlsOpen(value => !value)} aria-expanded={controlsOpen}>
+        <span className="iylys-drawer-grip" /><b>{controlsOpen ? "Hide call controls" : "Call controls"}</b><span>{controlsOpen ? "⌄" : "⌃"}</span>
+      </button>
+      <div className="iylys-drawer-buttons">
+        <button type="button" className={audioMuted ? "is-off" : ""} onClick={() => command("toggleAudio")}><span>{audioMuted ? "🔇" : "🎙"}</span><small>{audioMuted ? "Unmute" : "Mute"}</small></button>
+        {!voice && <button type="button" className={videoMuted ? "is-off" : ""} onClick={() => command("toggleVideo")}><span>{videoMuted ? "📷" : "🎥"}</span><small>{videoMuted ? "Camera on" : "Camera off"}</small></button>}
+        <button type="button" onClick={() => command("toggleParticipantsPane")}><span>👥</span><small>People</small></button>
+        <button type="button" onClick={() => command("toggleChat")}><span>💬</span><small>Chat</small></button>
+        {!voice && <button type="button" className={sharing ? "is-active" : ""} onClick={() => command("toggleShareScreen")}><span>▣</span><small>{sharing ? "Stop share" : "Share screen"}</small></button>}
+        <button type="button" onClick={() => command("toggleRaiseHand")}><span>✋</span><small>Raise hand</small></button>
+        <button type="button" onClick={() => command("toggleSettings")}><span>⚙</span><small>Settings</small></button>
+        <button type="button" onClick={onMaximize}><span>⛶</span><small>Full screen</small></button>
+        <button type="button" className="iylys-drawer-leave" onClick={leave}><span>☎</span><small>Leave</small></button>
+      </div>
+    </section>}
     <footer className="iylys-jitsi-footer"><span>Powered by Jitsi as a Service</span><span>Use the controls inside the meeting window for microphone, camera, chat and screen sharing.</span></footer>
     {minimized && <div className="iylys-pip iylys-jitsi-pip"><div className="iylys-pip-avatar">I</div><div className="iylys-pip-info"><b>{session.meeting.title}</b><small>Meeting is still open</small></div><button onClick={onMaximize}>Return</button><button className="pip-leave" onClick={leave}>×</button></div>}
   </section>;
