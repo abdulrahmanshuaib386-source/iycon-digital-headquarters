@@ -166,3 +166,15 @@ body.iylys-call-expanded .iy-livekit-room:has(.iylys-room){inset:0!important;wid
  .iylys-jitsi-room .iylys-exit-button{min-height:36px}
  .iylys-jitsi-footer{font-size:8px;flex-direction:column;gap:3px}
 }
+
+/* Member invitation panel */
+.iy-invite-search{width:100%;margin:8px 0 14px;padding:12px 14px;border:1px solid #dce6eb;border-radius:10px;background:#fbfdfd;color:#19394e;font:500 12px "DM Sans",sans-serif}
+.iy-invite-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;max-height:340px;overflow:auto}
+.iy-invite-person{display:flex;align-items:center;gap:9px;padding:9px;border:1px solid #e3edf0;border-radius:10px;background:#fbfdfd;color:#24475b;font-size:10px;cursor:pointer}
+.iy-invite-person input{accent-color:#1d5f9f}
+.iy-invite-person img,.iy-invite-person>span{width:32px;height:32px;flex:0 0 32px;object-fit:cover;border-radius:50%;display:grid;place-items:center;background:#eaf3fc;color:#286ba8;font-weight:900}
+.iy-invite-person b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iy-invite-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;padding-top:13px;border-top:1px solid #e7eff1;color:#526d7b;font-size:10px}
+.iy-invite-footer button{border:0;border-radius:9px;background:#1d5f9f;color:white;padding:11px 15px;font-weight:800}
+.iy-invite-footer button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:600px){.iy-invite-grid{grid-template-columns:1fr}.iy-invite-footer{align-items:stretch;flex-direction:column}.iy-invite-footer button{width:100%}}
