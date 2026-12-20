@@ -60,7 +60,7 @@ function Icon({ name, size = 20 }) {
 }
 
 
-function CommunityHome({onNavigate,onOpenProfile}) {
+function CommunityHome({onNavigate,onOpenProfile,onMessageMember}) {
   const [highlights,setHighlights]=useState([]);
   const [gallery,setGallery]=useState([]);
   const [faceOfWeek,setFaceOfWeek]=useState(null);
