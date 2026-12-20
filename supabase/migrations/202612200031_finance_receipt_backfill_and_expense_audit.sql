@@ -146,7 +146,7 @@ RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path=public
-AS $
+AS $$
 BEGIN
   IF OLD.status='paid' AND NEW.status IS DISTINCT FROM 'paid' THEN
     UPDATE public.iycon_finance_official_receipts
@@ -158,7 +158,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$;
+$$;
 DROP TRIGGER IF EXISTS iycon_void_receipt_on_payment_reversal ON public.iycon_payment_submissions;
 CREATE TRIGGER iycon_void_receipt_on_payment_reversal
 AFTER UPDATE OF status ON public.iycon_payment_submissions
@@ -170,7 +170,7 @@ RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path=public
-AS $
+AS $$
 BEGIN
   IF OLD.status='paid' THEN
     IF NEW.user_id IS DISTINCT FROM OLD.user_id
@@ -191,7 +191,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$;
+$$;
 DROP TRIGGER IF EXISTS iycon_guard_verified_payment_trigger ON public.iycon_payment_submissions;
 CREATE TRIGGER iycon_guard_verified_payment_trigger
 BEFORE UPDATE ON public.iycon_payment_submissions
