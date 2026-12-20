@@ -74,7 +74,7 @@ export default function StoryPulse(){
  };
 
  const chooseMention=member=>{
-  setReplyDraft(old=>old.replace(/@[^^\s@]*$/,"@"+member.full_name+" "));
+  setReplyDraft(old=>old.replace(/@[^\s@]*$/,"@"+member.full_name+" "));
   setMentionIds(old=>old.includes(member.id)?old:[...old,member.id]);
   setMentionQuery(null);setMentionResults([]);
  };
