@@ -137,3 +137,32 @@ body.iylys-call-expanded .iy-livekit-room:has(.iylys-room){inset:0!important;wid
 .iy-record-entry-list>article>div:first-child{min-width:0}
 .iy-record-entry-list>article b{font-size:11px;color:#294965}
 .iy-record-entry-list>article p{font-size:10px;line-height:1.6;color:#75879a;white-space:pre-wrap;margin:5px 0 0;overflow-wrap:anywhere}
+
+
+/* Jitsi Meet room integration */
+.iylys-jitsi-room{position:fixed!important;inset:0!important;z-index:1200!important;width:100vw!important;height:100dvh!important;min-height:0!important;background:#0b1728!important;color:#eef6ff!important;display:flex;flex-direction:column;overflow:hidden}
+.iylys-jitsi-room .iylys-topbar{flex-shrink:0;min-height:70px;height:auto;padding:11px 18px;background:#101f33;border-bottom:1px solid #ffffff18}
+.iylys-jitsi-room .iylys-meeting-title{flex:1;min-width:120px}
+.iylys-jitsi-room .iylys-window-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.iylys-jitsi-room .iylys-status-pending{background:#e8b65d!important}
+.iylys-jitsi-frame{position:relative;flex:1;min-height:0;width:100%;background:#0b1728}
+.iylys-jitsi-frame>iframe{display:block;width:100%!important;height:100%!important;border:0!important}
+.iylys-jitsi-status{position:absolute;z-index:3;top:88px;left:50%;transform:translateX(-50%);padding:10px 16px;border:1px solid #4779a8;border-radius:30px;background:#102c49;color:#d9ecff;font-size:12px;box-shadow:0 8px 24px #0005}
+.iylys-jitsi-footer{flex-shrink:0;display:flex;justify-content:space-between;gap:12px;padding:8px 15px;background:#101f33;border-top:1px solid #ffffff16;color:#9db4ce;font-size:9px}
+.iylys-jitsi-footer span:first-child{font-weight:800;color:#d7e9fa}
+.iylys-jitsi-room .iylys-alert{z-index:4;margin:8px 12px}
+.iylys-jitsi-pip{position:fixed;z-index:1401}
+.iylys-jitsi-room.iylys-minimized{background:transparent!important;pointer-events:none}
+.iylys-jitsi-room.iylys-minimized .iylys-topbar,.iylys-jitsi-room.iylys-minimized .iylys-jitsi-footer{display:none}
+.iylys-jitsi-room.iylys-minimized .iylys-jitsi-frame{position:fixed;right:12px;bottom:75px;width:1px;height:1px;opacity:0;pointer-events:none}
+.iylys-jitsi-room.iylys-minimized .iylys-jitsi-pip{pointer-events:auto}
+@media(max-width:760px){
+ .iylys-jitsi-room .iylys-topbar{padding:9px 11px;gap:8px}
+ .iylys-jitsi-room .iylys-brand{min-width:auto}
+ .iylys-jitsi-room .iylys-brand b{font-size:16px}
+ .iylys-jitsi-room .iylys-brand small{font-size:6px}
+ .iylys-jitsi-room .iylys-meeting-title{order:3;flex-basis:100%}
+ .iylys-jitsi-room .iylys-window-actions{width:100%;justify-content:flex-end}
+ .iylys-jitsi-room .iylys-exit-button{min-height:36px}
+ .iylys-jitsi-footer{font-size:8px;flex-direction:column;gap:3px}
+}
