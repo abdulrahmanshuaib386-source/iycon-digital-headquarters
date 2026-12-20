@@ -59,7 +59,11 @@ CREATE OR REPLACE FUNCTION public.iycon_send_executive_announcement(
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path=public,auth
 AS $$
-DECLARE v_id UUID; v_recipient UUID; v_count INTEGER:=0;
+DECLARE
+ v_announcement_id UUID;
+ v_notification_id UUID;
+ v_recipient UUID;
+ v_count INTEGER:=0;
 BEGIN
  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Authentication required.'; END IF;
  IF NOT (public.has_platform_role('super_admin') OR public.has_platform_role('president')) THEN
@@ -77,26 +81,26 @@ BEGIN
  IF cardinality(p_recipient_ids)>500 THEN RAISE EXCEPTION 'Maximum 500 recipients per announcement.'; END IF;
 
  INSERT INTO public.iycon_executive_announcements(sender_id,title,body,audience_label,recipient_count)
- VALUES(auth.uid(),trim(p_title),trim(p_body),coalesce(nullif(trim(p_audience_label),''),'Selected recipients'),cardinality(ARRAY(SELECT DISTINCT unnest(p_recipient_ids))))
- RETURNING id INTO v_id;
+ VALUES(auth.uid(),trim(p_title),trim(p_body),coalesce(nullif(trim(p_audience_label),''),'Selected recipients'),
+        cardinality(ARRAY(SELECT DISTINCT unnest(p_recipient_ids))))
+ RETURNING id INTO v_announcement_id;
 
  FOR v_recipient IN SELECT DISTINCT unnest(p_recipient_ids) LOOP
   IF v_recipient IS NULL THEN CONTINUE; END IF;
   INSERT INTO public.iycon_notifications(user_id,sender_id,notification_type,title,body,data)
   VALUES(v_recipient,auth.uid(),'executive_announcement',trim(p_title),trim(p_body),
-         jsonb_build_object('announcement_id',v_id,'audience',coalesce(p_audience_label,'Selected recipients')))
-  RETURNING id INTO v_id;
+         jsonb_build_object('announcement_id',v_announcement_id,'audience',coalesce(p_audience_label,'Selected recipients')))
+  RETURNING id INTO v_notification_id;
+
   INSERT INTO public.iycon_executive_announcement_recipients(announcement_id,user_id,notification_id)
-  VALUES((SELECT id FROM public.iycon_executive_announcements
-          WHERE sender_id=auth.uid() AND title=trim(p_title)
-          ORDER BY created_at DESC LIMIT 1),v_recipient,v_id)
+  VALUES(v_announcement_id,v_recipient,v_notification_id)
   ON CONFLICT(announcement_id,user_id) DO NOTHING;
   v_count:=v_count+1;
  END LOOP;
 
- RETURN (SELECT id FROM public.iycon_executive_announcements
-         WHERE sender_id=auth.uid() AND title=trim(p_title)
-         ORDER BY created_at DESC LIMIT 1);
+ UPDATE public.iycon_executive_announcements
+ SET recipient_count=v_count WHERE id=v_announcement_id;
+ RETURN v_announcement_id;
 END;
 $$;
 
