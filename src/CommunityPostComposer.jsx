@@ -48,7 +48,7 @@ export default function CommunityPostComposer({onBack,onPublished}){
     uploaded.push({path,type:"image",sort_order:i});
    }
    const first=uploaded[0];
-   const title=(caption.trim().slice(0,150)||"Community Moment").slice(0,160);
+   const title=(caption.trim().length>=2?caption.trim().slice(0,150):"Community Moment").slice(0,160);
    const {data:post,error:postError}=await supabase.from("community_gallery_posts").insert({
     submitted_by:user.id,title,caption:caption.trim(),post_type:"community",
     media_path:first.path,
