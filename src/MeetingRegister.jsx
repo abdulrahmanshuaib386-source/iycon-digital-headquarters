@@ -44,8 +44,13 @@ export default function MeetingRegister({onBack}){
   setBusy(false);if(e){setError(e.message);return;}
   setSelected(meeting);setRecord(data);setForm(blank);
   const roster=directory.map(m=>({record_id:data.id,meeting_id:meeting.id,user_id:m.id,member_name:m.full_name||"IYCON Member",attendance_status:"absent"}));
-  if(roster.length){const {error:ae}=await supabase.from("meeting_register_attendance").insert(roster);if(ae)setError("Record created, but member attendance roster could not be loaded: "+ae.message);}
-  setAttendance(roster.map((x,i)=>({...x,id:"new-"+i})));setTab("details");
+  if(roster.length){
+   const {error:ae}=await supabase.from("meeting_register_attendance").insert(roster);
+   if(ae)setError("Record created, but member attendance roster could not be loaded: "+ae.message);
+  }
+  const {data:loadedAttendance,error:le}=await supabase.from("meeting_register_attendance").select("*").eq("record_id",data.id).order("member_name");
+  if(le)setError("Record created, but attendance could not be loaded: "+le.message);
+  setAttendance(loadedAttendance||[]);setTab("details");
  };
  const save=async()=>{
   if(!record)return;setBusy(true);setError("");setNotice("");
