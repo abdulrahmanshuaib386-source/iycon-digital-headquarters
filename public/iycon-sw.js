@@ -16,8 +16,8 @@ self.addEventListener("push", (event) => {
   const title = payload.title || "IYCON Headquarters";
   const options = {
     body: payload.body || "You have a new update.",
-    icon: payload.icon || "/images/iycon-notification-icon.png",
-    badge: payload.badge || "/images/iycon-notification-icon.png",
+    icon: payload.icon || "/images/iycon-notification-icon.svg",
+    badge: payload.badge || "/images/iycon-notification-icon.svg",
     tag: payload.tag || "iycon-update",
     renotify: false,
     data: { url: payload.url || IYCON_HOME, ...(payload.data || {}) },
