@@ -84,6 +84,11 @@ Deno.serve(async (req) => {
       .maybeSingle();
     if (participantError) return respond({ error: "Unable to verify your meeting invitation." }, 500);
 
+    // An explicit host removal is a hard deny, even for public/member meetings.
+    if (!isHost && participant?.invitation_status === "removed") {
+      return respond({ error: "The meeting host has revoked your access to this meeting." }, 403);
+    }
+
     let allowed = isHost || ["invited", "accepted", "tentative"].includes(participant?.invitation_status || "");
     if (!allowed && meeting.access_level === "public") allowed = true;
     if (!allowed && meeting.access_level === "members") {
