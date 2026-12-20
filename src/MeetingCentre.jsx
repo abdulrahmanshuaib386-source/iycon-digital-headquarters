@@ -1,67 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { LiveKitRoom, RoomAudioRenderer, VideoTrack, useTracks, useParticipants, useLocalParticipant, useRoomContext } from "@livekit/components-react";
-import { Track } from "livekit-client";
-import "@livekit/components-styles";
+import JitsiMeetingRoom from "./JitsiMeetingRoom.jsx";
 import { supabase } from "./auth/AuthContext.jsx";
 import "./MeetingCentre.css";
 
 const fmt = value => value ? new Date(value).toLocaleString([], { dateStyle:"medium", timeStyle:"short" }) : "Time to be confirmed";
-
-
-function MeetingRoomExperience({meeting,connectionState,callError,showConnectionAlert,dismissAlert,alertDetails,setAlertDetails,expanded,minimized,pipPosition,setPipPosition,onMinimize,onMaximize,onLeave,busy,retryMeetingConnection}){
-  const participants=useParticipants();
-  const tracks=useTracks([Track.Source.Camera,Track.Source.ScreenShare],{onlySubscribed:false});
-  const {localParticipant,isMicrophoneEnabled,isCameraEnabled,isScreenShareEnabled}=useLocalParticipant();
-  const room=useRoomContext();
-  const leaveMeeting=async()=>{try{await room.disconnect();}finally{onLeave();}};
-  const [privacyVeil,setPrivacyVeil]=useState(false);
-  const [magnify,setMagnify]=useState(false);
-  const [focusMode,setFocusMode]=useState(false);
-  const [view,setView]=useState("gallery");
-  const [reaction,setReaction]=useState("");
-  const [elapsed,setElapsed]=useState(0);
-  const [localMediaError,setLocalMediaError]=useState("");
-  const [cameraStarting,setCameraStarting]=useState(false);
-  useEffect(()=>{const id=setInterval(()=>setElapsed(v=>v+1),1000);return()=>clearInterval(id);},[]);
-  const clock=(Math.floor(elapsed/60)).toString().padStart(2,"0")+":"+(elapsed%60).toString().padStart(2,"0");
-  const voice=meeting.modality==="voice";
-  const screenTracks=tracks.filter(t=>t.source===Track.Source.ScreenShare&&t.publication?.track);
-  const cameraTracks=tracks.filter(t=>t.source===Track.Source.Camera&&t.publication?.track);
-  const toggleMic=()=>localParticipant.setMicrophoneEnabled(!isMicrophoneEnabled);
-  const toggleCamera=async()=>{
-    if(isCameraEnabled){await localParticipant.setCameraEnabled(false);setLocalMediaError("");return;}
-    setCameraStarting(true);setLocalMediaError("");
-    try{await localParticipant.setCameraEnabled(true);}
-    catch(e){setLocalMediaError(e?.message||"Camera could not start. Allow camera permission in your browser and try again.");}
-    finally{setCameraStarting(false);}
-  };
-  useEffect(()=>{
-    if(voice||connectionState!=="connected"||isCameraEnabled)return;
-    let alive=true;setCameraStarting(true);
-    localParticipant.setCameraEnabled(true).catch(e=>{if(alive)setLocalMediaError(e?.message||"Camera permission is unavailable. Tap Start video to retry.");}).finally(()=>{if(alive)setCameraStarting(false);});
-    return()=>{alive=false;};
-  },[connectionState,voice,localParticipant]);
-  const toggleShare=async()=>{try{await localParticipant.setScreenShareEnabled(!isScreenShareEnabled);}catch(e){setReaction("Screen sharing was not started. Check browser permission.");}};
-  return <section className={"iylys-room "+(voice?"iylys-voice":"iylys-video")+(focusMode?" iylys-focus":"")}>
-    {minimized?<div className="iylys-pip" onPointerDown={e=>e.currentTarget.setPointerCapture(e.pointerId)} onPointerMove={e=>{if(e.buttons===1)setPipPosition({x:Math.max(8,window.innerWidth-e.clientX-170),y:Math.max(8,window.innerHeight-e.clientY-35)});}} style={{right:pipPosition.x,bottom:pipPosition.y}}><div className="iylys-pip-avatar">{(participants.find(p=>p.isSpeaking)?.name||"Y").slice(0,1).toUpperCase()}</div><div className="iylys-pip-info"><b>{participants.find(p=>p.isSpeaking)?.name||"IYCON Meeting"}</b><small>● {connectionState==="connected"?"Connected":"Reconnecting"}</small></div><button onClick={toggleMic} aria-label="Toggle microphone">{isMicrophoneEnabled?"Mic":"Muted"}</button><button onClick={onMaximize} aria-label="Maximize call">□</button><button className="pip-leave" onClick={leaveMeeting}>×</button></div>:<><header className="iylys-topbar"><div className="iylys-brand"><span className="iylys-mark">I</span><div><b>iylys</b><small>IYCON MEETING SPACE</small></div></div><div className="iylys-meeting-title"><b>{meeting.title}</b><span><i/> {connectionState==="connected"?"Connected":connectionState==="disconnected"?"Reconnecting":"Connecting"} · {clock}</span></div><div className="iylys-mode-switch"><span className={!voice?"selected":""}>Video</span><span className={voice?"selected":""}>Voice</span></div><div className="iylys-window-actions"><button className={"iylys-focus-button "+(focusMode?"on":"")} onClick={()=>setFocusMode(v=>!v)}>✧ Focus mode</button><button className="iylys-window-button" onClick={onMaximize} aria-label="Full screen">⛶</button><button className="iylys-window-button" onClick={onMinimize} aria-label="Minimize">—</button><button className="iylys-exit-button" onClick={leaveMeeting}>Exit meeting</button></div></header>
-    {showConnectionAlert&&(connectionState!=="connected"||callError)&&<div className="iylys-alert"><b>{connectionState==="disconnected"?"Connection interrupted":"Connecting to your room"}</b><span>{connectionState==="disconnected"?"Connection interrupted — Retrying...":"Connecting to your meeting..."}</span><button onClick={dismissAlert}>Dismiss</button>{connectionState==="disconnected"&&<button disabled={busy} onClick={retryMeetingConnection}>{busy?"Reconnecting…":"Reconnect"}</button>}<button onClick={()=>setAlertDetails(v=>!v)}>Details</button>{alertDetails&&<small className="iylys-alert-details">{callError||"LiveKit is attempting to restore your secure meeting connection."}</small>}</div>}
-    <div className="iylys-stage-wrap">
-      <main className={"iylys-stage "+(view==="screen"?"screen-view":"")+(magnify?" magnified":"")}>
-        {screenTracks.length>0&&<div className="iylys-screen-stage"><div className="iylys-screen-label">▣ LIVE SCREEN SHARE · {screenTracks[0].participant.isLocal?"You":(screenTracks[0].participant.name||"Presenter")}</div><VideoTrack trackRef={screenTracks[0]} /></div>}
-        {!voice&&localMediaError&&<div className="iylys-camera-warning"><b>Your camera is not active</b><span>{localMediaError}</span><button onClick={toggleCamera} disabled={cameraStarting}>{cameraStarting?"Starting camera…":"Allow camera & retry"}</button></div>}
-        {!voice&&view!=="screen"&&<div className="iylys-participant-grid">{cameraTracks.map(track=><article className="iylys-participant-tile" key={track.publication.trackSid||track.participant.identity}><VideoTrack trackRef={track}/><span>{track.participant.isLocal?"You":(track.participant.name||"IYCON member")}</span></article>)}{participants.filter(p=>!cameraTracks.some(t=>t.participant.identity===p.identity)).map(p=><article className="iylys-participant-tile iylys-avatar-tile" key={p.identity}><div>{(p.isLocal?"Y":(p.name||"M")).slice(0,1).toUpperCase()}</div><b>{p.isLocal?"You":(p.name||"IYCON member")}</b><small>{p.isLocal&&cameraStarting?"Starting camera…":p.isLocal?"Your camera is off":"Camera off"}</small>{p.isLocal&&!isCameraEnabled&&<button className="iylys-camera-inline" onClick={toggleCamera}>{cameraStarting?"Starting…":"Turn camera on"}</button>}</article>)}</div>}
-        {voice&&<div className="iylys-voice-stage"><div className="iylys-voice-orbit"><span>◖</span></div><span className="iylys-live-pill">● LIVE VOICE ROOM</span><h2>{meeting.title}</h2><p>{participants.length} participant{participants.length===1?"":"s"} connected</p><div className="iylys-voice-people">{participants.map(p=><div key={p.identity}><span>{(p.isLocal?"Y":(p.name||"M")).slice(0,1).toUpperCase()}</span><b>{p.isLocal?"You":(p.name||"Member")}</b><small>{p.isLocal?"You": "Connected"}</small></div>)}</div></div>}
-        {privacyVeil&&<div className="iylys-privacy-veil"><span>◈</span><b>Privacy veil enabled</b><small>Your local view is covered. This does not hide content from other participants.</small><button onClick={()=>setPrivacyVeil(false)}>Return to meeting</button></div>}
-        <div className="iylys-stage-caption">{voice?"VOICE-ONLY SESSION":"IYCON · SECURE COMMUNITY CONFERENCE"} <span>{participants.length} IN ROOM</span></div>
-      </main>
-      <aside className="iylys-side-panel"><div className="iylys-side-heading"><b>In this room</b><span>{participants.length}</span></div>{participants.map(p=><div className="iylys-person" key={p.identity}><span>{(p.isLocal?"Y":(p.name||"M")).slice(0,1).toUpperCase()}</span><div><b>{p.isLocal?"You":(p.name||"Member")}</b><small>{p.isLocal?"You": "Participant"}</small></div><i>●</i></div>)}<div className="iylys-side-note"><b>Meeting tools</b><p>Use focus mode to reduce distractions. Screen sharing and camera controls are available in video meetings.</p></div></aside>
-    </div>
-    <footer className="iylys-controls"><div className="iylys-control-status"><span className={isMicrophoneEnabled?"":"muted"}>● {isMicrophoneEnabled?"Mic on":"Mic off"}</span>{!voice&&<span className={isCameraEnabled?"":"muted"}>● {isCameraEnabled?"Camera on":"Camera off"}</span>}</div><div className="iylys-control-buttons"><button className={!isMicrophoneEnabled?"disabled":""} onClick={toggleMic}><b>♩</b><small>{isMicrophoneEnabled?"Mute":"Unmute"}</small></button>{!voice&&<button className={!isCameraEnabled?"disabled":""} onClick={toggleCamera}><b>▣</b><small>{isCameraEnabled?"Stop video":"Start video"}</small></button>}{!voice&&<button className={isScreenShareEnabled?"sharing":""} onClick={toggleShare}><b>▧</b><small>{isScreenShareEnabled?"Stop share":"Share screen"}</small></button>}<button className={privacyVeil?"sharing":""} onClick={()=>setPrivacyVeil(v=>!v)}><b>◈</b><small>Privacy veil</small></button>{!voice&&<button className={magnify?"sharing":""} onClick={()=>setMagnify(v=>!v)}><b>⌕</b><small>Magnify</small></button>}<button onClick={()=>setReaction(v=>v?"":"✋") }><b>✋</b><small>React</small></button><button className="iylys-leave" onClick={()=>{room.disconnect();onLeave();}}><b>↗</b><small>Exit meeting</small></button></div></footer>
-    </>}
-    {reaction&&<div className="iylys-reaction-toast">{reaction==="✋"?"Hand raised locally":reaction}<button onClick={()=>setReaction("")}>×</button></div>}
-    <RoomAudioRenderer/>
-  </section>;
-}
 
 export default function MeetingCentre({ onBack, active = true }) {
   const [meetings,setMeetings]=useState([]);
@@ -108,11 +50,11 @@ export default function MeetingCentre({ onBack, active = true }) {
     if(form.starts_at && form.ends_at && new Date(form.ends_at)<=new Date(form.starts_at)){setError("The end time must be later than the start time.");return;}
     setBusy(true);
     const roomName="iycon-"+crypto.randomUUID();
-    const payload={title:form.title.trim(),description:form.description.trim()||null,meeting_type:form.meeting_type,access_level:form.access_level,modality:form.modality,status:form.starts_at?"scheduled":"draft",starts_at:form.starts_at?new Date(form.starts_at).toISOString():null,ends_at:form.ends_at?new Date(form.ends_at).toISOString():null,timezone:"Africa/Lagos",provider:"livekit",provider_room_name:roomName,host_id:user.id};
+    const payload={title:form.title.trim(),description:form.description.trim()||null,meeting_type:form.meeting_type,access_level:form.access_level,modality:form.modality,status:form.starts_at?"scheduled":"draft",starts_at:form.starts_at?new Date(form.starts_at).toISOString():null,ends_at:form.ends_at?new Date(form.ends_at).toISOString():null,timezone:"Africa/Lagos",provider:"jitsi",provider_room_name:roomName,host_id:user.id};
     const {error:insertError}=await supabase.from("meetings").insert(payload);
     setBusy(false);
     if(insertError){setError(insertError.message);return;}
-    setNotice("Meeting created with a LiveKit room. Invitees can join according to the meeting access settings.");
+    setNotice("Meeting created with a Jitsi room. Invitees can join according to the meeting access settings.");
     setForm({title:"",description:"",meeting_type:"community",modality:"video",access_level:"invitation",starts_at:"",ends_at:""});
     setShowCreate(false);loadMeetings();
   };
@@ -124,10 +66,11 @@ export default function MeetingCentre({ onBack, active = true }) {
     if(!authSession){setError("Please sign in to join a meeting.");return;}
     setBusy(true);
     try{
-      const {data,error:tokenError}=await supabase.functions.invoke("meeting-token",{body:{meeting_id:meeting.id}});
-      if(tokenError)throw tokenError;
-      if(!data?.token||!data?.server_url)throw new Error(data?.error||"The meeting service did not return a connection token.");
-      setCallError("");setShowConnectionAlert(true);setConnectionState("connecting");setSession({token:data.token,serverUrl:data.server_url,meeting});
+      if(meeting.provider==="livekit")throw new Error("This meeting was created with the previous LiveKit service and cannot be opened on Jitsi. Its official records are preserved. Please create a new Jitsi meeting.");
+      const {data,error:roomError}=await supabase.functions.invoke("meeting-token",{body:{meeting_id:meeting.id}});
+      if(roomError)throw roomError;
+      if(!data?.room_name||!data?.domain)throw new Error(data?.error||"The meeting service did not return a Jitsi room.");
+      setCallError("");setShowConnectionAlert(true);setConnectionState("connecting");setSession({roomName:data.room_name,displayName:data.display_name,domain:data.domain,meeting});
     }catch(e){setError(e.message||"Unable to prepare the meeting room.");}
     setBusy(false);
   };
@@ -237,9 +180,7 @@ export default function MeetingCentre({ onBack, active = true }) {
     await joinMeeting(meeting);
   };
 
-  if(session)return <LiveKitRoom key={session.token} token={session.token} serverUrl={session.serverUrl} connect={true} video={session.meeting.modality!=="voice"} audio={true} onConnected={()=>{setConnectionState("connected");setCallError("");setShowConnectionAlert(false);}} onDisconnected={reason=>{setConnectionState("disconnected");setCallError(reason?`LiveKit disconnected (${reason.toString?.()||String(reason)}).`:"LiveKit ended the connection. Check your network and try reconnecting.");setShowConnectionAlert(true);}} onError={error=>{const detail=error?.message||"LiveKit reported a meeting connection error.";setCallError(/token|unauthori[sz]ed|401/i.test(detail)?detail+" Check that LIVEKIT_URL, LIVEKIT_API_KEY and LIVEKIT_API_SECRET are from the same LiveKit project, then redeploy this Edge Function.":detail);setShowConnectionAlert(true);setConnectionState("disconnected");}} data-lk-theme="default" className="iy-livekit-room">
-    <MeetingRoomExperience busy={busy} retryMeetingConnection={retryMeetingConnection} meeting={session.meeting} connectionState={connectionState} callError={callError} showConnectionAlert={showConnectionAlert} dismissAlert={()=>setShowConnectionAlert(false)} alertDetails={alertDetails} setAlertDetails={setAlertDetails} expanded={expanded} minimized={minimized} pipPosition={pipPosition} setPipPosition={setPipPosition} onMinimize={minimizeCall} onMaximize={maximizeCall} onLeave={()=>{setSession(null);setMinimized(false);setExpanded(false);setCallError("");setConnectionState("connecting");}} />
-  </LiveKitRoom>;
+  if(session)return <JitsiMeetingRoom key={session.roomName} session={session} minimized={minimized} onConnectionChange={setConnectionState} onError={message=>{setCallError(message);setShowConnectionAlert(true);setConnectionState("disconnected");}} onMaximize={maximizeCall} onMinimize={minimizeCall} onLeave={()=>{setSession(null);setMinimized(false);setExpanded(false);setCallError("");setConnectionState("connecting");}} />;
 
   if(!active)return null;
   return <div className="iy-meeting-centre">
@@ -275,6 +216,6 @@ export default function MeetingCentre({ onBack, active = true }) {
       {recordTab!=="attendance"&&<div className="iy-record-entry-list"><div className="iy-record-entry-list-head"><b>Saved {recordTab} entries</b><span>{recordRows.length} record(s)</span></div>{recordRows.map(row=><article key={row.id}><div><b>{row.title||row.resolution_text||row.content?.slice(0,90)||row.summary||"Meeting entry"}</b><p>{row.description||row.summary||row.content||row.due_at||row.status||row.decision_status||""}</p></div><details className="iy-record-entry-menu"><summary aria-label="Record actions">⋮</summary><div><button type="button" onClick={()=>editMeetingRecord(row)}>Edit</button><button type="button" className="danger" onClick={()=>deleteMeetingRecord(row)}>Delete</button></div></details></article>)}{!recordRows.length&&<p className="iy-record-empty">No saved entries in this section yet.</p>}</div>}
     </section>}
     <section className="iy-meeting-records"><div><span className="iy-meeting-eyebrow">ACCOUNTABILITY & CONTINUITY</span><h2>Every meeting leaves a record.</h2><p>Agendas, attendance, approved minutes, resolutions and assigned actions remain part of IYCON's institutional record — not tied to one officeholder.</p></div><div className="iy-record-pills"><button type="button" onClick={()=>{const m=meetings.find(x=>!x.archived_at)||meetings[0];if(m){openMeetingRecords(m);setRecordTab("agenda");}else setShowCreate(true);}}>Agenda & papers <small>Open agenda workspace</small></button><button type="button" onClick={()=>{const m=meetings.find(x=>!x.archived_at)||meetings[0];if(m){openMeetingRecords(m);setRecordTab("attendance");}else setShowCreate(true);}}>Attendance register <small>Open attendance records</small></button><button type="button" onClick={()=>{const m=meetings.find(x=>!x.archived_at)||meetings[0];if(m){openMeetingRecords(m);setRecordTab("minutes");}else setShowCreate(true);}}>Minutes & resolutions <small>Open official minutes</small></button><button type="button" onClick={()=>{const m=meetings.find(x=>!x.archived_at)||meetings[0];if(m){openMeetingRecords(m);setRecordTab("actions");}else setShowCreate(true);}}>Action tracking <small>Open decisions workspace</small></button></div></section>
-    <p className="iy-meeting-footnote">Live voice and video are powered by LiveKit. Joining uses a secure, signed meeting token and the meeting access rules.</p>
+    <p className="iy-meeting-footnote">Live voice and video are provided by the free public Jitsi Meet service. IYCON verifies your account and meeting access before sharing the room name. Public Jitsi rooms are not suitable for confidential executive or financial discussions.</p>
   </div>;
 }
