@@ -7,6 +7,7 @@ import StoryPulse from "./StoryPulse.jsx";
 import CommunityPostComposer from "./CommunityPostComposer.jsx";
 import MeetingCentre from "./MeetingCentre.jsx";
 import MeetingRegister from "./MeetingRegister.jsx";
+import ExecutiveRegister from "./executive/ExecutiveRegister.jsx";
 import FinanceCentre from "./FinanceCentre.jsx";
 import ExecutiveHeadquarters from "./ExecutiveHeadquarters.jsx";
 import ExecutiveOffices from "./executive/ExecutiveOffices.jsx";
@@ -36,7 +37,7 @@ import "./auth/auth.css";
 const palaceImage = "https://upload.wikimedia.org/wikipedia/commons/b/b4/King%27s_palace_in_Iwo.jpg";
 const commissioningImage = "/images/iycon-development-illustration.svg";
 const primaryLinks = [{label:"Community",route:"Community",icon:"users2"},{label:"Communication Centre",route:"Communication Centre",icon:"message"},{label:"Meeting Centre",route:"Meeting Centre",icon:"calendar"},{label:"Cultural Heritage",route:"Cultural Heritage",icon:"landmark"},{label:"Events",route:"Events",icon:"calendar"},{label:"IYCON AI",route:"IYCON AI",icon:"zap"}];
-const secondaryLinks = ["IYCON AI", "Communication Centre", "Events", "Meeting Register", "Meeting Centre", "Executive Connect", "Executive Headquarters", "Executive Offices", "Member Directory", "Member Profile", "My Profile", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support", "Heritage Review Desk", "Administration Centre", "Software & Development Office"];
+const secondaryLinks = ["IYCON AI", "Communication Centre", "Events", "Meeting Register", "Meeting Centre", "Executive Register", "Executive Connect", "Executive Headquarters", "Executive Offices", "Executive Register", "Member Directory", "Member Profile", "My Profile", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support", "Heritage Review Desk", "Administration Centre", "Software & Development Office"];
 
 function Icon({ name, size = 20 }) {
   const paths = {
@@ -356,6 +357,7 @@ function App() {
     {active === "Communication Centre" && <main className="dashboard chatrooms-centre-page"><ChatRooms openDirectUserId={pendingDirectUserId} onDirectOpened={()=>setPendingDirectUserId(null)} onBack={() => select("Community")} onOpenMeetingCentre={() => select("Meeting Centre")} onOpenAI={() => select("IYCON AI")} onOpenProfile={(id) => { setProfileUserId(id); select("Member Profile"); }} /></main>}
     {active === "Executive Headquarters" && <main className="dashboard executive-centre-page"><ExecutiveHeadquarters onBack={() => select("Community")} /></main>}
     {active === "Executive Offices" && <main className="dashboard executive-offices-page"><ExecutiveOffices onBack={() => select("Community")} /></main>}
+    {active === "Executive Register" && <main className="dashboard executive-register-page"><ExecutiveRegister onBack={() => select("Community")} /></main>}
     {active === "Executive Connect" && <main className="dashboard executive-connect-page"><ExecutiveConnect onBack={() => select("Community")} /></main>}
     {active === "Sign In" && <SignIn onBack={() => select("Community")} onRegister={() => select("Register")} onForgot={() => select("Forgot Password")} onSignedIn={() => select("My Profile")} />}
     {active === "Register" && <Register onBack={() => select("Community")} onSignIn={() => select("Sign In")} onRegistered={() => select("My Profile")} />}
