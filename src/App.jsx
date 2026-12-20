@@ -12,6 +12,7 @@ import ExecutiveNotifications from "./executive/ExecutiveNotifications.jsx";
 import SimulationCentre from "./executive/SimulationCentre.jsx";
 import SuperAdminInspection from "./executive/SuperAdminInspection.jsx";
 import FinanceCentre from "./FinanceCentre.jsx";
+import FinanceSummaryCard from "./FinanceSummaryCard.jsx";
 import ExecutiveHeadquarters from "./ExecutiveHeadquarters.jsx";
 import ExecutiveOffices from "./executive/ExecutiveOffices.jsx";
 import ExecutiveConnect from "./ExecutiveConnect.jsx";
@@ -149,6 +150,7 @@ function CommunityHome({onNavigate,onOpenProfile,onMessageMember,unreadMessages=
       <div className="iy2-face-home-copy"><small>MEET THE PEOPLE OF IYCON</small><h2>{faceOfWeek?.display_name||"Celebrating Our People"}</h2><p>{faceOfWeek?.story||"Every week, we shine a light on a member whose presence, service and contribution help make our community stronger."}</p><b>Meet this week's featured member <i>→</i></b></div>
     </button>
     <StoryPulse />
+    <FinanceSummaryCard onOpen={() => onNavigate("Finance")} />
     <button type="button" onClick={()=>onNavigate("Communication Centre")} aria-label={unreadMessages>0?unreadMessages+" unread messages. Open Communication Centre":"Open Communication Centre"} style={{width:"100%",display:"flex",alignItems:"center",justifyContent:"space-between",gap:14,margin:"18px 0 24px",padding:"16px 18px",border:"1px solid #c9e5dc",borderRadius:18,background:"linear-gradient(110deg,#f0faf6,#ffffff)",color:"#123f35",textAlign:"left",cursor:"pointer",boxShadow:"0 8px 24px rgba(8,65,49,.07)"}}>
       <span style={{display:"flex",alignItems:"center",gap:13,minWidth:0}}>
         <span style={{width:44,height:44,flex:"0 0 44px",display:"grid",placeItems:"center",borderRadius:14,background:"#075b49",color:"#fff",fontSize:21}}>✉</span>
