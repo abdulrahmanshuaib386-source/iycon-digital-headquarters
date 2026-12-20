@@ -8,7 +8,7 @@ import {
   loadOfficeRepository, loadOfficeRecords, createOfficeRecord,
   updateOfficeTask, markOfficeNotificationRead, uploadOfficeDocument,
   getOfficeDocumentUrl, createOfficeMeeting, updateOfficeMeeting,
-  updateOfficeCorrespondence
+  updateOfficeCorrespondence, recordPresidentActivity, resumePresidentialControl
 } from "./officeWorkspaceService.js";
 
 const MODULES = [
@@ -177,6 +177,7 @@ export default function ExecutiveOffices({ onBack }) {
   const [notice,setNotice] = useState("");
   const [intelligence,setIntelligence] = useState([]);
   const [intelligenceLoading,setIntelligenceLoading] = useState(false);
+  const [continuityBusy,setContinuityBusy] = useState(false);
 
   const loadExecutiveIntelligence = async (officeList = repository.offices) => {
     if (!repository.executiveOversight || !officeList.length) return;
@@ -202,6 +203,43 @@ export default function ExecutiveOffices({ onBack }) {
   };
 
   useEffect(() => { refreshRepository(); }, []);
+
+  // Foreground interaction heartbeat: background tab refreshes do not count as presidential activity.
+  useEffect(() => {
+    if (!repository.president || !repository.user) return;
+    let lastSent = 0;
+    const sendHeartbeat = async () => {
+      if (document.visibilityState !== "visible" || Date.now() - lastSent < 60000) return;
+      lastSent = Date.now();
+      try {
+        await recordPresidentActivity();
+        setRepository(old => ({ ...old, actingAccessActive: false }));
+      } catch (e) {
+        setError(e.message || "Could not record presidential activity.");
+      }
+    };
+    const onActivity = () => sendHeartbeat();
+    const onVisibility = () => { if (document.visibilityState === "visible") sendHeartbeat(); };
+    window.addEventListener("pointerdown", onActivity, { passive: true });
+    window.addEventListener("keydown", onActivity);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("pointerdown", onActivity);
+      window.removeEventListener("keydown", onActivity);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [repository.president, repository.user?.id]);
+
+  const handleResumeControl = async () => {
+    setContinuityBusy(true); setError(""); setNotice("");
+    try {
+      await resumePresidentialControl();
+      setRepository(old => ({ ...old, actingAccessActive: false }));
+      setNotice("Presidential Control has been restored. The Vice President's temporary access is revoked and a notification has been sent.");
+    } catch (e) {
+      setError(e.message || "Could not resume Presidential Control.");
+    } finally { setContinuityBusy(false); }
+  };
 
   useEffect(() => {
     if (repository.executiveOversight && repository.offices.length) loadExecutiveIntelligence(repository.offices);
@@ -349,6 +387,8 @@ export default function ExecutiveOffices({ onBack }) {
 
     {error && <div className="iy-office-alert error" role="alert">{error}</div>}
     {notice && <div className="iy-office-alert success" role="status">{notice}</div>}
+    {repository.actingAccessActive && <div className="iy-presidential-acting-banner"><span>⚑ TEMPORARY ACTING ACCESS</span><b>You have scoped access to the President’s Office.</b><p>The President remains the constitutional officeholder. Your temporary access is active under the continuity procedure and will end immediately when the President returns or resumes control.</p></div>}
+    {repository.president && <div className="iy-presidential-control-panel"><div><span>LEADERSHIP CONTINUITY</span><b>{repository.actingAccessActive ? "Temporary acting access is active" : "Presidential Control is active"}</b><small>VP access is temporary and limited to the President’s Office.</small></div><button type="button" onClick={handleResumeControl} disabled={continuityBusy}>{continuityBusy ? "Restoring…" : "↺ Resume Presidential Control"}</button></div>}
 
     {!selected ? <>
       <div className="iy-office-metrics">
