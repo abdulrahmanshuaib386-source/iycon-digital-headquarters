@@ -140,5 +140,29 @@ WITH CHECK (
   AND verified_at IS NOT NULL
 );
 
+-- If a verified payment is formally reversed, void its official receipt as well.
+CREATE OR REPLACE FUNCTION public.iycon_void_receipt_when_payment_reversed()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path=public
+AS $
+BEGIN
+  IF OLD.status='paid' AND NEW.status IS DISTINCT FROM 'paid' THEN
+    UPDATE public.iycon_finance_official_receipts
+    SET status='void',
+        void_reason='Underlying payment verification was reversed: ' || COALESCE(NEW.treasurer_note,'No reason supplied'),
+        voided_by=auth.uid(),
+        voided_at=now()
+    WHERE payment_submission_id=NEW.id AND status='issued';
+  END IF;
+  RETURN NEW;
+END;
+$;
+DROP TRIGGER IF EXISTS iycon_void_receipt_on_payment_reversal ON public.iycon_payment_submissions;
+CREATE TRIGGER iycon_void_receipt_on_payment_reversal
+AFTER UPDATE OF status ON public.iycon_payment_submissions
+FOR EACH ROW EXECUTE FUNCTION public.iycon_void_receipt_when_payment_reversed();
+
 NOTIFY pgrst,'reload schema';
 COMMIT;
