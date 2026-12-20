@@ -68,3 +68,11 @@
 .iy-appointment-history{display:grid;gap:7px;margin-top:12px;padding:14px;border:1px solid #e3ece5;border-radius:10px;background:white}.iy-appointment-history article b{display:block;font-size:9px;color:#315943}.iy-appointment-history article small{display:block;margin-top:4px}
 .iy-appointment-foot{margin:10px 0 0;color:#8a9b90;font-size:8px;line-height:1.6}
 @media(max-width:700px){.iy-appointment-centre{padding:12px}.iy-appointment-centre>header{align-items:flex-start;flex-direction:column}.iy-appointment-centre header button{width:100%}.iy-appointment-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.iy-appointment-layout{grid-template-columns:1fr}.iy-appointment-decision{grid-template-columns:1fr 1fr}.iy-appointment-decision input{grid-column:1/-1}.iy-appointment-register-head{align-items:flex-start;flex-direction:column}.iy-appointment-register-head select{width:100%}}
+
+.iy-presidential-acting-banner{margin:14px 0;padding:18px 20px;border:1px solid #e4b85d;border-radius:16px;background:linear-gradient(115deg,#fff8e8,#fffdf6);color:#624b1d;box-shadow:0 8px 24px rgba(103,77,24,.08)}
+.iy-presidential-acting-banner>span,.iy-presidential-control-panel>div>span{display:block;font-size:10px;font-weight:900;letter-spacing:.14em;color:#a0782f}
+.iy-presidential-acting-banner>b{display:block;margin:7px 0;font-size:16px}.iy-presidential-acting-banner p{margin:0;color:#78633c;font-size:12px;line-height:1.6}
+.iy-presidential-control-panel{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:14px 0;padding:16px 18px;border:1px solid #cde6d9;border-radius:16px;background:linear-gradient(110deg,#effaf4,#fff);box-shadow:0 8px 24px rgba(10,80,53,.06)}
+.iy-presidential-control-panel>div{display:grid;gap:5px}.iy-presidential-control-panel>div>b{font-size:15px;color:#164d3b}.iy-presidential-control-panel small{font-size:11px;color:#658276}
+.iy-presidential-control-panel button{border:0;border-radius:10px;padding:11px 15px;background:#075b45;color:#fff;font-size:11px;font-weight:900;cursor:pointer}.iy-presidential-control-panel button:disabled{opacity:.6;cursor:wait}
+@media(max-width:650px){.iy-presidential-control-panel{align-items:stretch;flex-direction:column}.iy-presidential-control-panel button{width:100%}}
