@@ -68,8 +68,8 @@ export default function MeetingCentre({ onBack, active = true }) {
     try{
       const {data,error:roomError}=await supabase.functions.invoke("meeting-token",{body:{meeting_id:meeting.id}});
       if(roomError)throw roomError;
-      if(!data?.room_name||!data?.domain)throw new Error(data?.error||"The meeting service did not return a Jitsi room.");
-      setCallError("");setShowConnectionAlert(true);setConnectionState("connecting");setSession({roomName:data.room_name,displayName:data.display_name,domain:data.domain,meeting});
+      if(!data?.room_name||!data?.domain||!data?.token||!data?.app_id)throw new Error(data?.error||"The meeting service did not return complete JaaS authentication details.");
+      setCallError("");setShowConnectionAlert(true);setConnectionState("connecting");setSession({roomName:data.room_name,displayName:data.display_name,domain:data.domain,appId:data.app_id,token:data.token,meeting});
     }catch(e){setError(e.message||"Unable to prepare the meeting room.");}
     setBusy(false);
   };
