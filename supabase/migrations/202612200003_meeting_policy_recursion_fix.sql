@@ -30,7 +30,7 @@ begin
 
   if meeting_row.host_id = auth.uid()
      or public.has_platform_role('super_admin')
-     or meeting_row.access_level in ('public','members') then
+     or meeting_row.access_level = 'public' then
     return true;
   end if;
 
