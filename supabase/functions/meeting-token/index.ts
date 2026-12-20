@@ -62,10 +62,6 @@ Deno.serve(async (req) => {
     if (["cancelled", "completed"].includes(meeting.status)) {
       return respond({ error: "This meeting is no longer available." }, 403);
     }
-    if (meeting.provider === "livekit") {
-      return respond({ error: "This meeting belongs to the previous LiveKit service. Create a new Jitsi meeting; the old meeting records will remain available." }, 409);
-    }
-
     const isHost = meeting.host_id === user.id;
     const { data: participant, error: participantError } = await admin
       .from("meeting_participants")
@@ -86,11 +82,11 @@ Deno.serve(async (req) => {
     if (!allowed) return respond({ error: "You are not authorised to enter this meeting." }, 403);
 
     let roomName = meeting.provider_room_name;
-    if (!roomName) {
-      roomName = "iycon-" + crypto.randomUUID();
+    if (!roomName) roomName = "iycon-" + crypto.randomUUID();
+    if (meeting.provider !== "jitsi" || !meeting.provider_room_name) {
       const { error: roomUpdateError } = await admin
         .from("meetings").update({ provider: "jitsi", provider_room_name: roomName }).eq("id", meeting.id);
-      if (roomUpdateError) return respond({ error: "Unable to prepare this meeting room. Please try again." }, 500);
+      if (roomUpdateError) return respond({ error: "Unable to prepare this Jitsi meeting room. Please try again." }, 500);
     }
 
     if (meeting.provider && meeting.provider !== "jitsi") {
