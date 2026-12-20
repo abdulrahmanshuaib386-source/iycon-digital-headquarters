@@ -196,6 +196,7 @@ function App() {
   const [authReady, setAuthReady] = useState(false);
   const [memberProfile, setMemberProfile] = useState(null);
   const [isSoftwareOfficer, setIsSoftwareOfficer] = useState(false);
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [unreadMessages, setUnreadMessages] = useState(0);
 
@@ -217,7 +218,7 @@ function App() {
           supabase.rpc("has_platform_role",{required_role:"software_development_officer"}),
           supabase.rpc("has_platform_role",{required_role:"super_admin"})
         ]);
-        if (mounted) { setMemberProfile(profile || null); setIsSoftwareOfficer(role === true || adminRole === true); }
+        if (mounted) { setMemberProfile(profile || null); setIsSoftwareOfficer(role === true || adminRole === true); setIsSuperAdmin(adminRole === true); }
       }
       const storedRoute = localStorage.getItem("iycon-last-member-route") || "Community";
       const requestedRoute = routeName();
@@ -232,8 +233,8 @@ function App() {
           supabase.from("profiles").select("full_name,display_name,avatar_url").eq("id",nextSession.user.id).maybeSingle(),
           supabase.rpc("has_platform_role",{required_role:"software_development_officer"}),
           supabase.rpc("has_platform_role",{required_role:"super_admin"})
-        ]).then(([p,r,ar])=>{if(mounted){setMemberProfile(p.data||null);setIsSoftwareOfficer(r.data===true||ar.data===true);}});
-      } else { setMemberProfile(null); setIsSoftwareOfficer(false); }
+        ]).then(([p,r,ar])=>{if(mounted){setMemberProfile(p.data||null);setIsSoftwareOfficer(r.data===true||ar.data===true);setIsSuperAdmin(ar.data===true);}});
+      } else { setMemberProfile(null); setIsSoftwareOfficer(false); setIsSuperAdmin(false); }
       if (!nextSession) {
         setActive("Sign In");
         if (window.location.hash !== "#/sign-in") window.location.hash = "/sign-in";
@@ -292,19 +293,20 @@ function App() {
         if (!["Sign In", "Register", "Forgot Password"].includes(requested)) window.location.hash = "/sign-in";
         return;
       }
-      const restrictedRoute = ["Software & Development Office", "Simulation & Inspection Centre", "Super Admin Inspection"].includes(requested);\n      const safeRequested = restrictedRoute && !isSoftwareOfficer ? "Community" : requested;
+      const restrictedRoute = ["Software & Development Office", "Simulation & Inspection Centre", "Super Admin Inspection"].includes(requested);\n      const safeRequested = (restrictedRoute && !isSoftwareOfficer) || (requested === "Super Admin Inspection" && !isSuperAdmin) ? "Community" : requested;
       setActive(["Sign In", "Register", "Forgot Password"].includes(safeRequested) ? "Community" : safeRequested);
     };
     window.addEventListener("hashchange", syncRoute);
     syncRoute();
     return () => window.removeEventListener("hashchange", syncRoute);
-  }, [authReady, session, isSoftwareOfficer]);
+  }, [authReady, session, isSoftwareOfficer, isSuperAdmin]);
 
   const select = (item) => {
     if (item === "Member Profile") item = "My Profile";
     const authPages = ["Sign In", "Register", "Forgot Password"];
     if (authReady && !session && !authPages.includes(item)) item = "Sign In";
-    if (["Software & Development Office", "Simulation & Inspection Centre", "Super Admin Inspection"].includes(item) && !isSoftwareOfficer) item = "Community";
+    if (["Software & Development Office", "Simulation & Inspection Centre"].includes(item) && !isSoftwareOfficer) item = "Community";
+    if (item === "Super Admin Inspection" && !isSuperAdmin) item = "Community";
     if (authReady && session && authPages.includes(item)) item = "Community";
     if (session && !authPages.includes(item)) localStorage.setItem("iycon-last-member-route", item);
     setActive(item);
@@ -338,7 +340,7 @@ function App() {
     <aside className={drawerOpen ? "account-drawer open" : "account-drawer"} aria-hidden={!drawerOpen}>
       <div className="drawer-head"><div><span className="eyebrow">YOUR SPACE</span><h2>Account & services</h2></div><button className="close-button" onClick={() => setDrawerOpen(false)}>×</button></div>
       <div className="drawer-identity">{memberProfile?.avatar_url ? <img className="account-avatar big" src={memberProfile.avatar_url} alt="Profile"/> : <span className="account-avatar big">{(memberProfile?.full_name||memberProfile?.display_name||"M").trim().charAt(0).toUpperCase()}</span>}<div><strong>{memberProfile?.full_name||memberProfile?.display_name||"IYCON Member"}</strong><small>{session.user.email}</small></div></div>
-      <p className="drawer-label">MEMBER SERVICES</p>{secondaryLinks.filter(item => !["Software & Development Office", "Simulation & Inspection Centre", "Super Admin Inspection"].includes(item) || isSoftwareOfficer).map(item => <button key={item} className="drawer-link" onClick={() => select(item)}><span className={`drawer-icon drawer-icon-${secondaryLinks.indexOf(item)%8}`}><Icon name={({"Executive Headquarters":"landmark","Executive Offices":"landmark","Executive Connect":"message","My Profile":"users","Finance":"wallet","IYCON Voice":"megaphone","Cultural Heritage":"image","Constitution & Governance":"file","Design & Graphics":"image","Documents":"file","Reports":"calendar","Settings":"zap","Help & Support":"message"})[item] || "file"} size={17}/></span><span className="drawer-link-label">{item}</span><b>›</b></button>)}
+      <p className="drawer-label">MEMBER SERVICES</p>{secondaryLinks.filter(item => (!["Software & Development Office", "Simulation & Inspection Centre"].includes(item) || isSoftwareOfficer) && (item !== "Super Admin Inspection" || isSuperAdmin)).map(item => <button key={item} className="drawer-link" onClick={() => select(item)}><span className={`drawer-icon drawer-icon-${secondaryLinks.indexOf(item)%8}`}><Icon name={({"Executive Headquarters":"landmark","Executive Offices":"landmark","Executive Connect":"message","My Profile":"users","Finance":"wallet","IYCON Voice":"megaphone","Cultural Heritage":"image","Constitution & Governance":"file","Design & Graphics":"image","Documents":"file","Reports":"calendar","Settings":"zap","Help & Support":"message"})[item] || "file"} size={17}/></span><span className="drawer-link-label">{item}</span><b>›</b></button>)}
       <button className="drawer-signin" onClick={async () => { await supabase?.auth.signOut(); setDrawerOpen(false); }}>Sign out of IYCON <span>↗</span></button>
       <div className="drawer-note">SECURE MEMBER SESSION <small>Your account access is protected. Sign out when using a shared device.</small></div>
     </aside>
