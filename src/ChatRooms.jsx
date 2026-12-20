@@ -2,7 +2,7 @@ import {useCallback,useEffect,useMemo,useRef,useState} from "react";
 import {supabase} from "./auth/AuthContext.jsx";
 import "./ChatRooms.css";
 
-const TABS=[["community","◉","Community Chat"],["direct","✉","Direct Messages"],["anonymous","◌","Anonymous"],["announcements","▤","Announcements"],["moments","▧","Community Moments"]];
+const TABS=[["community","◉","Community Chat"],["direct","✉","Direct Messages"],["anonymous","◌","Anonymous"],["announcements","▤","Announcements"]];
 const initials=s=>(s||"M").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();
 const stamp=s=>s?new Date(s).toLocaleString([],{dateStyle:"medium",timeStyle:"short"}):"";
 export default function ChatRooms({onBack,onOpenMeetingCentre,onOpenAI,onOpenProfile,openDirectUserId,onDirectOpened}){
