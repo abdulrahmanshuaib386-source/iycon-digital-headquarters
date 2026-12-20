@@ -6,6 +6,7 @@ import ChatRooms from "./ChatRooms.jsx";
 import StoryPulse from "./StoryPulse.jsx";
 import CommunityPostComposer from "./CommunityPostComposer.jsx";
 import MeetingCentre from "./MeetingCentre.jsx";
+import MeetingRegister from "./MeetingRegister.jsx";
 import FinanceCentre from "./FinanceCentre.jsx";
 import ExecutiveHeadquarters from "./ExecutiveHeadquarters.jsx";
 import ExecutiveOffices from "./executive/ExecutiveOffices.jsx";
@@ -296,7 +297,6 @@ function App() {
   }, [authReady, session, isSoftwareOfficer]);
 
   const select = (item) => {
-    if (item === "Meeting Register") item = "Meeting Centre";
     if (item === "Member Profile") item = "My Profile";
     const authPages = ["Sign In", "Register", "Forgot Password"];
     if (authReady && !session && !authPages.includes(item)) item = "Sign In";
@@ -348,6 +348,7 @@ function App() {
     {active === "Administration Centre" && <main className="dashboard administration-centre-page"><AdministrationCentre onBack={() => select("Community")} /></main>}
     {active === "Software & Development Office" && <main className="dashboard executive-centre-page"><SoftwareDevelopmentOffice onBack={() => select("Community")} /></main>}
     {active === "Constitution & Governance" && <main className="dashboard constitution-centre-page"><ConstitutionCentre onBack={() => select("Community")} /></main>}
+    {active === "Meeting Register" && <main className="dashboard meeting-register-page"><MeetingRegister onBack={() => select("Community")} /></main>}
     <main className="dashboard meeting-centre-page iy-meeting-global-host"><MeetingCentre active={active === "Meeting Centre"} onBack={() => select("Community")} /></main>
     {active === "Finance" && <main className="dashboard finance-centre-page"><FinanceCentre onBack={() => select("Community")} /></main>}
     {active === "Create Post" && <main className="dashboard"><CommunityPostComposer onBack={()=>select("Community")} onPublished={()=>select("Community")} /></main>}
