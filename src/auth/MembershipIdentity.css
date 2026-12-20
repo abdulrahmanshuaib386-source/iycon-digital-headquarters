@@ -4,3 +4,17 @@
 .iy-membership-seal.iy-membership-logo{width:64px;height:64px;flex:0 0 64px;border:1px solid #d8bd7b;border-radius:9px;overflow:hidden;background:#fff;display:grid;place-items:center;padding:2px}
 .iy-membership-logo img{display:block;width:100%;height:100%;object-fit:contain;border-radius:6px}
 @media(max-width:650px){.iy-membership-seal.iy-membership-logo{width:56px;height:56px;flex-basis:56px}}
+
+
+/* QR code is part of the printable membership card */
+.iy-membership-card-body{position:relative;z-index:1}
+.iy-membership-details{flex:1}
+.iy-membership-card-qr{flex:0 0 88px;width:88px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px;background:#fff;border:1px solid #d8bd7b;border-radius:8px;z-index:2}
+.iy-membership-card-qr img{display:block;width:74px;height:74px;object-fit:contain}
+.iy-membership-card-qr small{font-size:6px;line-height:1.2;text-align:center;letter-spacing:.7px;color:#17395f;font-weight:900}
+.iy-membership-card-qr span{height:74px;display:grid;place-items:center;color:#a74737;font-size:8px;font-weight:900}
+@media(max-width:650px){
+ .iy-membership-card-qr{flex-basis:66px;width:66px;padding:4px}
+ .iy-membership-card-qr img,.iy-membership-card-qr span{width:56px;height:56px}
+ .iy-membership-card-qr small{font-size:5px}
+}
