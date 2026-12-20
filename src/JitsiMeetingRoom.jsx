@@ -60,7 +60,10 @@ export default function JitsiMeetingRoom({ session, minimized, onLeave, onConnec
           interfaceConfigOverwrite: {
             SHOW_JITSI_WATERMARK: false,
             SHOW_WATERMARK_FOR_GUESTS: true,
-            MOBILE_APP_PROMO: false
+            MOBILE_APP_PROMO: false,
+            TOOLBAR_BUTTONS: voice
+              ? ["microphone", "chat", "participants-pane", "hangup", "raisehand", "settings", "fullscreen"]
+              : ["microphone", "camera", "desktop", "chat", "participants-pane", "tileview", "hangup", "raisehand", "settings", "fullscreen"]
           }
         });
         apiRef.current = api;
