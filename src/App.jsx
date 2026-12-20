@@ -9,6 +9,7 @@ import MeetingCentre from "./MeetingCentre.jsx";
 import MeetingRegister from "./MeetingRegister.jsx";
 import ExecutiveRegister from "./executive/ExecutiveRegister.jsx";
 import ExecutiveNotifications from "./executive/ExecutiveNotifications.jsx";
+import SimulationCentre from "./executive/SimulationCentre.jsx";
 import FinanceCentre from "./FinanceCentre.jsx";
 import ExecutiveHeadquarters from "./ExecutiveHeadquarters.jsx";
 import ExecutiveOffices from "./executive/ExecutiveOffices.jsx";
@@ -38,7 +39,7 @@ import "./auth/auth.css";
 const palaceImage = "https://upload.wikimedia.org/wikipedia/commons/b/b4/King%27s_palace_in_Iwo.jpg";
 const commissioningImage = "/images/iycon-development-illustration.svg";
 const primaryLinks = [{label:"Community",route:"Community",icon:"users2"},{label:"Communication Centre",route:"Communication Centre",icon:"message"},{label:"Meeting Centre",route:"Meeting Centre",icon:"calendar"},{label:"Cultural Heritage",route:"Cultural Heritage",icon:"landmark"},{label:"Events",route:"Events",icon:"calendar"},{label:"IYCON AI",route:"IYCON AI",icon:"zap"}];
-const secondaryLinks = ["IYCON AI", "Communication Centre", "Events", "Meeting Register", "Meeting Centre", "Executive Register", "Executive Notification Centre", "Executive Connect", "Executive Headquarters", "Executive Offices", "Member Directory", "Member Profile", "My Profile", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support", "Heritage Review Desk", "Administration Centre", "Software & Development Office"];
+const secondaryLinks = ["IYCON AI", "Communication Centre", "Events", "Meeting Register", "Meeting Centre", "Executive Register", "Executive Notification Centre", "Executive Connect", "Executive Headquarters", "Executive Offices", "Member Directory", "Member Profile", "My Profile", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support", "Heritage Review Desk", "Administration Centre", "Software & Development Office", "Simulation & Inspection Centre"];
 
 function Icon({ name, size = 20 }) {
   const paths = {
@@ -349,6 +350,7 @@ function App() {
     {active === "Heritage Review Desk" && <main className="dashboard heritage-centre-page"><HeritageReviewDesk onBack={() => select("Community")} /></main>}
     {active === "Administration Centre" && <main className="dashboard administration-centre-page"><AdministrationCentre onBack={() => select("Community")} /></main>}
     {active === "Software & Development Office" && <main className="dashboard executive-centre-page"><SoftwareDevelopmentOffice onBack={() => select("Community")} /></main>}
+    {active === "Simulation & Inspection Centre" && <main className="dashboard iy-simulation-page"><SimulationCentre onBack={() => select("Community")} /></main>}
     {active === "Constitution & Governance" && <main className="dashboard constitution-centre-page"><ConstitutionCentre onBack={() => select("Community")} /></main>}
     {active === "Meeting Register" && <main className="dashboard meeting-register-page"><MeetingRegister onBack={() => select("Community")} /></main>}
     <main className="dashboard meeting-centre-page iy-meeting-global-host"><MeetingCentre active={active === "Meeting Centre"} onBack={() => select("Community")} /></main>
