@@ -272,7 +272,7 @@ USING (
 CREATE OR REPLACE FUNCTION public.iycon_audit_acting_president_office_change()
 RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
-AS $
+AS $acting_audit$
 DECLARE
   v_office_id uuid;
   v_target_id uuid;
@@ -309,7 +309,7 @@ BEGIN
   IF TG_OP='DELETE' THEN RETURN OLD; END IF;
   RETURN NEW;
 END;
-$;
+$acting_audit$;
 
 DROP TRIGGER IF EXISTS iycon_audit_acting_president_responsibilities ON public.office_responsibilities;
 CREATE TRIGGER iycon_audit_acting_president_responsibilities
@@ -339,16 +339,12 @@ FOR EACH ROW EXECUTE FUNCTION public.iycon_audit_acting_president_office_change(
 GRANT EXECUTE ON FUNCTION public.iycon_audit_acting_president_office_change() TO authenticated;
 
 
--- Securely allow the temporary VP to work with documents inside the President's
--- office folder only. The first folder segment is the office UUID.
+-- Securely allow temporary VP access to files stored under the President's office UUID folder.
 DROP POLICY IF EXISTS iycon_vp_acting_president_documents ON storage.objects;
 CREATE POLICY iycon_vp_acting_president_documents ON storage.objects
 FOR ALL TO authenticated
 USING (
   bucket_id='iycon-office-documents'
-  AND split_part(name,'/',1) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
-COMMIT;
-
   AND EXISTS (
     SELECT 1
     FROM public.executive_offices eo
@@ -362,9 +358,6 @@ COMMIT;
 )
 WITH CHECK (
   bucket_id='iycon-office-documents'
-  AND split_part(name,'/',1) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
-COMMIT;
-
   AND EXISTS (
     SELECT 1
     FROM public.executive_offices eo
