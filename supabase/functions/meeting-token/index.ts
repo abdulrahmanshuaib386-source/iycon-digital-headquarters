@@ -28,7 +28,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return respond({ error: "Method not allowed." }, 405);
 
   try {
-    const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "").trim();
+    const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
     if (!jwt) return respond({ error: "Sign in is required." }, 401);
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
