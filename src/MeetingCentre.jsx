@@ -175,6 +175,7 @@ export default function MeetingCentre({ onBack, active = true }) {
     if(!inviteMeeting)return;
     const {error:e}=await supabase.rpc("iycon_host_set_meeting_participant_role",{p_meeting_id:inviteMeeting.id,p_user_id:participantId,p_role:role});
     if(e){setError("Could not update participant role: "+e.message);return;}
+    setInviteMeeting(old=>old?({...old,meeting_participants:(old.meeting_participants||[]).map(p=>p.user_id===participantId?{...p,participant_role:role}:p)}):old);
     setNotice(role==="co_host"?"Participant promoted to co-host.":role==="presenter"?"Presenter role updated.":"Participant role updated.");
     await loadMeetings();
   };
@@ -182,6 +183,7 @@ export default function MeetingCentre({ onBack, active = true }) {
     if(!inviteMeeting||!window.confirm("Remove this person from the meeting? Their invitation history will be retained."))return;
     const {error:e}=await supabase.rpc("iycon_host_remove_meeting_participant",{p_meeting_id:inviteMeeting.id,p_user_id:participantId});
     if(e){setError("Could not remove participant: "+e.message);return;}
+    setInviteMeeting(old=>old?({...old,meeting_participants:(old.meeting_participants||[]).map(p=>p.user_id===participantId?{...p,invitation_status:"removed"}:p)}):old);
     setNotice("Participant removed. Their meeting access has been revoked.");
     await loadMeetings();
   };
