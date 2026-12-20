@@ -181,7 +181,7 @@ function App() {
     if (!slug) return "Community";
     const value = decodeURIComponent(slug).replace(/-/g, " ").toLowerCase();
     if (value === "home") return "Community";
-    const routes = ["Community", "Create Post", "Events", "Projects", "IYCON AI", "Iwo Anthem", "Face of the Week", "Meet the Executives", "Communication Centre", "Meeting Register", "Meeting Centre", "Executive Register", "Executive Notification Centre", "Executive Connect", "Executive Headquarters", "Executive Offices", "Member Directory", "My Profile", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support", "Sign In", "Register", "Forgot Password", "Notifications", "Heritage Review Desk", "Administration Centre", "Software & Development Office"];
+    const routes = ["Community", "Create Post", "Events", "Projects", "IYCON AI", "Iwo Anthem", "Face of the Week", "Meet the Executives", "Communication Centre", "Meeting Register", "Meeting Centre", "Executive Register", "Executive Notification Centre", "Executive Connect", "Executive Headquarters", "Executive Offices", "Member Directory", "My Profile", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support", "Sign In", "Register", "Forgot Password", "Notifications", "Heritage Review Desk", "Administration Centre", "Software & Development Office", "Simulation & Inspection Centre"];
     return routes.find(item => item.toLowerCase() === value) || "Community";
   };
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -291,7 +291,7 @@ function App() {
         if (!["Sign In", "Register", "Forgot Password"].includes(requested)) window.location.hash = "/sign-in";
         return;
       }
-      const safeRequested = requested === "Software & Development Office" && !isSoftwareOfficer ? "Community" : requested;
+      const restrictedRoute = ["Software & Development Office", "Simulation & Inspection Centre"].includes(requested);\n      const safeRequested = restrictedRoute && !isSoftwareOfficer ? "Community" : requested;
       setActive(["Sign In", "Register", "Forgot Password"].includes(safeRequested) ? "Community" : safeRequested);
     };
     window.addEventListener("hashchange", syncRoute);
@@ -303,7 +303,7 @@ function App() {
     if (item === "Member Profile") item = "My Profile";
     const authPages = ["Sign In", "Register", "Forgot Password"];
     if (authReady && !session && !authPages.includes(item)) item = "Sign In";
-    if (item === "Software & Development Office" && !isSoftwareOfficer) item = "Community";
+    if (["Software & Development Office", "Simulation & Inspection Centre"].includes(item) && !isSoftwareOfficer) item = "Community";
     if (authReady && session && authPages.includes(item)) item = "Community";
     if (session && !authPages.includes(item)) localStorage.setItem("iycon-last-member-route", item);
     setActive(item);
@@ -337,7 +337,7 @@ function App() {
     <aside className={drawerOpen ? "account-drawer open" : "account-drawer"} aria-hidden={!drawerOpen}>
       <div className="drawer-head"><div><span className="eyebrow">YOUR SPACE</span><h2>Account & services</h2></div><button className="close-button" onClick={() => setDrawerOpen(false)}>×</button></div>
       <div className="drawer-identity">{memberProfile?.avatar_url ? <img className="account-avatar big" src={memberProfile.avatar_url} alt="Profile"/> : <span className="account-avatar big">{(memberProfile?.full_name||memberProfile?.display_name||"M").trim().charAt(0).toUpperCase()}</span>}<div><strong>{memberProfile?.full_name||memberProfile?.display_name||"IYCON Member"}</strong><small>{session.user.email}</small></div></div>
-      <p className="drawer-label">MEMBER SERVICES</p>{secondaryLinks.filter(item => item !== "Software & Development Office" || isSoftwareOfficer).map(item => <button key={item} className="drawer-link" onClick={() => select(item)}><span className={`drawer-icon drawer-icon-${secondaryLinks.indexOf(item)%8}`}><Icon name={({"Executive Headquarters":"landmark","Executive Offices":"landmark","Executive Connect":"message","My Profile":"users","Finance":"wallet","IYCON Voice":"megaphone","Cultural Heritage":"image","Constitution & Governance":"file","Design & Graphics":"image","Documents":"file","Reports":"calendar","Settings":"zap","Help & Support":"message"})[item] || "file"} size={17}/></span><span className="drawer-link-label">{item}</span><b>›</b></button>)}
+      <p className="drawer-label">MEMBER SERVICES</p>{secondaryLinks.filter(item => !["Software & Development Office", "Simulation & Inspection Centre"].includes(item) || isSoftwareOfficer).map(item => <button key={item} className="drawer-link" onClick={() => select(item)}><span className={`drawer-icon drawer-icon-${secondaryLinks.indexOf(item)%8}`}><Icon name={({"Executive Headquarters":"landmark","Executive Offices":"landmark","Executive Connect":"message","My Profile":"users","Finance":"wallet","IYCON Voice":"megaphone","Cultural Heritage":"image","Constitution & Governance":"file","Design & Graphics":"image","Documents":"file","Reports":"calendar","Settings":"zap","Help & Support":"message"})[item] || "file"} size={17}/></span><span className="drawer-link-label">{item}</span><b>›</b></button>)}
       <button className="drawer-signin" onClick={async () => { await supabase?.auth.signOut(); setDrawerOpen(false); }}>Sign out of IYCON <span>↗</span></button>
       <div className="drawer-note">SECURE MEMBER SESSION <small>Your account access is protected. Sign out when using a shared device.</small></div>
     </aside>
