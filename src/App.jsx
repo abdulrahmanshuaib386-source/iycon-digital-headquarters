@@ -3,6 +3,7 @@ import CulturalHeritage from "./CulturalHeritage.jsx";
 import HeritageReviewDesk from "./HeritageReviewDesk.jsx";
 import ConstitutionCentre from "./ConstitutionCentre.jsx";
 import ChatRooms from "./ChatRooms.jsx";
+import StoryPulse from "./StoryPulse.jsx";
 import MeetingCentre from "./MeetingCentre.jsx";
 import FinanceCentre from "./FinanceCentre.jsx";
 import ExecutiveHeadquarters from "./ExecutiveHeadquarters.jsx";
@@ -131,6 +132,7 @@ function CommunityHome({onNavigate,onOpenProfile,onMessageMember}) {
   const highlight=(title,eyebrow,body,image,route,icon)=><button className="iy2-highlight-card" key={title} onClick={()=>onNavigate(route)} style={image?{backgroundImage:"linear-gradient(0deg,rgba(8,32,62,.9),rgba(8,32,62,.08)),url("+image+")"}:{}}><span className="iy2-highlight-icon">{icon}</span><small>{eyebrow}</small><b>{title}</b><em>{body}</em><i>Explore →</i></button>;
   return <section className="iy-homepage iy2-home">
     <div className="iy2-welcome"><div><span className="iy2-kicker">IWO YOUTH COMMUNITY OF NIGERIA</span><h1>One Community.<br/><em>One Vision.</em></h1><p>Your community, your voice, your shared future.</p><div className="iy2-welcome-actions"><button onClick={()=>onNavigate("Member Directory")}>Discover members</button><button onClick={()=>onNavigate("Events")}>Explore events</button></div></div><div className="iy2-welcome-seal">IYCON<span>ONE COMMUNITY<br/>ONE VISION</span></div></div>
+    <StoryPulse />
     <button className="iy2-face-featured-home" onClick={()=>onNavigate("Face of the Week")} aria-label="Explore Face of the Week">
       <div className="iy2-face-home-photo">{faceOfWeek?.photoUrl?<img src={faceOfWeek.photoUrl} alt={faceOfWeek.display_name||"Face of the Week"}/>:<div className="iy2-face-home-placeholder">IYCON</div>}<span>✦ FACE OF THE WEEK</span></div>
       <div className="iy2-face-home-copy"><small>MEET THE PEOPLE OF IYCON</small><h2>{faceOfWeek?.display_name||"Celebrating Our People"}</h2><p>{faceOfWeek?.story||"Every week, we shine a light on a member whose presence, service and contribution help make our community stronger."}</p><b>Meet this week's featured member <i>→</i></b></div>
