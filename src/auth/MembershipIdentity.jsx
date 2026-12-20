@@ -28,7 +28,7 @@ export default function MembershipIdentity(){
  return <section className="iy-membership-page">
   <div className="iy-membership-heading"><div><span className="iy-membership-kicker">OFFICIAL MEMBER IDENTIFICATION</span><h1>Digital Membership Card</h1><p>Your recognised digital identity within Iwo Youth Community of Nigeria.</p></div><span className={"iy-membership-status "+(active?"is-active":"is-inactive")}>{active?"● ACTIVE":"● "+card.status.toUpperCase()}</span></div>
   <article className="iy-membership-card">
-   <div className="iy-membership-card-top"><div className="iy-membership-seal">I</div><div><b>IYCON</b><small>IWO YOUTH COMMUNITY OF NIGERIA</small></div><span>OFFICIAL IDENTITY</span></div>
+   <div className="iy-membership-card-top"><div className="iy-membership-seal iy-membership-logo"><img src="/iycon-kaduna-logo.jpg" alt="IYCON Kaduna Branch official logo" /></div><div><b>IYCON</b><small>IWO YOUTH COMMUNITY OF NIGERIA</small></div><span>OFFICIAL IDENTITY</span></div>
    <div className="iy-membership-card-body"><div className="iy-membership-photo">{profile?.avatar_url?<img src={profile.avatar_url} alt={name}/>:<span>{name.trim().charAt(0).toUpperCase()}</span>}</div><div className="iy-membership-details"><small>MEMBER NAME</small><h2>{name}</h2><small>MEMBERSHIP NUMBER</small><strong>{card.membership_number}</strong><div className="iy-membership-card-meta"><span>STATUS <b>{card.status.toUpperCase()}</b></span><span>ISSUED <b>{new Date(card.issued_at).toLocaleDateString()}</b></span></div></div></div>
    <div className="iy-membership-card-bottom"><span>ONE COMMUNITY. ONE VISION. ONE ORGANISED FUTURE.</span><b>IYCON • {new Date(card.issued_at).getFullYear()}</b></div>
   </article>
