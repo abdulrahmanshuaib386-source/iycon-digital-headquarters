@@ -264,6 +264,7 @@ function App() {
 
   const select = (item) => {
     if (item === "Meeting Register") item = "Meeting Centre";
+    if (item === "Member Profile") item = "My Profile";
     const authPages = ["Sign In", "Register", "Forgot Password"];
     if (authReady && !session && !authPages.includes(item)) item = "Sign In";
     if (item === "Software & Development Office" && !isSoftwareOfficer) item = "Community";
