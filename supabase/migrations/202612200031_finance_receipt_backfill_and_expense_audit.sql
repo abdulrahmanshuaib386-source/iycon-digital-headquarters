@@ -13,12 +13,13 @@ SELECT
     lpad(nextval('public.iycon_finance_receipt_seq')::text,6,'0'),
   p.user_id,
   COALESCE(pr.full_name,'IYCON Member'),
-  pr.membership_number,
+  mc.membership_number,
   p.amount,p.currency,p.payment_purpose,
   CASE WHEN p.payment_source='manual_entry' THEN 'Recorded by Finance Office' ELSE 'Bank transfer' END,
   p.transaction_reference,p.payment_date,COALESCE(p.verified_at,p.submitted_at),p.verified_by
 FROM public.iycon_payment_submissions p
 LEFT JOIN public.profiles pr ON pr.id=p.user_id
+LEFT JOIN public.iycon_membership_cards mc ON mc.user_id=p.user_id
 WHERE p.status='paid'
   AND NOT EXISTS (
     SELECT 1 FROM public.iycon_finance_official_receipts r
