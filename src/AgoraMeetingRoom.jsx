@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import AgoraRTC from "agora-rtc-sdk-ng";
+import { supabase } from "./auth/AuthContext.jsx";
 import "./MeetingCentre.css";
 
 export default function AgoraMeetingRoom({session,minimized,onLeave,onConnectionChange,onError,onMaximize,onMinimize}) {
@@ -9,6 +10,8 @@ export default function AgoraMeetingRoom({session,minimized,onLeave,onConnection
   const [muted,setMuted]=useState(false),[cameraOff,setCameraOff]=useState(session.modality==="voice");
   const [sharing,setSharing]=useState(false),[controlsOpen,setControlsOpen]=useState(true),[panel,setPanel]=useState("none");
   const [status,setStatus]=useState("Connecting"),[elapsed,setElapsed]=useState(0),[error,setError]=useState("");
+  const callbacksRef=useRef({onConnectionChange,onError});
+  useEffect(()=>{callbacksRef.current={onConnectionChange,onError};},[onConnectionChange,onError]);
   const voice=session.modality==="voice"||session.meeting.modality==="voice";
   useEffect(()=>{const t=setInterval(()=>setElapsed(x=>x+1),1000);return()=>clearInterval(t);},[]);
   useEffect(()=>{
@@ -31,13 +34,13 @@ export default function AgoraMeetingRoom({session,minimized,onLeave,onConnection
         const tracks=[audio];
         if(!voice){try{video=await AgoraRTC.createCameraVideoTrack();localVideoRef.current=video;setVideoTrack(video);tracks.push(video);}catch(cameraError){setError("Camera unavailable. You can continue with microphone audio.");}}
         await client.publish(tracks);
-        if(alive){setStatus("Connected");onConnectionChange("connected");}
-      }catch(e){if(alive){const msg=e?.message||"Unable to connect to the Agora meeting.";setError(msg);setStatus("Connection error");onConnectionChange("disconnected");onError(msg);}}
+        if(alive){setStatus("Connected");callbacksRef.current.onConnectionChange("connected");}
+      }catch(e){if(alive){const msg=e?.message||"Unable to connect to the Agora meeting.";setError(msg);setStatus("Connection error");callbacksRef.current.onConnectionChange("disconnected");callbacksRef.current.onError(msg);}}
     };
     start();
-    const heartbeat=setInterval(async()=>{try{const {data,error}=await (await import("./auth/AuthContext.jsx")).supabase.functions.invoke("meeting-token",{body:{meeting_id:session.meeting.id,action:"heartbeat"}});if(error||data?.error)throw error||new Error(data.error);}catch(e){if(alive)setError(e?.message||"Meeting connection check failed.");}},25000);
+    const heartbeat=setInterval(async()=>{try{const {data,error}=await supabase.functions.invoke("meeting-token",{body:{meeting_id:session.meeting.id,action:"heartbeat"}});if(error||data?.error)throw error||new Error(data.error);}catch(e){if(alive)setError(e?.message||"Meeting connection check failed.");}},25000);
     return()=>{alive=false;clearInterval(heartbeat);try{screenTrackRef.current?.stop();screenTrackRef.current?.close();}catch{}try{audio?.stop();audio?.close();video?.stop();video?.close();}catch{}try{client?.leave();}catch{}clientRef.current=null;};
-  },[session.appId,session.channel,session.token,session.uid,session.meeting.id,voice,onConnectionChange,onError]);
+  },[session.appId,session.channel,session.token,session.uid,session.meeting.id,voice]);
   useEffect(()=>{if(localVideoRef.current&&videoTrack)videoTrack.play(localVideoRef.current);},[videoTrack,minimized]);
   const toggleAudio=async()=>{if(!audioTrack)return;await audioTrack.setEnabled(muted);setMuted(!muted);};
   const toggleVideo=async()=>{if(!videoTrack)return;await videoTrack.setEnabled(cameraOff);setCameraOff(!cameraOff);};
@@ -45,7 +48,7 @@ export default function AgoraMeetingRoom({session,minimized,onLeave,onConnection
     const client=clientRef.current;if(!client)return;
     try{
       if(sharing){await client.unpublish(screenTrackRef.current);screenTrackRef.current?.stop();screenTrackRef.current?.close();screenTrackRef.current=null;setSharing(false);return;}
-      const track=await AgoraRTC.createScreenVideoTrack({},{});
+      const track=await AgoraRTC.createScreenVideoTrack({encoderConfig:"1080p_1",optimizationMode:"detail"},"disable");
       const screen=Array.isArray(track)?track[0]:track;screenTrackRef.current=screen;await client.publish(screen);setSharing(true);
       screen.on("track-ended",async()=>{try{await client.unpublish(screen);screen.close();}catch{}screenTrackRef.current=null;setSharing(false);});
     }catch(e){setError(e?.message||"Screen sharing is unavailable on this device.");}
