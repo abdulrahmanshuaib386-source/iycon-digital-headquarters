@@ -38,7 +38,7 @@ import "./auth/auth.css";
 const palaceImage = "https://upload.wikimedia.org/wikipedia/commons/b/b4/King%27s_palace_in_Iwo.jpg";
 const commissioningImage = "/images/iycon-development-illustration.svg";
 const primaryLinks = [{label:"Community",route:"Community",icon:"users2"},{label:"Communication Centre",route:"Communication Centre",icon:"message"},{label:"Meeting Centre",route:"Meeting Centre",icon:"calendar"},{label:"Cultural Heritage",route:"Cultural Heritage",icon:"landmark"},{label:"Events",route:"Events",icon:"calendar"},{label:"IYCON AI",route:"IYCON AI",icon:"zap"}];
-const secondaryLinks = ["IYCON AI", "Communication Centre", "Events", "Meeting Register", "Meeting Centre", "Executive Register", "Executive Notification Centre", "Executive Connect", "Executive Headquarters", "Executive Offices", "Executive Register", "Executive Notification Centre", "Member Directory", "Member Profile", "My Profile", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support", "Heritage Review Desk", "Administration Centre", "Software & Development Office"];
+const secondaryLinks = ["IYCON AI", "Communication Centre", "Events", "Meeting Register", "Meeting Centre", "Executive Register", "Executive Notification Centre", "Executive Connect", "Executive Headquarters", "Executive Offices", "Member Directory", "Member Profile", "My Profile", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support", "Heritage Review Desk", "Administration Centre", "Software & Development Office"];
 
 function Icon({ name, size = 20 }) {
   const paths = {
@@ -180,7 +180,7 @@ function App() {
     if (!slug) return "Community";
     const value = decodeURIComponent(slug).replace(/-/g, " ").toLowerCase();
     if (value === "home") return "Community";
-    const routes = ["Community", "Create Post", "Events", "Projects", "IYCON AI", "Iwo Anthem", "Face of the Week", "Meet the Executives", "Communication Centre", "Meeting Register", "Meeting Centre", "Executive Connect", "Executive Headquarters", "Executive Offices", "Member Directory", "My Profile", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support", "Sign In", "Register", "Forgot Password", "Notifications", "Heritage Review Desk", "Administration Centre", "Software & Development Office"];
+    const routes = ["Community", "Create Post", "Events", "Projects", "IYCON AI", "Iwo Anthem", "Face of the Week", "Meet the Executives", "Communication Centre", "Meeting Register", "Meeting Centre", "Executive Register", "Executive Notification Centre", "Executive Connect", "Executive Headquarters", "Executive Offices", "Member Directory", "My Profile", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support", "Sign In", "Register", "Forgot Password", "Notifications", "Heritage Review Desk", "Administration Centre", "Software & Development Office"];
     return routes.find(item => item.toLowerCase() === value) || "Community";
   };
   const [drawerOpen, setDrawerOpen] = useState(false);
