@@ -115,9 +115,9 @@ BEGIN
     SELECT COALESCE(p.full_name, 'IYCON Member')
       INTO v_member_name
       FROM public.profiles p WHERE p.id = NEW.user_id;
-    SELECT p.membership_number
+    SELECT c.membership_number
       INTO v_membership_number
-      FROM public.profiles p WHERE p.id = NEW.user_id;
+      FROM public.iycon_membership_cards c WHERE c.user_id = NEW.user_id;
 
     v_receipt_number := 'IYCON-RCP-' || to_char(COALESCE(NEW.verified_at,now()),'YYYY') || '-' ||
       lpad(nextval('public.iycon_finance_receipt_seq')::text,6,'0');
