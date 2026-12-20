@@ -1,6 +1,7 @@
 import { useEffect,useState } from "react";
 import { supabase } from "./AuthContext.jsx";
 import LocationSelector from "./LocationSelector.jsx";
+import MembershipIdentity from "./MembershipIdentity.jsx";
 import "./MemberProfile.css";
 
 export default function MemberProfile({onBack}) {
@@ -60,10 +61,12 @@ export default function MemberProfile({onBack}) {
    <button className={tab==="posts"?"active":""} onClick={()=>setTab("posts")}>Overview</button>
    <button className={tab==="about"?"active":""} onClick={()=>setTab("about")}>About</button>
    <button className={tab==="edit"?"active":""} onClick={()=>setTab("edit")}>Edit profile</button>
+   <button className={tab==="membership"?"active":""} onClick={()=>setTab("membership")}>Membership ID</button>
   </nav>
   <div className="iy-fb-profile-body">
    {tab==="posts"&&<><aside className="iy-fb-profile-left"><article className="iy-fb-card"><h2>Intro</h2><p className="iy-fb-bio">{form.bio||"Add a short introduction so fellow members can get to know you."}</p>{form.occupation&&<p>▣ {form.occupation}</p>}{form.state&&<p>⌖ Lives in {form.state}{form.lga?", "+form.lga:""}</p>}{form.clan_name&&<p>⌂ {form.clan_name} clan</p>}<button onClick={()=>setTab("edit")}>Edit details</button></article><article className="iy-fb-card"><h2>Personal information</h2><p><span>Member name</span><b>{displayName}</b></p><p><span>Occupation</span><b>{form.occupation||"Not added"}</b></p><p><span>Residence</span><b>{[form.locality,form.lga,form.state].filter(Boolean).join(", ")||"Not added"}</b></p></article></aside><main className="iy-fb-profile-main"><article className="iy-fb-card iy-fb-profile-prompt"><div className="iy-fb-mini-avatar">{initials||"I"}</div><div><b>Welcome to your IYCON profile</b><p>Your profile is your personal space within the community. Keep your details accurate and share only what you are comfortable making available.</p></div></article><article className="iy-fb-card"><h2>About your profile</h2><p className="iy-fb-muted">Your profile information is managed by you. Email address and other authentication credentials are not displayed here.</p><button onClick={()=>setTab("about")}>View profile details →</button></article></main></>}
    {tab==="about"&&<main className="iy-fb-card iy-fb-about"><h2>About {displayName}</h2><p>{form.bio||"No introduction has been added yet."}</p><div className="iy-fb-about-grid">{[["Occupation",form.occupation],["Phone number",form.phone_number],["State of residence",form.state],["LGA",form.lga],["Locality",form.locality],["Clan",form.clan_name],["Family",form.family_name],["Date of birth",form.date_of_birth]].map(([label,value])=><div key={label}><small>{label}</small><b>{value||"Not added"}</b></div>)}</div><p className="iy-fb-private-note">These details are shown here in your own account view. Public visibility depends on IYCON's approved profile and privacy rules.</p><button onClick={()=>setTab("edit")}>Edit information</button></main>}
+   {tab==="membership"&&<main className="iy-fb-about"><MembershipIdentity/></main>}
    {tab==="edit"&&<main className="iy-fb-card iy-fb-edit"><div className="iy-fb-edit-title"><div><span>PROFILE SETTINGS</span><h2>Edit your profile</h2><p>Update your photo and member information.</p></div></div>
     <form onSubmit={save}>
      <div className="iy-fb-photo-row"><div className="iy-fb-photo-preview">{form.avatar_url?<img src={form.avatar_url} alt="Profile preview"/>:<span>{initials||"I"}</span>}</div><div><b>Profile picture</b><p>Use a clear photo. JPG, PNG or WebP · Maximum 5 MB.</p><label className="iy-fb-upload">Choose photo<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setAvatarFile(e.target.files?.[0]||null)}/></label>{avatarFile&&<small>{avatarFile.name}</small>}</div></div>
