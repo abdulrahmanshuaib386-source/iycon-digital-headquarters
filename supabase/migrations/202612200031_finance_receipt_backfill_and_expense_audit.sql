@@ -121,5 +121,23 @@ $$;
 REVOKE ALL ON FUNCTION public.iycon_approve_finance_expense(uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.iycon_approve_finance_expense(uuid) TO authenticated;
 
+-- Financial Secretary and Treasurer are the only officers who verify or manually record payments.
+DROP POLICY IF EXISTS iycon_payments_review ON public.iycon_payment_submissions;
+CREATE POLICY iycon_payments_review ON public.iycon_payment_submissions
+FOR UPDATE TO authenticated
+USING (public.has_platform_role('treasurer') OR public.has_platform_role('financial_secretary'))
+WITH CHECK (public.has_platform_role('treasurer') OR public.has_platform_role('financial_secretary'));
+
+DROP POLICY IF EXISTS iycon_payments_manual_entry ON public.iycon_payment_submissions;
+CREATE POLICY iycon_payments_manual_entry ON public.iycon_payment_submissions
+FOR INSERT TO authenticated
+WITH CHECK (
+  (public.has_platform_role('treasurer') OR public.has_platform_role('financial_secretary'))
+  AND payment_source='manual_entry'
+  AND status='paid'
+  AND verified_by=auth.uid()
+  AND verified_at IS NOT NULL
+);
+
 NOTIFY pgrst,'reload schema';
 COMMIT;
