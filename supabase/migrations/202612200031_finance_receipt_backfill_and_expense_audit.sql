@@ -164,5 +164,38 @@ CREATE TRIGGER iycon_void_receipt_on_payment_reversal
 AFTER UPDATE OF status ON public.iycon_payment_submissions
 FOR EACH ROW EXECUTE FUNCTION public.iycon_void_receipt_when_payment_reversed();
 
+-- Lock the financial facts of a verified payment. Reversal requires a recorded reason and is audited.
+CREATE OR REPLACE FUNCTION public.iycon_guard_verified_payment_changes()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path=public
+AS $
+BEGIN
+  IF OLD.status='paid' THEN
+    IF NEW.user_id IS DISTINCT FROM OLD.user_id
+       OR NEW.amount IS DISTINCT FROM OLD.amount
+       OR NEW.currency IS DISTINCT FROM OLD.currency
+       OR NEW.payment_purpose IS DISTINCT FROM OLD.payment_purpose
+       OR NEW.payment_date IS DISTINCT FROM OLD.payment_date
+       OR NEW.transaction_reference IS DISTINCT FROM OLD.transaction_reference
+       OR NEW.bank_account_id IS DISTINCT FROM OLD.bank_account_id
+       OR NEW.payment_source IS DISTINCT FROM OLD.payment_source
+       OR NEW.receipt_path IS DISTINCT FROM OLD.receipt_path THEN
+      RAISE EXCEPTION 'Verified payment details are locked. Reverse the verification with a reason before recording a correction.';
+    END IF;
+    IF NEW.status IS DISTINCT FROM OLD.status
+       AND length(trim(COALESCE(NEW.treasurer_note,''))) < 5 THEN
+      RAISE EXCEPTION 'A clear audit reason is required to reverse a verified payment.';
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$;
+DROP TRIGGER IF EXISTS iycon_guard_verified_payment_trigger ON public.iycon_payment_submissions;
+CREATE TRIGGER iycon_guard_verified_payment_trigger
+BEFORE UPDATE ON public.iycon_payment_submissions
+FOR EACH ROW EXECUTE FUNCTION public.iycon_guard_verified_payment_changes();
+
 NOTIFY pgrst,'reload schema';
 COMMIT;
