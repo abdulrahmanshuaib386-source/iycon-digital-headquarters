@@ -234,3 +234,23 @@ body.iylys-call-expanded .iy-livekit-room:has(.iylys-room){inset:0!important;wid
   .iylys-jitsi-room .iylys-control-drawer{max-height:58dvh;overflow:auto}
   .iylys-drawer-buttons{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
+
+/* Agora RTC meeting room */
+.iylys-agora-room{position:fixed!important;inset:0!important;z-index:1200!important;width:100vw!important;height:100dvh!important;min-height:0!important;background:#0b1728!important;color:#eef6ff!important;display:flex;flex-direction:column;overflow:hidden}
+.iylys-agora-stage{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));align-content:center;gap:12px;padding:18px 18px 120px;background:radial-gradient(ellipse at center,#142d48,#081321 75%)}
+.iylys-agora-tile{position:relative;min-height:190px;aspect-ratio:16/9;overflow:hidden;border:1px solid #365978;border-radius:16px;background:#122943;display:grid;place-items:center}
+.iylys-agora-video{position:absolute;inset:0;width:100%;height:100%}.iylys-agora-video video{width:100%!important;height:100%!important;object-fit:cover}
+.iylys-agora-tile>b{position:absolute;left:12px;bottom:10px;z-index:2;padding:5px 9px;border-radius:7px;background:#071525c9;font-size:11px}
+.iylys-agora-avatar{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:#245b8e;border:2px solid #65b6ec;font-weight:800}
+.iylys-agora-waiting{grid-column:1/-1;text-align:center;color:#a9c4dc;padding:18px;font-size:12px}
+.iylys-agora-voice{grid-column:1/-1;display:grid;justify-items:center;align-content:center;text-align:center;min-height:260px}.iylys-agora-orbit{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#2b6492,#172b45 70%);border:1px solid #4d8ecb;font-size:48px;font-weight:900}.iylys-agora-voice h2{font-size:20px;margin:18px 0 4px}.iylys-agora-voice p{color:#9db2c8;font-size:12px}
+.iylys-agora-error{z-index:9;padding:10px 14px;background:#40232a;color:#ffe3e7;font-size:11px}.iylys-agora-error button{float:right;background:transparent;border:0;color:#fff}
+.iylys-agora-panel{position:absolute;z-index:10;right:12px;top:90px;width:min(320px,calc(100% - 24px));max-height:55dvh;overflow:auto;padding:16px;border:1px solid #47739b;border-radius:14px;background:#10243a;box-shadow:0 12px 38px #0009}.iylys-agora-panel button{float:right;border:0;background:transparent;color:#fff}.iylys-agora-panel h3{margin-top:20px}.iylys-agora-panel p{padding:9px;border-bottom:1px solid #ffffff20;font-size:12px}
+.iylys-agora-room .iylys-control-drawer{position:absolute;z-index:8;left:50%;bottom:24px;width:min(760px,calc(100% - 28px));transform:translateX(-50%);border:1px solid #47739b;border-radius:18px;background:linear-gradient(145deg,rgba(13,31,52,.98),rgba(17,47,76,.98));box-shadow:0 16px 48px #0009;overflow:hidden;transition:transform .28s ease}
+.iylys-agora-room .iylys-control-drawer.is-closed{transform:translate(-50%,calc(100% - 48px))}
+.iylys-agora-room .iylys-drawer-buttons{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding:12px}
+.iylys-agora-room .iylys-drawer-buttons button{min-width:0;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1px solid #ffffff20;border-radius:12px;background:#1b3856;color:#f0f7ff}
+.iylys-agora-room .iylys-drawer-buttons button>span{font-size:20px}.iylys-agora-room .iylys-drawer-buttons button small{font-size:9px}
+.iylys-agora-room .iylys-drawer-buttons button.is-off{background:#563342}.iylys-agora-room .iylys-drawer-buttons button.is-active{background:#205d8e}.iylys-agora-room .iylys-drawer-buttons button.iylys-drawer-leave{background:#a92e3d}
+.iylys-agora-room.iylys-minimized{background:transparent!important;pointer-events:none}.iylys-agora-room.iylys-minimized .iylys-topbar,.iylys-agora-room.iylys-minimized .iylys-agora-stage,.iylys-agora-room.iylys-minimized .iylys-control-drawer{display:none}.iylys-agora-room.iylys-minimized .iylys-pip{pointer-events:auto}
+@media(max-width:760px){.iylys-agora-stage{padding:10px 8px 150px;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}.iylys-agora-tile{min-height:135px}.iylys-agora-room .iylys-topbar{padding:9px 11px;gap:8px}.iylys-agora-room .iylys-meeting-title{order:3;flex-basis:100%}.iylys-agora-room .iylys-window-actions{width:100%;justify-content:flex-end}.iylys-agora-room .iylys-drawer-buttons{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:9px}.iylys-agora-room .iylys-drawer-buttons button{min-height:56px}.iylys-agora-room .iylys-control-drawer{bottom:12px;width:calc(100% - 16px)}}
