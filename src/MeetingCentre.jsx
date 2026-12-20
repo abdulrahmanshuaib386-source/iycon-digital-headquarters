@@ -66,7 +66,6 @@ export default function MeetingCentre({ onBack, active = true }) {
     if(!authSession){setError("Please sign in to join a meeting.");return;}
     setBusy(true);
     try{
-      if(meeting.provider==="livekit")throw new Error("This meeting was created with the previous LiveKit service and cannot be opened on Jitsi. Its official records are preserved. Please create a new Jitsi meeting.");
       const {data,error:roomError}=await supabase.functions.invoke("meeting-token",{body:{meeting_id:meeting.id}});
       if(roomError)throw roomError;
       if(!data?.room_name||!data?.domain)throw new Error(data?.error||"The meeting service did not return a Jitsi room.");
