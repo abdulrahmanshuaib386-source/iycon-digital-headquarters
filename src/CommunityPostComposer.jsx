@@ -35,7 +35,7 @@ export default function CommunityPostComposer({onBack,onPublished}){
  const publish=async e=>{
   e.preventDefault();
   if(!user){setNotice("Please sign in again to create a post.");return;}
-  if(!caption.trim()&&!files.length){setNotice("Write something or add at least one photo.");return;}
+  if(!files.length){setNotice("Add at least one photo to your community post.");return;}
   if(files.length>MAX_FILES)return;
   setBusy(true);setNotice("");
   const uploaded=[];
@@ -51,7 +51,7 @@ export default function CommunityPostComposer({onBack,onPublished}){
    const title=(caption.trim().slice(0,150)||"Community Moment").slice(0,160);
    const {data:post,error:postError}=await supabase.from("community_gallery_posts").insert({
     submitted_by:user.id,title,caption:caption.trim(),post_type:"community",
-    media_path:first?.path||"text-post-"+crypto.randomUUID(),
+    media_path:first.path,
     media_type:"image",status:"approved"
    }).select("id").single();
    if(postError)throw postError;
