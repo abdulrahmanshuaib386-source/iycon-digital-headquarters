@@ -67,8 +67,13 @@ function CommunityHome({onNavigate,onOpenProfile}) {
   const [publicFiles,setPublicFiles]=useState([]);
   const [members,setMembers]=useState({});
   const [eventLoadError,setEventLoadError]=useState("");
+  const [currentUser,setCurrentUser]=useState(null);
+  const [commentDrafts,setCommentDrafts]=useState({});
+  const [feedBusy,setFeedBusy]=useState({});
+  const [feedNotice,setFeedNotice]=useState("");
   useEffect(()=>{let live=true;(async()=>{
     if(!supabase)return;
+    const {data:{user:viewer}}=await supabase.auth.getUser();if(live)setCurrentUser(viewer||null);
     const [h,g,face,files,eventResult]=await Promise.all([
       supabase.from("meeting_highlights").select("id,title,summary,published_at,meeting_id").eq("status","published").in("visibility",["members","public"]).order("published_at",{ascending:false}).limit(6),
       supabase.from("community_gallery_posts").select("id,submitted_by,title,caption,media_path,media_type,created_at").eq("status","approved").is("deleted_at",null).order("created_at",{ascending:false}).limit(8),
@@ -80,10 +85,42 @@ function CommunityHome({onNavigate,onOpenProfile}) {
     setHighlights(h.data||[]);setEventLoadError(eventResult.error?.message||"");setEvents(eventResult.data||[]);
     const facePhoto=face.data?.photo_path?await supabase.storage.from("iycon-public-files").createSignedUrl(face.data.photo_path,3600):null;
     if(live)setFaceOfWeek(face.data?{...face.data,photoUrl:facePhoto?.data?.signedUrl||""}:null);
-    const media=await Promise.all((g.data||[]).map(async p=>{const [{data:u},{data:author}]=await Promise.all([supabase.storage.from("community-gallery").createSignedUrl(p.media_path,3600),supabase.from("profiles").select("id,full_name,display_name,avatar_url").eq("id",p.submitted_by).maybeSingle()]);return {...p,url:u?.signedUrl||"",author:author||null};}));
+    const media=await Promise.all((g.data||[]).map(async p=>{
+      const [{data:u},{data:author},{count:likes},{data:liked},{data:cs}]=await Promise.all([
+        supabase.storage.from("community-gallery").createSignedUrl(p.media_path,3600),
+        supabase.from("member_directory").select("id,full_name,avatar_url").eq("id",p.submitted_by).maybeSingle(),
+        supabase.from("community_gallery_likes").select("*",{count:"exact",head:true}).eq("post_id",p.id),
+        viewer?supabase.from("community_gallery_likes").select("post_id").eq("post_id",p.id).eq("user_id",viewer.id).maybeSingle():Promise.resolve({data:null}),
+        supabase.from("community_gallery_comments").select("id,body,user_id,created_at").eq("post_id",p.id).order("created_at").limit(20)
+      ]);
+      return {...p,url:u?.signedUrl||"",author:author||null,likes:likes||0,liked:!!liked,comments:cs||[]};
+    }));
     const resources=await Promise.all((files.data||[]).map(async p=>{const {data}=await supabase.storage.from("iycon-public-files").createSignedUrl(p.storage_path,3600,{download:p.file_name||true});return {...p,downloadUrl:data?.signedUrl||""};}));
     if(live){setGallery(media);setPublicFiles(resources);}
   })();return()=>{live=false};},[]);
+  const toggleFeedLike=async p=>{
+    if(!currentUser){setFeedNotice("Please sign in to like a community post.");return;}
+    setFeedBusy(v=>({...v,[p.id]:true}));
+    const {error}=p.liked
+      ?await supabase.from("community_gallery_likes").delete().eq("post_id",p.id).eq("user_id",currentUser.id)
+      :await supabase.from("community_gallery_likes").insert({post_id:p.id,user_id:currentUser.id});
+    if(error)setFeedNotice(error.message);
+    else setGallery(old=>old.map(x=>x.id===p.id?{...x,liked:!p.liked,likes:Math.max(0,x.likes+(p.liked?-1:1))}:x));
+    setFeedBusy(v=>({...v,[p.id]:false}));
+  };
+  const addFeedComment=async(p,e)=>{
+    e.preventDefault();const body=(commentDrafts[p.id]||"").trim();if(!body)return;
+    if(!currentUser){setFeedNotice("Please sign in to comment.");return;}
+    setFeedBusy(v=>({...v,[p.id]:true}));
+    const {data,error}=await supabase.from("community_gallery_comments").insert({post_id:p.id,user_id:currentUser.id,body}).select("id,body,user_id,created_at").single();
+    if(error)setFeedNotice(error.message);else{setGallery(old=>old.map(x=>x.id===p.id?{...x,comments:[...(x.comments||[]),data]}:x));setCommentDrafts(v=>({...v,[p.id]:""}));}
+    setFeedBusy(v=>({...v,[p.id]:false}));
+  };
+  const shareFeedPost=async p=>{
+    const data={title:p.title||"IYCON Community Moment",text:p.caption||"A moment from the IYCON community",url:window.location.href};
+    try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(data.text+" "+data.url);setFeedNotice("Post link copied. Share it with your community.");}}
+    catch(err){if(err?.name!=="AbortError")setFeedNotice("Sharing is unavailable on this device.");}
+  };
   const now=Date.now();
   const upcoming=events.filter(e=>!e.starts_at||new Date(e.starts_at).getTime()>now).slice(0,2);
   const ongoing=events.filter(e=>e.starts_at&&new Date(e.starts_at).getTime()<=now&&e.ends_at&&new Date(e.ends_at).getTime()>=now).slice(0,2);
@@ -100,7 +137,11 @@ function CommunityHome({onNavigate,onOpenProfile}) {
       {highlight("Recent Events","OUR MOMENTS",recent[0]?.title||"Explore recent programmes","", "Events","▣")}
     </div><FaceOfWeekManager/><button className="iy2-news-banner" onClick={()=>onNavigate("Communication Centre")}><span>COMMUNITY NEWS</span><b>Stories, updates and announcements from across IYCON</b><i>Visit community centre →</i></button></section>
     <section className="iy2-section iy2-stories-section"><div className="iy2-section-head"><div><span>MEMBERS IN FOCUS</span><h2>Community Stories</h2><p>Meet the people who make IYCON what it is.</p></div><button className="iy2-text-link" onClick={()=>onNavigate("Member Directory")}>See members →</button></div><div className="iy2-member-strip"><button onClick={()=>onNavigate("Member Directory")} className="iy2-story-add"><span>＋</span><b>Discover<br/>members</b></button>{gallery.slice(0,5).map(p=><button className="iy2-story" key={p.id} onClick={()=>p.submitted_by&&onOpenProfile?onOpenProfile(p.submitted_by):onNavigate("Member Directory")}>{p.url&&p.media_type!=="video"?<img src={p.url} alt=""/>:<span className="iy2-story-placeholder">I</span>}<b>{p.author?.display_name||p.author?.full_name||"IYCON Member"}</b><small>Community</small></button>)}</div></section>
-    <section className="iy2-section iy2-moments-section"><div className="iy2-section-head"><div><span>YOUR COMMUNITY, LIVE</span><h2>Community Moments</h2><p>See what members are sharing and join the conversation.</p></div><button className="iy2-text-link" onClick={()=>onNavigate("Communication Centre")}>Open full feed →</button></div><button className="iy2-composer" onClick={()=>onNavigate("Communication Centre")}><span className="iy2-composer-avatar">I</span><span>What's happening in the community?</span><b>＋ Create post</b></button><div className="iy2-moment-feed">{gallery.slice(0,4).map(p=><article className="iy2-moment-post" key={p.id}><header><button className="iy2-author" onClick={()=>p.submitted_by&&onOpenProfile?onOpenProfile(p.submitted_by):onNavigate("Member Directory")}><span className="iy2-author-avatar">{p.author?.avatar_url?<img src={p.author.avatar_url} alt=""/>:(p.author?.full_name||p.author?.display_name||"I").slice(0,1)}</span><span><b>{p.author?.display_name||p.author?.full_name||"IYCON Member"}</b><small>{new Date(p.created_at).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"})}</small></span></button><button className="iy2-post-more" onClick={()=>onNavigate("Communication Centre")}>•••</button></header><p>{p.caption||p.title}</p>{p.url&&(p.media_type==="video"?<video src={p.url} controls/>:<img className="iy2-post-media" src={p.url} alt={p.title||"Community moment"}/>)}<footer><button onClick={()=>onNavigate("Communication Centre")}>♡ Like</button><button onClick={()=>onNavigate("Communication Centre")}>▢ Comment</button><button onClick={()=>onNavigate("Communication Centre")}>↗ Share</button></footer><div className="iy2-post-author-actions"><button onClick={()=>p.submitted_by&&onOpenProfile?onOpenProfile(p.submitted_by):onNavigate("Member Directory")}>View member profile</button><button onClick={()=>onNavigate("Communication Centre")}>Message / open feed</button></div></article>)}</div></section>
+    <section className="iy2-section iy2-moments-section"><div className="iy2-section-head"><div><span>YOUR COMMUNITY, LIVE</span><h2>Community Moments</h2><p>See what members are sharing and join the conversation.</p></div><button className="iy2-text-link" onClick={()=>onNavigate("Communication Centre")}>Open full feed →</button></div><button className="iy2-composer" onClick={()=>onNavigate("Communication Centre")}><span className="iy2-composer-avatar">I</span><span>What's happening in the community?</span><b>＋ Create post</b></button><div className="iy2-moment-feed">{gallery.slice(0,4).map(p=><article className="iy2-moment-post" key={p.id}><header><button className="iy2-author" onClick={()=>p.submitted_by&&onOpenProfile?onOpenProfile(p.submitted_by):onNavigate("Member Directory")}><span className="iy2-author-avatar">{p.author?.avatar_url?<img src={p.author.avatar_url} alt=""/>:(p.author?.full_name||p.author?.display_name||"I").slice(0,1)}</span><span><b>{p.author?.display_name||p.author?.full_name||"IYCON Member"}</b><small>{new Date(p.created_at).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"})}</small></span></button><button className="iy2-post-more" onClick={()=>onNavigate("Communication Centre")}>•••</button></header><p>{p.caption||p.title}</p>{p.url&&(p.media_type==="video"?<video src={p.url} controls/>:<img className="iy2-post-media" src={p.url} alt={p.title||"Community moment"}/>)}<footer><button disabled={!!feedBusy[p.id]} onClick={()=>toggleFeedLike(p)}>{p.liked?"♥":"♡"} {p.likes} · Like</button><button onClick={()=>document.getElementById("iy2-comment-"+p.id)?.focus()}>▢ {p.comments?.length||0} Comments</button><button onClick={()=>shareFeedPost(p)}>↗ Share</button></footer>
+      <div className="iy2-inline-comments">{(p.comments||[]).slice(-3).map(c=><p key={c.id}><b>{c.user_id===currentUser?.id?"You":members[c.user_id]||"Member"}:</b> {c.body}</p>)}</div>
+      <form className="iy2-comment-form" onSubmit={e=>addFeedComment(p,e)}><input id={"iy2-comment-"+p.id} value={commentDrafts[p.id]||""} onChange={e=>setCommentDrafts(v=>({...v,[p.id]:e.target.value}))} placeholder="Write a comment…" /><button disabled={!!feedBusy[p.id]||!(commentDrafts[p.id]||"").trim()}>Post</button></form>
+      <div className="iy2-post-author-actions"><button onClick={()=>p.submitted_by&&onOpenProfile?onOpenProfile(p.submitted_by):onNavigate("Member Directory")}>View profile</button><button onClick={()=>onMessageMember?.(p.submitted_by)}>✉ Message</button></div></article>)}</div></section>
+    {feedNotice&&<div className="iy2-feed-notice" role="status">{feedNotice}<button onClick={()=>setFeedNotice("")}>×</button></div>}
     <article className="iy-anthem-highlight iy2-anthem"><div className="iy-anthem-mark">♫</div><div><span>OUR IDENTITY · OUR HERITAGE</span><h2>The Iwo Anthem</h2><p>Celebrate our shared identity, history and belonging.</p></div><button onClick={()=>onNavigate("Iwo Anthem")}>Listen to the anthem →</button></article>
     <section className="iy2-section"><div className="iy2-section-head"><div><span>OFFICIAL ORGANISATIONAL UPDATES</span><h2>Meeting Highlights</h2><p>Published meeting records, reports and decisions.</p></div><button className="iy2-text-link" onClick={()=>onNavigate("Meeting Centre")}>Meeting Centre →</button></div>{highlights.length?<div className="iy2-record-grid">{highlights.slice(0,3).map(h=><article key={h.id}><small>OFFICIAL MEETING HIGHLIGHT</small><h3>{h.title}</h3><p>{h.summary}</p><time>{dateLabel(h.published_at)}</time></article>)}</div>:<div className="iy-home-empty">Published meeting highlights will appear here.</div>}</section>
     <section className="iy2-section"><div className="iy2-section-head"><div><span>DISCOVER WHAT'S AHEAD</span><h2>Events & Activities</h2><p>Upcoming programmes and opportunities to participate.</p></div><button className="iy2-text-link" onClick={()=>onNavigate("Events")}>All events →</button></div><div className="iy2-event-grid">{upcoming.map(e=>eventTile(e,"UPCOMING"))}{ongoing.map(e=>eventTile(e,"LIVE"))}{recent.slice(0,1).map(e=>eventTile(e,"RECENT"))}{!upcoming.length&&!ongoing.length&&!recent.length&&<div className="iy-home-empty">{eventLoadError||"Newly published community events will appear here."}</div>}</div></section>
@@ -123,6 +164,7 @@ function App() {
   const [track, setTrack] = useState("Iwo Anthem");
   const [playing, setPlaying] = useState(false);
   const [profileUserId, setProfileUserId] = useState(null);
+  const [pendingDirectUserId,setPendingDirectUserId]=useState(null);
   const [session, setSession] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   const [memberProfile, setMemberProfile] = useState(null);
@@ -266,8 +308,8 @@ function App() {
     {active === "Constitution & Governance" && <main className="dashboard constitution-centre-page"><ConstitutionCentre onBack={() => select("Community")} /></main>}
     <main className="dashboard meeting-centre-page iy-meeting-global-host"><MeetingCentre active={active === "Meeting Centre"} onBack={() => select("Community")} /></main>
     {active === "Finance" && <main className="dashboard finance-centre-page"><FinanceCentre onBack={() => select("Community")} /></main>}
-    {active === "Community" && <main className="dashboard"><CommunityHome onNavigate={select} onOpenProfile={(id) => { setProfileUserId(id); select("Member Profile"); }} /></main>}
-    {active === "Communication Centre" && <main className="dashboard chatrooms-centre-page"><ChatRooms onBack={() => select("Community")} onOpenMeetingCentre={() => select("Meeting Centre")} onOpenAI={() => select("IYCON AI")} onOpenProfile={(id) => { setProfileUserId(id); select("Member Profile"); }} /></main>}
+    {active === "Community" && <main className="dashboard"><CommunityHome onNavigate={select} onOpenProfile={(id) => { setProfileUserId(id); select("Member Profile"); }} onMessageMember={(id)=>{if(id){setPendingDirectUserId(id);select("Communication Centre");}}} /></main>}
+    {active === "Communication Centre" && <main className="dashboard chatrooms-centre-page"><ChatRooms openDirectUserId={pendingDirectUserId} onDirectOpened={()=>setPendingDirectUserId(null)} onBack={() => select("Community")} onOpenMeetingCentre={() => select("Meeting Centre")} onOpenAI={() => select("IYCON AI")} onOpenProfile={(id) => { setProfileUserId(id); select("Member Profile"); }} /></main>}
     {active === "Executive Headquarters" && <main className="dashboard executive-centre-page"><ExecutiveHeadquarters onBack={() => select("Community")} /></main>}
     {active === "Executive Offices" && <main className="dashboard executive-offices-page"><ExecutiveOffices onBack={() => select("Community")} /></main>}
     {active === "Executive Connect" && <main className="dashboard executive-connect-page"><ExecutiveConnect onBack={() => select("Community")} /></main>}
