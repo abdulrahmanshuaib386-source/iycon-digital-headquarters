@@ -15,6 +15,7 @@ import Register from "./auth/Register.jsx";
 import ForgotPassword from "./auth/ForgotPassword.jsx";
 import MemberDirectory from "./auth/MemberDirectory.jsx";
 import MemberProfile from "./auth/MemberProfile.jsx";
+import MembershipVerification from "./auth/MembershipVerification.jsx";
 import PublicProfile from "./auth/PublicProfile.jsx";
 import MemberServices from "./MemberServices.jsx";
 import IYCONAI from "./IYCONAI.jsx";
@@ -154,6 +155,7 @@ function CommunityHome({onNavigate,onOpenProfile}) {
   </section>;
 }
 function App() {
+  const verificationNumber = new URLSearchParams(window.location.search).get("verify");
   const routeName = () => {
     const slug = window.location.hash.replace(/^#\/?/, "");
     if (!slug) return "Community";
@@ -274,6 +276,7 @@ function App() {
     window.scrollTo({ top: 0, behavior: "auto" });
   };
 
+  if (verificationNumber) return <MembershipVerification membershipNumber={verificationNumber} />;
   if (!authReady) return <div className="iy-auth-loading" role="status">Securing your IYCON member space…</div>;
 
   if (!session) {
