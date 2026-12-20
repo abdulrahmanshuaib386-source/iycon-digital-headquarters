@@ -36,7 +36,7 @@ begin
 
   if meeting_row.access_level = 'members' and exists (
     select 1 from public.profiles p
-    where p.id = auth.uid() and p.membership_status = 'active'
+    where p.id = auth.uid() and lower(trim(coalesce(p.membership_status,''))) in ('active','approved','verified','member')
   ) then
     return true;
   end if;
