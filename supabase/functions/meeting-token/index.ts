@@ -90,7 +90,7 @@ Deno.serve(async (req) => {
       const { data: profile, error: profileError } = await admin
         .from("profiles").select("membership_status").eq("id", user.id).maybeSingle();
       if (profileError) return respond({ error: "Unable to verify your membership status." }, 500);
-      allowed = profile?.membership_status === "active";
+      allowed = ["active","approved","verified","member"].includes(String(profile?.membership_status || "").trim().toLowerCase());
     }
     if (!allowed) return respond({ error: "You are not authorised to enter this meeting." }, 403);
 
