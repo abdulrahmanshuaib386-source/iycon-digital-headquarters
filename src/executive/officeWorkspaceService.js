@@ -12,14 +12,21 @@ export async function loadOfficeRepository() {
   const user = authData?.user;
   if (!user) throw new Error("Please sign in again to access executive offices.");
 
-  const [adminResult, presidentResult] = await Promise.all([
+  const [adminResult, presidentResult, vicePresidentResult, continuityResult] = await Promise.all([
     db.rpc("has_platform_role", { required_role: "super_admin" }),
-    db.rpc("has_platform_role", { required_role: "president" })
+    db.rpc("has_platform_role", { required_role: "president" }),
+    db.rpc("has_platform_role", { required_role: "vice_president" }),
+    db.from("iycon_presidential_continuity").select("*").eq("id", true).maybeSingle()
   ]);
   if (adminResult.error) throw new Error("Could not verify Super Admin access: " + adminResult.error.message);
   if (presidentResult.error) throw new Error("Could not verify President access: " + presidentResult.error.message);
   const superAdmin = Boolean(adminResult.data);
   const president = Boolean(presidentResult.data);
+  const vicePresident = Boolean(vicePresidentResult.data);
+  const continuity = continuityResult.error ? null : continuityResult.data;
+  const actingAccessActive = vicePresident && Boolean(continuity?.acting_access_active) &&
+    continuity?.vice_president_user_id === user.id &&
+    new Date(continuity.acting_access_started_at).getTime() > Date.now() - 12 * 60 * 60 * 1000;
   const executiveOversight = superAdmin || president;
 
   const { data: memberships, error: membershipError } = await db
@@ -32,8 +39,12 @@ export async function loadOfficeRepository() {
   let officeQuery = db.from("executive_offices").select("*").eq("is_active", true).order("display_order");
   if (!executiveOversight) {
     const ids = (memberships || []).map(item => item.office_id);
-    if (!ids.length) return { user, superAdmin, president, executiveOversight, offices: [], memberships: [], appointments: [] };
-    officeQuery = officeQuery.in("id", ids);
+    if (actingAccessActive) {
+      const { data: presidentOffice } = await db.from("executive_offices").select("id").eq("office_key", "president").eq("is_active", true).maybeSingle();
+      if (presidentOffice?.id) ids.push(presidentOffice.id);
+    }
+    if (!ids.length) return { user, superAdmin, president, vicePresident, executiveOversight, actingAccessActive, continuity, offices: [], memberships: [], appointments: [] };
+    officeQuery = officeQuery.in("id", [...new Set(ids)]);
   }
   const { data: offices, error: officeError } = await officeQuery;
   if (officeError) throw officeError;
@@ -47,7 +58,7 @@ export async function loadOfficeRepository() {
     appointments = data || [];
   }
 
-  return { user, superAdmin, president, executiveOversight, offices: offices || [], memberships: memberships || [], appointments };
+  return { user, superAdmin, president, vicePresident, executiveOversight, actingAccessActive, continuity, offices: offices || [], memberships: memberships || [], appointments };
 }
 
 export async function loadOfficeRecords(officeId) {
@@ -270,6 +281,21 @@ export async function createOfficeMeeting({ office, user, meeting }) {
 export async function updateOfficeMeeting(meetingId, changes) {
   const db = requireClient();
   const { data, error } = await db.from("office_meetings").update(changes).eq("id", meetingId).select("*").single();
+  if (error) throw error;
+  return data;
+}
+
+
+export async function recordPresidentActivity() {
+  const db = requireClient();
+  const { data, error } = await db.rpc("iycon_president_heartbeat");
+  if (error) throw error;
+  return data;
+}
+
+export async function resumePresidentialControl() {
+  const db = requireClient();
+  const { data, error } = await db.rpc("iycon_resume_presidential_control");
   if (error) throw error;
   return data;
 }
