@@ -78,7 +78,18 @@ export default function SimulationCentre({ onBack }) {
       ...sessionForm,session_name:sessionForm.session_name.trim(),description:sessionForm.description.trim(),created_by:user.id,environment:"SIMULATION"
     }).select().single();
     if(error)setNotice(error.message);
-    else{setSessions(old=>[data,...old]);setSelected(data.id);setShowSession(false);setSessionForm({session_name:"",description:"",module_name:MODULES[0]});setNotice("Simulation session created. No live IYCON data was changed.");}
+    else{
+      const eventResult=await supabase.from("iycon_simulation_test_events").insert({
+        session_id:data.id,event_type:"session_created",
+        event_description:"Simulation session created",
+        event_data:{module_name:data.module_name},environment:"SIMULATION",recorded_by:user.id
+      });
+      setSessions(old=>[data,...old]);setSelected(data.id);setShowSession(false);
+      setSessionForm({session_name:"",description:"",module_name:MODULES[0]});
+      setNotice(eventResult.error
+        ?"Session created, but its opening event could not be recorded: "+eventResult.error.message
+        :"Simulation session created. No live IYCON data was changed.");
+    }
     setBusy(false);
   };
 
@@ -113,20 +124,25 @@ export default function SimulationCentre({ onBack }) {
     const {error}=await supabase.from("iycon_simulation_test_runs").update(patch).eq("id",run.id);
     if(error)setNotice(error.message);
     else{
-      await supabase.from("iycon_simulation_test_events").insert({
-        session_id:selected,test_run_id:run.id,event_type:"status_changed",
-        event_description:"Test status changed to "+label(status),
-        event_data:{previous_status:run.test_status,new_status:status},environment:"SIMULATION",recorded_by:user.id
-      });
-      await loadDetails();setNotice("Simulation test status updated.");
+      await loadDetails();
+      setNotice("Simulation test status updated and recorded in the automatic audit timeline.");
     }
     setBusy(false);
   };
 
   const completeSession=async session=>{
     const next=session.session_status==="active"?"completed":"active";
-    const {error}=await supabase.from("iycon_simulation_sessions").update({session_status:next,completed_at:next==="completed"?new Date().toISOString():null}).eq("id",session.id);
-    if(error)setNotice(error.message);else{setSessions(old=>old.map(x=>x.id===session.id?{...x,session_status:next}:x));setNotice("Session "+next+".");}
+    setBusy(true);setNotice("");
+    const {data,error}=await supabase.from("iycon_simulation_sessions")
+      .update({session_status:next,completed_at:next==="completed"?new Date().toISOString():null})
+      .eq("id",session.id).select().single();
+    if(error)setNotice(error.message);
+    else{
+      setSessions(old=>old.map(x=>x.id===session.id?data:x));
+      if(selected===session.id)await loadDetails();
+      setNotice("Session "+next+". Status change added to the audit timeline.");
+    }
+    setBusy(false);
   };
 
   if(loading)return <section className="iy-sim-shell"><div className="iy-sim-loading">Securing simulation workspace…</div></section>;
