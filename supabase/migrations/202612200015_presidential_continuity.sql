@@ -252,5 +252,91 @@ EXCEPTION WHEN undefined_table OR undefined_function OR insufficient_privilege T
   RAISE NOTICE 'pg_cron is unavailable or not authorised. Configure a Supabase scheduled invocation of iycon_evaluate_presidential_continuity().';
 END $$;
 
+-- Permit the temporarily authorised Vice President to discover the President's
+-- office directory card while (and only while) the acting grant is active.
+DROP POLICY IF EXISTS iycon_vp_acting_president_office_read ON public.executive_offices;
+CREATE POLICY iycon_vp_acting_president_office_read ON public.executive_offices
+FOR SELECT TO authenticated
+USING (
+  office_key='president'
+  AND EXISTS (
+    SELECT 1 FROM public.iycon_presidential_continuity pc
+    WHERE pc.id=true AND pc.vice_president_user_id=auth.uid()
+      AND pc.acting_access_active=true
+      AND pc.acting_access_started_at > now() - interval '12 hours'
+  )
+);
+
+-- Record every database mutation performed in the President's workspace by
+-- the acting Vice President, including the target record and operation.
+CREATE OR REPLACE FUNCTION public.iycon_audit_acting_president_office_change()
+RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
+AS $
+DECLARE
+  v_office_id uuid;
+  v_target_id uuid;
+  v_president uuid;
+  v_vice_president uuid;
+  v_operation text := lower(TG_OP);
+BEGIN
+  v_office_id := CASE WHEN TG_OP='DELETE' THEN OLD.office_id ELSE NEW.office_id END;
+  v_target_id := CASE WHEN TG_OP='DELETE' THEN OLD.id ELSE NEW.id END;
+
+  SELECT president_user_id,vice_president_user_id
+    INTO v_president,v_vice_president
+  FROM public.iycon_presidential_continuity
+  WHERE id=true AND acting_access_active=true
+    AND vice_president_user_id=auth.uid();
+
+  IF v_vice_president IS NOT NULL AND EXISTS (
+    SELECT 1 FROM public.executive_offices
+    WHERE id=v_office_id AND office_key='president'
+  ) THEN
+    INSERT INTO public.iycon_presidential_continuity_audit
+      (event_type,actor_user_id,president_user_id,vice_president_user_id,details)
+    VALUES ('acting_office_action',auth.uid(),v_president,v_vice_president,
+      jsonb_build_object('operation',v_operation,'table',TG_TABLE_NAME,'record_id',v_target_id,'office_id',v_office_id));
+
+    INSERT INTO public.office_activity_logs
+      (office_id,actor_id,activity_type,description,target_type,target_id,metadata)
+    VALUES (v_office_id,auth.uid(),'acting_access_'||v_operation,
+      'Vice President performed '||v_operation||' under temporary Presidential Office access.',
+      TG_TABLE_NAME,v_target_id,
+      jsonb_build_object('acting_access',true,'president_user_id',v_president));
+  END IF;
+
+  IF TG_OP='DELETE' THEN RETURN OLD; END IF;
+  RETURN NEW;
+END;
+$;
+
+DROP TRIGGER IF EXISTS iycon_audit_acting_president_responsibilities ON public.office_responsibilities;
+CREATE TRIGGER iycon_audit_acting_president_responsibilities
+AFTER INSERT OR UPDATE OR DELETE ON public.office_responsibilities
+FOR EACH ROW EXECUTE FUNCTION public.iycon_audit_acting_president_office_change();
+
+DROP TRIGGER IF EXISTS iycon_audit_acting_president_tasks ON public.office_tasks;
+CREATE TRIGGER iycon_audit_acting_president_tasks
+AFTER INSERT OR UPDATE OR DELETE ON public.office_tasks
+FOR EACH ROW EXECUTE FUNCTION public.iycon_audit_acting_president_office_change();
+
+DROP TRIGGER IF EXISTS iycon_audit_acting_president_correspondence ON public.office_correspondence;
+CREATE TRIGGER iycon_audit_acting_president_correspondence
+AFTER INSERT OR UPDATE OR DELETE ON public.office_correspondence
+FOR EACH ROW EXECUTE FUNCTION public.iycon_audit_acting_president_office_change();
+
+DROP TRIGGER IF EXISTS iycon_audit_acting_president_documents ON public.office_documents;
+CREATE TRIGGER iycon_audit_acting_president_documents
+AFTER INSERT OR UPDATE OR DELETE ON public.office_documents
+FOR EACH ROW EXECUTE FUNCTION public.iycon_audit_acting_president_office_change();
+
+DROP TRIGGER IF EXISTS iycon_audit_acting_president_meetings ON public.office_meetings;
+CREATE TRIGGER iycon_audit_acting_president_meetings
+AFTER INSERT OR UPDATE OR DELETE ON public.office_meetings
+FOR EACH ROW EXECUTE FUNCTION public.iycon_audit_acting_president_office_change();
+
+GRANT EXECUTE ON FUNCTION public.iycon_audit_acting_president_office_change() TO authenticated;
+
 NOTIFY pgrst,'reload schema';
 COMMIT;
