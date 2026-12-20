@@ -240,13 +240,13 @@ GRANT EXECUTE ON FUNCTION public.is_office_workspace_member(uuid) TO authenticat
 DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_extension WHERE extname='pg_cron') THEN
-    PERFORM cron.unschedule('iycon-presidential-continuity-evaluator')
-    WHERE EXISTS (SELECT 1 FROM cron.job WHERE jobname='iycon-presidential-continuity-evaluator');
-    PERFORM cron.schedule(
-      'iycon-presidential-continuity-evaluator',
-      '* * * * *',
-      'SELECT public.iycon_evaluate_presidential_continuity();'
-    );
+    IF NOT EXISTS (SELECT 1 FROM cron.job WHERE jobname='iycon-presidential-continuity-evaluator') THEN
+      PERFORM cron.schedule(
+        'iycon-presidential-continuity-evaluator',
+        '* * * * *',
+        'SELECT public.iycon_evaluate_presidential_continuity();'
+      );
+    END IF;
   END IF;
 EXCEPTION WHEN undefined_table OR undefined_function OR insufficient_privilege THEN
   RAISE NOTICE 'pg_cron is unavailable or not authorised. Configure a Supabase scheduled invocation of iycon_evaluate_presidential_continuity().';
@@ -337,6 +337,45 @@ AFTER INSERT OR UPDATE OR DELETE ON public.office_meetings
 FOR EACH ROW EXECUTE FUNCTION public.iycon_audit_acting_president_office_change();
 
 GRANT EXECUTE ON FUNCTION public.iycon_audit_acting_president_office_change() TO authenticated;
+
+
+-- Securely allow the temporary VP to work with documents inside the President's
+-- office folder only. The first folder segment is the office UUID.
+DROP POLICY IF EXISTS iycon_vp_acting_president_documents ON storage.objects;
+CREATE POLICY iycon_vp_acting_president_documents ON storage.objects
+FOR ALL TO authenticated
+USING (
+  bucket_id='iycon-office-documents'
+  AND split_part(name,'/',1) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+COMMIT;
+
+  AND EXISTS (
+    SELECT 1
+    FROM public.executive_offices eo
+    JOIN public.iycon_presidential_continuity pc ON pc.id=true
+    WHERE eo.office_key='president'
+      AND eo.id::text=split_part(name,'/',1)
+      AND pc.vice_president_user_id=auth.uid()
+      AND pc.acting_access_active=true
+      AND pc.acting_access_started_at > now() - interval '12 hours'
+  )
+)
+WITH CHECK (
+  bucket_id='iycon-office-documents'
+  AND split_part(name,'/',1) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+COMMIT;
+
+  AND EXISTS (
+    SELECT 1
+    FROM public.executive_offices eo
+    JOIN public.iycon_presidential_continuity pc ON pc.id=true
+    WHERE eo.office_key='president'
+      AND eo.id::text=split_part(name,'/',1)
+      AND pc.vice_president_user_id=auth.uid()
+      AND pc.acting_access_active=true
+      AND pc.acting_access_started_at > now() - interval '12 hours'
+  )
+);
 
 NOTIFY pgrst,'reload schema';
 COMMIT;
