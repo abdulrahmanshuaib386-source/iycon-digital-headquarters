@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { SignJWT, importPKCS8 } from "https://esm.sh/jose@5.9.6";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -18,19 +19,30 @@ function respond(body: unknown, status = 200) {
   });
 }
 
+function normalizePrivateKey(value: string) {
+  return value.replace(/\\n/g, "\n").trim();
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders });
   if (req.method !== "POST") return respond({ error: "Method not allowed." }, 405);
 
   try {
-    const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
+    const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "").trim();
     if (!jwt) return respond({ error: "Sign in is required." }, 401);
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
-    const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const appId = Deno.env.get("JAAS_APP_ID");
+    const keyId = Deno.env.get("JAAS_API_KEY_ID");
+    const privateKeyPem = Deno.env.get("JAAS_PRIVATE_KEY");
+
     if (!supabaseUrl || !anonKey || !serviceKey) {
       return respond({ error: "The meeting service is missing its Supabase configuration." }, 503);
+    }
+    if (!appId || !keyId || !privateKeyPem) {
+      return respond({ error: "JaaS credentials are missing. Add JAAS_APP_ID, JAAS_API_KEY_ID and JAAS_PRIVATE_KEY to Supabase Edge Function secrets." }, 503);
     }
 
     const userClient = createClient(supabaseUrl, anonKey, {
@@ -62,6 +74,7 @@ Deno.serve(async (req) => {
     if (["cancelled", "completed"].includes(meeting.status)) {
       return respond({ error: "This meeting is no longer available." }, 403);
     }
+
     const isHost = meeting.host_id === user.id;
     const { data: participant, error: participantError } = await admin
       .from("meeting_participants")
@@ -81,29 +94,62 @@ Deno.serve(async (req) => {
     }
     if (!allowed) return respond({ error: "You are not authorised to enter this meeting." }, 403);
 
-    let roomName = meeting.provider_room_name;
-    if (!roomName) roomName = "iycon-" + crypto.randomUUID();
-    if (meeting.provider !== "jitsi" || !meeting.provider_room_name) {
-      const { error: roomUpdateError } = await admin
-        .from("meetings").update({ provider: "jitsi", provider_room_name: roomName }).eq("id", meeting.id);
-      if (roomUpdateError) return respond({ error: "Unable to prepare this Jitsi meeting room. Please try again." }, 500);
-    }
-
+    const roomSlug = meeting.provider_room_name || "iycon-" + crypto.randomUUID();
     if (meeting.provider && meeting.provider !== "jitsi") {
       return respond({ error: "This meeting uses an unsupported conferencing provider." }, 409);
     }
+    if (!meeting.provider_room_name || meeting.provider !== "jitsi") {
+      const { error: roomUpdateError } = await admin
+        .from("meetings").update({ provider: "jitsi", provider_room_name: roomSlug }).eq("id", meeting.id);
+      if (roomUpdateError) return respond({ error: "Unable to prepare this JaaS meeting room. Please try again." }, 500);
+    }
+
     if (["draft", "scheduled"].includes(meeting.status)) {
       const { error: updateError } = await admin
-        .from("meetings")
-        .update({ status: "live", call_started_at: new Date().toISOString() })
-        .eq("id", meeting.id);
+        .from("meetings").update({ status: "live", call_started_at: new Date().toISOString() }).eq("id", meeting.id);
       if (updateError) console.warn("[meeting-token] Could not update meeting live status:", updateError.message);
     }
 
     const displayName = String(user.user_metadata?.full_name || user.user_metadata?.name || user.email || "IYCON member").slice(0, 80);
-    return respond({ domain: "meet.jit.si", room_name: roomName, display_name: displayName, meeting_title: meeting.title });
+    const now = Math.floor(Date.now() / 1000);
+    const privateKey = await importPKCS8(normalizePrivateKey(privateKeyPem), "RS256");
+    const jaasToken = await new SignJWT({
+      aud: "jitsi",
+      iss: "chat",
+      sub: appId,
+      room: roomSlug,
+      context: {
+        user: {
+          id: user.id,
+          name: displayName,
+          email: user.email || "",
+          moderator: isHost ? "true" : "false",
+        },
+        features: {
+          recording: false,
+          livestreaming: false,
+          transcription: false,
+          "outbound-call": false,
+        },
+      },
+    })
+      .setProtectedHeader({ alg: "RS256", typ: "JWT", kid: keyId })
+      .setIssuedAt(now - 10)
+      .setNotBefore(now - 10)
+      .setExpirationTime(now + 60 * 60 * 3)
+      .sign(privateKey);
+
+    return respond({
+      success: true,
+      domain: "8x8.vc",
+      app_id: appId,
+      room_name: appId + "/" + roomSlug,
+      token: jaasToken,
+      display_name: displayName,
+      meeting_title: meeting.title,
+    });
   } catch (error) {
-    console.error("[meeting-token] Unexpected error:", error instanceof Error ? error.message : "Unknown server error");
-    return respond({ error: "The meeting service could not prepare your Jitsi room. Check the Edge Function logs." }, 500);
+    console.error("[meeting-token] Unexpected error:", error instanceof Error ? error.message : "Unknown error");
+    return respond({ error: "Unable to prepare your authenticated JaaS meeting. Check the Edge Function logs and confirm the private key is a valid PKCS#8 PEM key." }, 500);
   }
 });
