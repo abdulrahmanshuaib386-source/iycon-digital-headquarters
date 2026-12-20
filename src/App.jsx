@@ -61,7 +61,7 @@ function Icon({ name, size = 20 }) {
 }
 
 
-function CommunityHome({onNavigate,onOpenProfile,onMessageMember}) {
+function CommunityHome({onNavigate,onOpenProfile,onMessageMember,unreadMessages=0}) {
   const [highlights,setHighlights]=useState([]);
   const [gallery,setGallery]=useState([]);
   const [faceOfWeek,setFaceOfWeek]=useState(null);
@@ -137,6 +137,13 @@ function CommunityHome({onNavigate,onOpenProfile,onMessageMember}) {
       <div className="iy2-face-home-copy"><small>MEET THE PEOPLE OF IYCON</small><h2>{faceOfWeek?.display_name||"Celebrating Our People"}</h2><p>{faceOfWeek?.story||"Every week, we shine a light on a member whose presence, service and contribution help make our community stronger."}</p><b>Meet this week's featured member <i>→</i></b></div>
     </button>
     <StoryPulse />
+    <button type="button" onClick={()=>onNavigate("Communication Centre")} aria-label={unreadMessages>0?unreadMessages+" unread messages. Open Communication Centre":"Open Communication Centre"} style={{width:"100%",display:"flex",alignItems:"center",justifyContent:"space-between",gap:14,margin:"18px 0 24px",padding:"16px 18px",border:"1px solid #c9e5dc",borderRadius:18,background:"linear-gradient(110deg,#f0faf6,#ffffff)",color:"#123f35",textAlign:"left",cursor:"pointer",boxShadow:"0 8px 24px rgba(8,65,49,.07)"}}>
+      <span style={{display:"flex",alignItems:"center",gap:13,minWidth:0}}>
+        <span style={{width:44,height:44,flex:"0 0 44px",display:"grid",placeItems:"center",borderRadius:14,background:"#075b49",color:"#fff",fontSize:21}}>✉</span>
+        <span style={{display:"grid",gap:4,minWidth:0}}><b style={{fontSize:15}}>Your Community Messages</b><small style={{color:"#55746b"}}>{unreadMessages>0?"You have new messages waiting in your inbox.":"Stay connected with your IYCON community."}</small></span>
+      </span>
+      <span style={{display:"flex",alignItems:"center",gap:10,flex:"0 0 auto"}}>{unreadMessages>0&&<b style={{minWidth:27,height:27,padding:"0 7px",display:"grid",placeItems:"center",borderRadius:20,background:"#d93642",color:"#fff",fontSize:12}}>{unreadMessages>99?"99+":unreadMessages}</b>}<b style={{fontSize:13,color:"#08745b"}}>Open inbox →</b></span>
+    </button>
     <section className="iy2-section"><div className="iy2-section-head"><div><span>THE HEART OF IYCON</span><h2>Community Highlights</h2><p>People, programmes and moments shaping our community.</p></div><b className="iy2-featured-tag">✦ Featured</b></div><div className="iy2-highlight-grid">
       
       {highlight("Upcoming Events","WHAT'S NEXT",upcoming[0]?.title||"See what's coming up","", "Events","▦")}
@@ -336,7 +343,7 @@ function App() {
     {active === "Constitution & Governance" && <main className="dashboard constitution-centre-page"><ConstitutionCentre onBack={() => select("Community")} /></main>}
     <main className="dashboard meeting-centre-page iy-meeting-global-host"><MeetingCentre active={active === "Meeting Centre"} onBack={() => select("Community")} /></main>
     {active === "Finance" && <main className="dashboard finance-centre-page"><FinanceCentre onBack={() => select("Community")} /></main>}
-    {active === "Community" && <main className="dashboard"><CommunityHome onNavigate={select} onOpenProfile={(id) => { setProfileUserId(id); select("Member Profile"); }} onMessageMember={(id)=>{if(id){setPendingDirectUserId(id);select("Communication Centre");}}} /></main>}
+    {active === "Community" && <main className="dashboard"><CommunityHome unreadMessages={unreadMessages} onNavigate={select} onOpenProfile={(id) => { setProfileUserId(id); select("Member Profile"); }} onMessageMember={(id)=>{if(id){setPendingDirectUserId(id);select("Communication Centre");}}} /></main>}
     {active === "Communication Centre" && <main className="dashboard chatrooms-centre-page"><ChatRooms openDirectUserId={pendingDirectUserId} onDirectOpened={()=>setPendingDirectUserId(null)} onBack={() => select("Community")} onOpenMeetingCentre={() => select("Meeting Centre")} onOpenAI={() => select("IYCON AI")} onOpenProfile={(id) => { setProfileUserId(id); select("Member Profile"); }} /></main>}
     {active === "Executive Headquarters" && <main className="dashboard executive-centre-page"><ExecutiveHeadquarters onBack={() => select("Community")} /></main>}
     {active === "Executive Offices" && <main className="dashboard executive-offices-page"><ExecutiveOffices onBack={() => select("Community")} /></main>}
