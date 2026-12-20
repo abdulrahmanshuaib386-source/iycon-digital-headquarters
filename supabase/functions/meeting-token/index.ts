@@ -23,6 +23,25 @@ function normalizePrivateKey(value: string) {
   return value.replace(/\\n/g, "\n").trim();
 }
 
+function readSupabaseKey(legacyName: string, singularName: string, collectionName: string) {
+  const direct = Deno.env.get(legacyName) || Deno.env.get(singularName);
+  if (direct?.trim()) return direct.trim();
+
+  const raw = Deno.env.get(collectionName);
+  if (!raw?.trim()) return "";
+  try {
+    const parsed = JSON.parse(raw);
+    if (typeof parsed === "string") return parsed.trim();
+    if (parsed && typeof parsed === "object") {
+      const value = parsed.default || Object.values(parsed)[0];
+      return typeof value === "string" ? value.trim() : "";
+    }
+  } catch {
+    return raw.trim();
+  }
+  return "";
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders });
   if (req.method !== "POST") return respond({ error: "Method not allowed." }, 405);
@@ -32,8 +51,8 @@ Deno.serve(async (req) => {
     if (!jwt) return respond({ error: "Sign in is required." }, 401);
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
-    const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const anonKey = readSupabaseKey("SUPABASE_ANON_KEY", "SUPABASE_PUBLISHABLE_KEY", "SUPABASE_PUBLISHABLE_KEYS");
+    const serviceKey = readSupabaseKey("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEY", "SUPABASE_SECRET_KEYS");
     const appId = Deno.env.get("JAAS_APP_ID");
     const keyId = Deno.env.get("JAAS_API_KEY_ID");
     const privateKeyPem = Deno.env.get("JAAS_PRIVATE_KEY");
