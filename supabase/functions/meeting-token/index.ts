@@ -94,6 +94,7 @@ Deno.serve(async (req) => {
     }
     if (!allowed) return respond({ error: "You are not authorised to enter this meeting." }, 403);
 
+    const isCoHost = participant?.participant_role === "co_host";
     const roomSlug = meeting.provider_room_name || "iycon-" + crypto.randomUUID();
     if (meeting.provider && meeting.provider !== "jitsi") {
       return respond({ error: "This meeting uses an unsupported conferencing provider." }, 409);
@@ -123,7 +124,7 @@ Deno.serve(async (req) => {
           id: user.id,
           name: displayName,
           email: user.email || "",
-          moderator: isHost ? "true" : "false",
+          moderator: (isHost || isCoHost) ? "true" : "false",
         },
         features: {
           recording: false,
