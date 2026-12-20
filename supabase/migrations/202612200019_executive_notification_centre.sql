@@ -34,8 +34,6 @@ DROP POLICY IF EXISTS iycon_exec_announcement_read ON public.iycon_executive_ann
 CREATE POLICY iycon_exec_announcement_read ON public.iycon_executive_announcements
  FOR SELECT TO authenticated USING (
   sender_id=auth.uid()
-  OR EXISTS(SELECT 1 FROM public.iycon_executive_announcement_recipients r
-            WHERE r.announcement_id=id AND r.user_id=auth.uid())
   OR public.has_platform_role('super_admin')
   OR public.has_platform_role('president')
  );
