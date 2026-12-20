@@ -120,3 +120,25 @@
 .iy-announcement-card{position:relative;padding-right:48px}
 .iy-announcement-card>.iy-content-actions{right:12px;top:12px}
 .iy-centre-messages article>div{position:relative}
+
+
+/* Community Moments editorial moderation */
+.iy-moment-submissions,.iy-moment-review-queue{margin:22px 0;padding:18px;border:1px solid #dce5ef;border-radius:16px;background:#fff}
+.iy-moment-submissions h3,.iy-moment-review-queue h3{margin:0 0 12px;color:#142b46}
+.iy-moment-submissions article,.iy-moment-review-queue article{padding:14px 0;border-top:1px solid #e8edf3}
+.iy-moment-submissions article>div,.iy-moment-review-queue header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.iy-moment-status{display:inline-flex;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:800;text-transform:capitalize;background:#fff3d8;color:#805600}
+.iy-moment-status.approved{background:#e2f7eb;color:#17653b}
+.iy-moment-status.rejected{background:#fde8e8;color:#9c2525}
+.iy-moment-status.changes_requested{background:#e8efff;color:#284f9c}
+.iy-moment-review-queue header p{margin:4px 0;color:#64748b}
+.iy-moment-review-queue article{display:grid;grid-template-columns:minmax(120px,220px) 1fr;gap:16px}
+.iy-moment-review-queue article img,.iy-moment-review-queue article video{width:100%;max-height:190px;object-fit:cover;border-radius:10px;background:#101827}
+.iy-moment-review-queue article>div{min-width:0}
+.iy-moment-review-queue textarea{display:block;width:100%;min-height:64px;margin:10px 0;padding:10px;border:1px solid #d5deea;border-radius:9px}
+.iy-moment-review-actions{display:flex;flex-wrap:wrap;gap:8px}
+.iy-moment-review-actions button,.iy-moment-review-queue header button{border:0;border-radius:8px;padding:9px 12px;background:#12365b;color:#fff;font-weight:700}
+.iy-moment-review-actions button:nth-child(2){background:#8a6417}
+.iy-moment-review-actions button:nth-child(3){background:#a83232}
+.iy-moment-review-actions button:disabled{opacity:.5}
+@media(max-width:650px){.iy-moment-review-queue article{grid-template-columns:1fr}.iy-moment-review-queue article img,.iy-moment-review-queue article video{max-height:240px}}
