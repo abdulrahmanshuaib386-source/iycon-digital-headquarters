@@ -13,9 +13,9 @@ export default function FinanceCentre({onBack}) {
   const [campaignForm,setCampaignForm]=useState({campaign_type:"event",title:"",description:"",amount_due:"",currency:"NGN",payment_deadline:""});
   const [form,setForm]=useState({payment_purpose:"Membership dues",description:"",amount:"",payment_date:new Date().toISOString().slice(0,10),transaction_reference:"",bank_account_id:""});
   const [receipt,setReceipt]=useState(null),[accountForm,setAccountForm]=useState({account_name:"",bank_name:"",account_number:"",account_label:"Official IYCON account",payment_instructions:"",is_active:false});
-  const [notes,setNotes]=useState({}),[receiptUrls,setReceiptUrls]=useState({}),[members,setMembers]=useState([]),[manual,setManual]=useState({user_id:"",amount:"",payment_date:new Date().toISOString().slice(0,10),transaction_reference:"",payment_purpose:"Membership dues",description:""});
-  const isAdmin=roles.includes("super_admin"),isTreasurer=roles.includes("treasurer"),isFinance=roles.some(r=>FINANCE_ROLES.includes(r));
-  const canManageAccounts=isAdmin||isTreasurer,canReview=isAdmin||isTreasurer,canSeeReports=isAdmin||isTreasurer||roles.includes("financial_secretary")||roles.includes("auditor");
+  const [notes,setNotes]=useState({}),[receiptUrls,setReceiptUrls]=useState({}),[members,setMembers]=useState([]),[editingAccountId,setEditingAccountId]=useState(null),[manual,setManual]=useState({user_id:"",amount:"",payment_date:new Date().toISOString().slice(0,10),transaction_reference:"",payment_purpose:"Membership dues",description:""});
+  const isAdmin=roles.includes("super_admin"),isTreasurer=roles.includes("treasurer"),isFinancialSecretary=roles.includes("financial_secretary");
+  const canManageAccounts=isTreasurer||isFinancialSecretary,canReview=isTreasurer||isFinancialSecretary,canSeeReports=isAdmin||isTreasurer||isFinancialSecretary||roles.includes("auditor");
 
   const load=useCallback(async()=>{
     if(!supabase)return;
@@ -63,8 +63,11 @@ export default function FinanceCentre({onBack}) {
     e.preventDefault();setBusy(true);setNotice("");
     const payload={...accountForm,account_name:accountForm.account_name.trim(),bank_name:accountForm.bank_name.trim(),account_number:accountForm.account_number.trim(),created_by:user.id,updated_by:user.id};
     if(payload.is_active){const {error:disableError}=await supabase.from("iycon_bank_accounts").update({is_active:false,updated_by:user.id}).neq("id","00000000-0000-0000-0000-000000000000");if(disableError){setNotice(disableError.message);setBusy(false);return;}}
-    const {error}=await supabase.from("iycon_bank_accounts").insert(payload);
-    if(error)setNotice("Could not save account: "+error.message);else{setNotice("IYCON bank account saved.");setAccountForm({account_name:"",bank_name:"",account_number:"",account_label:"Official IYCON account",payment_instructions:"",is_active:false});await load();}
+    const query=editingAccountId
+      ?supabase.from("iycon_bank_accounts").update({...payload,created_by:undefined}).eq("id",editingAccountId)
+      :supabase.from("iycon_bank_accounts").insert(payload);
+    const {error}=await query;
+    if(error)setNotice("Could not save account: "+error.message);else{setNotice(editingAccountId?"IYCON bank account updated.":"IYCON bank account saved.");setEditingAccountId(null);setAccountForm({account_name:"",bank_name:"",account_number:"",account_label:"Official IYCON account",payment_instructions:"",is_active:false});await load();}
     setBusy(false);
   };
   const review=async(payment,status)=>{
