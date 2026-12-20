@@ -18,3 +18,6 @@
  .iy-membership-card-qr img,.iy-membership-card-qr span{width:56px;height:56px}
  .iy-membership-card-qr small{font-size:5px}
 }
+
+/* Expanded identity details printed on the official membership card */
+.iy-membership-identity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;margin:4px 0 8px}.iy-membership-identity-grid>span{display:grid;gap:2px;min-width:0}.iy-membership-identity-grid small{font-size:6px;letter-spacing:1px;color:#bcd0e2;font-weight:900}.iy-membership-identity-grid b{font-size:9px;color:#fff;overflow-wrap:anywhere;font-weight:800}@media(max-width:650px){.iy-membership-identity-grid{gap:6px 8px}.iy-membership-identity-grid b{font-size:8px}.iy-membership-card-body{gap:9px}.iy-membership-photo{width:76px;height:96px;flex-basis:76px}}
