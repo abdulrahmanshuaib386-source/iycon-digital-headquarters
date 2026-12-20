@@ -90,16 +90,18 @@ $$;
 create or replace function public.iycon_release_meeting_seat(
   p_meeting_id uuid,
   p_user_id uuid
-) returns boolean
-language sql
+ ) returns boolean
+language plpgsql
 security definer
 set search_path = public
-as $$
+as $
+begin
   update public.meeting_live_sessions
     set left_at=now()
   where meeting_id=p_meeting_id and user_id=p_user_id and left_at is null;
-  select found;
-$$;
+  return found;
+end;
+$;
 
 revoke all on function public.iycon_reserve_meeting_seat(uuid,uuid,text) from public, anon, authenticated;
 revoke all on function public.iycon_release_meeting_seat(uuid,uuid) from public, anon, authenticated;
