@@ -32,7 +32,7 @@ export default function AgoraMeetingRoom({session,minimized,onLeave,onConnection
         await client.join(session.appId,session.channel,session.token,session.uid);
         audio=await AgoraRTC.createMicrophoneAudioTrack();localAudioRef.current=audio;setAudioTrack(audio);
         const tracks=[audio];
-        if(!voice){try{video=await AgoraRTC.createCameraVideoTrack();localVideoRef.current=video;setVideoTrack(video);tracks.push(video);}catch(cameraError){setError("Camera unavailable. You can continue with microphone audio.");}}
+        if(!voice){try{video=await AgoraRTC.createCameraVideoTrack();setVideoTrack(video);tracks.push(video);}catch(cameraError){setError("Camera unavailable. You can continue with microphone audio.");}}
         await client.publish(tracks);
         if(alive){setStatus("Connected");callbacksRef.current.onConnectionChange("connected");}
       }catch(e){if(alive){const msg=e?.message||"Unable to connect to the Agora meeting.";setError(msg);setStatus("Connection error");callbacksRef.current.onConnectionChange("disconnected");callbacksRef.current.onError(msg);}}
@@ -41,7 +41,7 @@ export default function AgoraMeetingRoom({session,minimized,onLeave,onConnection
     const heartbeat=setInterval(async()=>{try{const {data,error}=await supabase.functions.invoke("meeting-token",{body:{meeting_id:session.meeting.id,action:"heartbeat"}});if(error||data?.error)throw error||new Error(data.error);}catch(e){if(alive)setError(e?.message||"Meeting connection check failed.");}},25000);
     return()=>{alive=false;clearInterval(heartbeat);try{screenTrackRef.current?.stop();screenTrackRef.current?.close();}catch{}try{audio?.stop();audio?.close();video?.stop();video?.close();}catch{}try{client?.leave();}catch{}clientRef.current=null;};
   },[session.appId,session.channel,session.token,session.uid,session.meeting.id,voice]);
-  useEffect(()=>{if(localVideoRef.current&&videoTrack)videoTrack.play(localVideoRef.current);},[videoTrack,minimized]);
+  useEffect(()=>{const el=localVideoRef.current;if(el&&videoTrack&&!minimized){try{videoTrack.play(el);}catch(e){console.warn("Local camera render:",e);}}},[videoTrack,minimized]);
   const toggleAudio=async()=>{if(!audioTrack)return;await audioTrack.setEnabled(muted);setMuted(!muted);};
   const toggleVideo=async()=>{if(!videoTrack)return;await videoTrack.setEnabled(cameraOff);setCameraOff(!cameraOff);};
   const toggleScreen=async()=>{
@@ -59,7 +59,7 @@ export default function AgoraMeetingRoom({session,minimized,onLeave,onConnection
     <header className="iylys-topbar"><div className="iylys-brand"><span className="iylys-mark">I</span><div><b>iycon</b><small>IYCON MEETING SPACE · AGORA</small></div></div><div className="iylys-meeting-title"><b>{session.meeting.title}</b><span><i className={status==="Connected"?"":"iylys-status-pending"}/>{status} · {clock} · {remoteUsers.length+1}/25</span></div><div className="iylys-window-actions"><button className="iylys-focus-button" onClick={onMaximize}>⛶ Full screen</button><button className="iylys-window-button" onClick={onMinimize}>—</button><button className="iylys-exit-button" onClick={leave}>Leave meeting</button></div></header>
     {error&&<div className="iylys-agora-error">{error}<button onClick={()=>setError("")}>Dismiss</button></div>}
     <main className="iylys-agora-stage">
-      {!voice&&<div className="iylys-agora-tile iylys-agora-local"><div ref={el=>{if(el&&videoTrack&&!minimized)videoTrack.play(el);}} className="iylys-agora-video"/>{(!videoTrack||cameraOff)&&<div className="iylys-agora-avatar">You</div>}<b>You</b></div>}
+      {!voice&&<div className="iylys-agora-tile iylys-agora-local"><div ref={el=>{localVideoRef.current=el;if(el&&videoTrack&&!minimized){try{videoTrack.play(el);}catch(e){console.warn("Local camera render:",e);}}}} className="iylys-agora-video"/>{(!videoTrack||cameraOff)&&<div className="iylys-agora-avatar">You</div>}<b>You</b></div>}
       {voice&&<div className="iylys-agora-voice"><div className="iylys-agora-orbit">I</div><h2>{session.meeting.title}</h2><p>Secure IYCON voice meeting</p></div>}
       {remoteUsers.map(user=><div className="iylys-agora-tile" key={user.uid}>{user.videoTrack?<div className="iylys-agora-video" ref={el=>{if(el)user.videoTrack.play(el);}}/>:<div className="iylys-agora-avatar">{String(user.uid).slice(-4)}</div>}<b>Participant {user.uid}</b></div>)}
       {remoteUsers.length===0&&<div className="iylys-agora-waiting">You are connected. Waiting for other participants to join…</div>}
