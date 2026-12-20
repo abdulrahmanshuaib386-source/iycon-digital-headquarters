@@ -131,7 +131,7 @@ function CommunityHome({onNavigate,onOpenProfile}) {
   return <section className="iy-homepage iy2-home">
     <div className="iy2-welcome"><div><span className="iy2-kicker">IWO YOUTH COMMUNITY OF NIGERIA</span><h1>One Community.<br/><em>One Vision.</em></h1><p>Your community, your voice, your shared future.</p><div className="iy2-welcome-actions"><button onClick={()=>onNavigate("Member Directory")}>Discover members</button><button onClick={()=>onNavigate("Events")}>Explore events</button></div></div><div className="iy2-welcome-seal">IYCON<span>ONE COMMUNITY<br/>ONE VISION</span></div></div>
     <section className="iy2-section"><div className="iy2-section-head"><div><span>THE HEART OF IYCON</span><h2>Community Highlights</h2><p>People, programmes and moments shaping our community.</p></div><b className="iy2-featured-tag">✦ Featured</b></div><div className="iy2-highlight-grid">
-      {highlight("Face of the Week","COMMUNITY SPOTLIGHT",faceOfWeek?.display_name||"Celebrating our people",faceOfWeek?.photoUrl||"", "Member Directory","✦")}
+      {highlight("Face of the Week","COMMUNITY SPOTLIGHT",faceOfWeek?.display_name||"Celebrating our people",faceOfWeek?.photoUrl||"", "Face of the Week","✦")}
       {highlight("Upcoming Events","WHAT'S NEXT",upcoming[0]?.title||"See what's coming up","", "Events","▦")}
       {highlight("Ongoing Activities","IN ACTION",ongoing[0]?.title||"Community programmes","", "Events","◉")}
       {highlight("Recent Events","OUR MOMENTS",recent[0]?.title||"Explore recent programmes","", "Events","▣")}
@@ -155,7 +155,7 @@ function App() {
     if (!slug) return "Community";
     const value = decodeURIComponent(slug).replace(/-/g, " ").toLowerCase();
     if (value === "home") return "Community";
-    const routes = ["Community", "Events", "Projects", "IYCON AI", "Iwo Anthem", "Meet the Executives", "Communication Centre", "Meeting Register", "Meeting Centre", "Executive Connect", "Executive Headquarters", "Executive Offices", "Member Directory", "My Profile", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support", "Sign In", "Register", "Forgot Password", "Notifications", "Heritage Review Desk", "Administration Centre", "Software & Development Office"];
+    const routes = ["Community", "Events", "Projects", "IYCON AI", "Iwo Anthem", "Face of the Week", "Meet the Executives", "Communication Centre", "Meeting Register", "Meeting Centre", "Executive Connect", "Executive Headquarters", "Executive Offices", "Member Directory", "My Profile", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support", "Sign In", "Register", "Forgot Password", "Notifications", "Heritage Review Desk", "Administration Centre", "Software & Development Office"];
     return routes.find(item => item.toLowerCase() === value) || "Community";
   };
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -299,6 +299,7 @@ function App() {
     </aside>
     {active === "Events" && <main className="dashboard"><EventsCentre onBack={() => select("Community")} /></main>}
     {active === "Iwo Anthem" && <main className="dashboard"><IwoAnthem onBack={() => select("Community")} /></main>}
+    {active === "Face of the Week" && <main className="dashboard iy-face-fullscreen-page"><FaceOfWeek onBack={() => select("Community")} /></main>}
     {active === "Meet the Executives" && <main className="dashboard"><MeetTheExecutives onBack={() => select("Community")} /></main>}
     {active === "IYCON AI" && <main className="dashboard iycon-ai-page"><IYCONAI onBack={() => select("Community")} /></main>}
     {active === "Cultural Heritage" && <main className="dashboard heritage-centre-page"><CulturalHeritage onBack={() => select("Community")} /></main>}
