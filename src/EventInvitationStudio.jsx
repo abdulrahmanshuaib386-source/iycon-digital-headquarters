@@ -27,7 +27,7 @@ export default function EventInvitationStudio({onBack}){
   function drawText(){
    c.textAlign="center";c.fillStyle="#fff";c.strokeStyle="rgba(255,255,255,.35)";c.lineWidth=2;c.strokeRect(54,54,w-108,h-108);
    c.fillStyle=t.accent;c.font="bold 28px Georgia";c.fillText("IYCON",w/2,145);
-   c.fillStyle="#fff";c.font="bold 19px Arial";c.fillText("IWO YOUTH COMMUNITY OF NIGERIA",w/2,184);
+   c.fillStyle="#fff";c.font="bold 19px Arial";c.fillText("IWO YOUTH COMMUNITY OF NIGERIA",w/2,184);\n   c.fillStyle=t.accent;c.font="italic 18px Georgia";c.fillText(form.organiser||"IYCON",w/2,220);
    c.fillStyle=t.accent;c.font="bold 23px Arial";c.fillText(t.eyebrow,w/2,300);
    c.fillStyle="#fff";c.font="bold 62px Georgia";let titleLines=wrap(c,form.title||"YOUR EVENT TITLE",850);titleLines.slice(0,3).forEach((line,i)=>c.fillText(line,w/2,430+i*78));
    c.fillStyle=t.accent;c.fillRect(390,690,300,4);
