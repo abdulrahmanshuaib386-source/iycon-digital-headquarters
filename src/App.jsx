@@ -369,7 +369,7 @@ function App() {
     {active === "Communication Centre" && <main className="dashboard chatrooms-centre-page"><ChatRooms openDirectUserId={pendingDirectUserId} onDirectOpened={()=>setPendingDirectUserId(null)} onBack={() => select("Community")} onOpenMeetingCentre={() => select("Meeting Centre")} onOpenAI={() => select("IYCON AI")} onOpenProfile={(id) => { setProfileUserId(id); select("Member Profile"); }} /></main>}
     {active === "Executives" && <main className="dashboard executive-directory-page"><ExecutiveDirectory onNavigate={select} onBack={() => select("Community")} /></main>}
     {active === "Executive Headquarters" && <main className="dashboard executive-centre-page"><ExecutiveHeadquarters onBack={() => select("Community")} /></main>}
-    {active === "Executive Offices" && <main className="dashboard executive-offices-page"><ExecutiveOffices onBack={() => select("Community")} /></main>}
+    {active === "Executive Offices" && <main className="dashboard executive-offices-page"><ExecutiveOffices onBack={() => select("Executives")} /></main>}
     {active === "Executive Register" && <main className="dashboard executive-register-page"><ExecutiveRegister onBack={() => select("Community")} /></main>}
     {active === "Executive Notification Centre" && <main className="dashboard executive-notifications-page"><ExecutiveNotifications onBack={() => select("Community")} /></main>}
     {active === "Executive Connect" && <main className="dashboard executive-connect-page"><ExecutiveConnect onBack={() => select("Community")} /></main>}
