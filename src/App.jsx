@@ -202,6 +202,7 @@ function App() {
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [unreadMessages, setUnreadMessages] = useState(0);
+  const [financeInitialTab, setFinanceInitialTab] = useState("submit");
 
   useEffect(() => {
     if (!supabase) {
@@ -363,13 +364,13 @@ function App() {
     {active === "Constitution & Governance" && <main className="dashboard constitution-centre-page"><ConstitutionCentre onBack={() => select("Community")} /></main>}
     {active === "Meeting Register" && <main className="dashboard meeting-register-page"><MeetingRegister onBack={() => select("Community")} /></main>}
     <main className="dashboard meeting-centre-page iy-meeting-global-host"><MeetingCentre active={active === "Meeting Centre"} onBack={() => select("Community")} /></main>
-    {active === "Finance" && <main className="dashboard finance-centre-page"><FinanceCentre onBack={() => select("Community")} /></main>}
+    {active === "Finance" && <main className="dashboard finance-centre-page"><FinanceCentre initialTab={financeInitialTab} onBack={() => {setFinanceInitialTab("submit");select("Community");}} /></main>}
     {active === "Create Post" && <main className="dashboard"><CommunityPostComposer onBack={()=>select("Community")} onPublished={()=>select("Community")} /></main>}
     {active === "Community" && <main className="dashboard"><CommunityHome unreadMessages={unreadMessages} onNavigate={select} onOpenProfile={(id) => { setProfileUserId(id); select("Member Profile"); }} onMessageMember={(id)=>{if(id){setPendingDirectUserId(id);select("Communication Centre");}}} /></main>}
     {active === "Communication Centre" && <main className="dashboard chatrooms-centre-page"><ChatRooms openDirectUserId={pendingDirectUserId} onDirectOpened={()=>setPendingDirectUserId(null)} onBack={() => select("Community")} onOpenMeetingCentre={() => select("Meeting Centre")} onOpenAI={() => select("IYCON AI")} onOpenProfile={(id) => { setProfileUserId(id); select("Member Profile"); }} /></main>}
     {active === "Executives" && <main className="dashboard executive-directory-page"><ExecutiveDirectory onNavigate={select} onBack={() => select("Community")} /></main>}
     {active === "Executive Headquarters" && <main className="dashboard executive-centre-page"><ExecutiveHeadquarters onBack={() => select("Community")} /></main>}
-    {active === "Executive Offices" && <main className="dashboard executive-offices-page"><ExecutiveOffices onBack={() => select("Executives")} /></main>}
+    {active === "Executive Offices" && <main className="dashboard executive-offices-page"><ExecutiveOffices onBack={() => select("Executives")} onOpenReceiptGenerator={() => {setFinanceInitialTab("receipts");select("Finance");}} /></main>}
     {active === "Executive Register" && <main className="dashboard executive-register-page"><ExecutiveRegister onBack={() => select("Community")} /></main>}
     {active === "Executive Notification Centre" && <main className="dashboard executive-notifications-page"><ExecutiveNotifications onBack={() => select("Community")} /></main>}
     {active === "Executive Connect" && <main className="dashboard executive-connect-page"><ExecutiveConnect onBack={() => select("Community")} /></main>}
