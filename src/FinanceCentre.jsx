@@ -6,11 +6,11 @@ const FINANCE_ROLES = ["super_admin","treasurer","financial_secretary","auditor"
 const money = value => new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:2}).format(Number(value||0));
 const label = value => ({pending:"Pending",paid:"Paid",rejected:"Rejected",clarification_required:"Clarification required"}[value]||value);
 
-export default function FinanceCentre({onBack}) {
+export default function FinanceCentre({onBack,initialTab="submit"}) {
   const [user,setUser]=useState(null),[roles,setRoles]=useState([]);
   const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[notice,setNotice]=useState("");
   const [monthlyStatements,setMonthlyStatements]=useState([]),[annualStatements,setAnnualStatements]=useState([]),[reportYear,setReportYear]=useState(String(new Date().getFullYear())),[reportCurrency,setReportCurrency]=useState("ALL");
-  const [tab,setTab]=useState("submit"),[accounts,setAccounts]=useState([]),[payments,setPayments]=useState([]),[campaigns,setCampaigns]=useState([]),[obligations,setObligations]=useState([]),[officialReceipts,setOfficialReceipts]=useState([]),[expenses,setExpenses]=useState([]),[expenseForm,setExpenseForm]=useState({title:"",description:"",category:"General",amount:"",expense_date:new Date().toISOString().slice(0,10),payee:"",payment_reference:""});
+  const [tab,setTab]=useState(initialTab),[accounts,setAccounts]=useState([]),[payments,setPayments]=useState([]),[campaigns,setCampaigns]=useState([]),[obligations,setObligations]=useState([]),[officialReceipts,setOfficialReceipts]=useState([]),[expenses,setExpenses]=useState([]),[expenseForm,setExpenseForm]=useState({title:"",description:"",category:"General",amount:"",expense_date:new Date().toISOString().slice(0,10),payee:"",payment_reference:""});
   const [campaignForm,setCampaignForm]=useState({campaign_type:"event",title:"",description:"",amount_due:"",currency:"NGN",payment_deadline:""});
   const [form,setForm]=useState({payment_purpose:"Membership dues",description:"",amount:"",payment_date:new Date().toISOString().slice(0,10),transaction_reference:"",bank_account_id:""});
   const [receipt,setReceipt]=useState(null),[accountForm,setAccountForm]=useState({account_name:"",bank_name:"",account_number:"",account_label:"Official IYCON account",payment_instructions:"",is_active:false});
@@ -46,6 +46,7 @@ export default function FinanceCentre({onBack}) {
     setLoading(false);
   },[]);
   useEffect(()=>{load();},[load]);
+  useEffect(()=>{if(initialTab)setTab(initialTab);},[initialTab]);
   useEffect(()=>{if(!accounts.length)return;setForm(old=>({...old,bank_account_id:old.bank_account_id||accounts.find(a=>a.is_active)?.id||""}));},[accounts]);
   const activeAccounts=accounts.filter(a=>a.is_active);
   const refresh=async()=>{await load();};
