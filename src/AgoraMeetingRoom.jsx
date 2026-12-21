@@ -7,7 +7,7 @@ export default function AgoraMeetingRoom({session,minimized,onLeave,onConnection
   const clientRef=useRef(null), localAudioRef=useRef(null), localVideoRef=useRef(null), screenTrackRef=useRef(null);
   const [remoteUsers,setRemoteUsers]=useState([]);
   const [audioTrack,setAudioTrack]=useState(null),[videoTrack,setVideoTrack]=useState(null);
-  const [muted,setMuted]=useState(false),[cameraOff,setCameraOff]=useState(session.modality==="voice");
+  const [muted,setMuted]=useState(false),[cameraOff,setCameraOff]=useState(session.modality==="voice"),[cameraStarting,setCameraStarting]=useState(false);
   const [sharing,setSharing]=useState(false),[controlsOpen,setControlsOpen]=useState(true),[panel,setPanel]=useState("none");
   const [status,setStatus]=useState("Connecting"),[elapsed,setElapsed]=useState(0),[error,setError]=useState("");
   const callbacksRef=useRef({onConnectionChange,onError});
@@ -43,7 +43,32 @@ export default function AgoraMeetingRoom({session,minimized,onLeave,onConnection
   },[session.appId,session.channel,session.token,session.uid,session.meeting.id,voice]);
   useEffect(()=>{const el=localVideoRef.current;if(el&&videoTrack&&!minimized){try{videoTrack.play(el);}catch(e){console.warn("Local camera render:",e);}}},[videoTrack,minimized]);
   const toggleAudio=async()=>{if(!audioTrack)return;await audioTrack.setEnabled(muted);setMuted(!muted);};
-  const toggleVideo=async()=>{if(!videoTrack)return;await videoTrack.setEnabled(cameraOff);setCameraOff(!cameraOff);};
+  const toggleVideo=async()=>{
+    if(cameraStarting)return;
+    if(!videoTrack){
+      setCameraStarting(true);
+      try{
+        const track=await AgoraRTC.createCameraVideoTrack({encoderConfig:"720p_1"});
+        if(!clientRef.current)throw new Error("The meeting connection is not ready. Please try again.");
+        await clientRef.current.publish(track);
+        videoTrack?.stop();
+        setVideoTrack(track);
+        setCameraOff(false);
+        setError("");
+      }catch(e){
+        const name=e?.name||"";
+        const detail=name==="NotAllowedError"||name==="PermissionDeniedError"
+          ?"Camera permission was denied. Allow camera access for your browser in Android Settings, then tap Camera on again."
+          :name==="NotFoundError"||name==="DevicesNotFoundError"
+          ?"No camera was detected on this device."
+          :e?.message||"The camera could not start. Check browser camera permission and try again.";
+        setError(detail);
+      }finally{setCameraStarting(false);}
+      return;
+    }
+    try{await videoTrack.setEnabled(cameraOff);setCameraOff(!cameraOff);}
+    catch(e){setError(e?.message||"Unable to change camera state.");}
+  };
   const toggleScreen=async()=>{
     const client=clientRef.current;if(!client)return;
     try{
@@ -66,7 +91,7 @@ export default function AgoraMeetingRoom({session,minimized,onLeave,onConnection
     </main>
     {!minimized&&<section className={"iylys-control-drawer"+(controlsOpen?" is-open":" is-closed")}><button className="iylys-drawer-handle" onClick={()=>setControlsOpen(x=>!x)}><span className="iylys-drawer-grip"/><b>{controlsOpen?"Hide call controls":"Call controls"}</b><span>{controlsOpen?"⌄":"⌃"}</span></button><div className="iylys-drawer-buttons">
       <button className={muted?"is-off":""} onClick={toggleAudio}><span>{muted?"🔇":"🎙"}</span><small>{muted?"Unmute":"Mute"}</small></button>
-      {!voice&&<button className={cameraOff?"is-off":""} onClick={toggleVideo}><span>📷</span><small>{cameraOff?"Camera on":"Camera off"}</small></button>}
+      {!voice&&<button className={cameraOff||!videoTrack?"is-off":""} onClick={toggleVideo} disabled={cameraStarting}><span>📷</span><small>{cameraStarting?"Starting…":!videoTrack?"Enable camera":cameraOff?"Camera on":"Camera off"}</small></button>}
       {!voice&&<button className={sharing?"is-active":""} onClick={toggleScreen}><span>▣</span><small>{sharing?"Stop share":"Share screen"}</small></button>}
       <button onClick={()=>setPanel(panel==="people"?"none":"people")}><span>👥</span><small>People ({remoteUsers.length+1})</small></button>
       <button onClick={()=>setPanel(panel==="details"?"none":"details")}><span>ⓘ</span><small>Meeting info</small></button>
