@@ -3,6 +3,19 @@ import AgoraRTC from "agora-rtc-sdk-ng";
 import { supabase } from "./auth/AuthContext.jsx";
 import "./MeetingCentre.css";
 
+function cameraErrorMessage(e) {
+  const name=e?.name||"";
+  if(name==="NotAllowedError"||name==="PermissionDeniedError"||name==="SecurityError")
+    return "Camera permission is blocked. Allow Camera for the browser you are using (Chrome) in Android Settings, reload IYCON, then try Enable camera again.";
+  if(name==="NotFoundError"||name==="DevicesNotFoundError")
+    return "No camera was detected. Check that your phone has a working camera.";
+  if(name==="NotReadableError"||name==="TrackStartError"||name==="AbortError")
+    return "The camera is busy or could not start. Close other apps using the camera, then try Enable camera again.";
+  if(name==="OverconstrainedError")
+    return "The camera does not support the requested video settings. Try again or use another camera.";
+  return "Camera could not start"+(name?" ("+name+")":"")+". Check browser camera permission and device availability, then try again.";
+}
+
 export default function AgoraMeetingRoom({session,minimized,onLeave,onConnectionChange,onError,onMaximize,onMinimize}) {
   const clientRef=useRef(null), localAudioRef=useRef(null), localVideoRef=useRef(null), screenTrackRef=useRef(null);
   const [remoteUsers,setRemoteUsers]=useState([]);
@@ -32,7 +45,7 @@ export default function AgoraMeetingRoom({session,minimized,onLeave,onConnection
         await client.join(session.appId,session.channel,session.token,session.uid);
         audio=await AgoraRTC.createMicrophoneAudioTrack();localAudioRef.current=audio;setAudioTrack(audio);
         const tracks=[audio];
-        if(!voice){try{video=await AgoraRTC.createCameraVideoTrack();setVideoTrack(video);tracks.push(video);}catch(cameraError){setError("Camera unavailable. You can continue with microphone audio.");}}
+        if(!voice){try{video=await AgoraRTC.createCameraVideoTrack({encoderConfig:"720p_1"});setVideoTrack(video);tracks.push(video);}catch(cameraError){console.warn("IYCON camera startup failed:",cameraError);setError(cameraErrorMessage(cameraError));}}
         await client.publish(tracks);
         if(alive){setStatus("Connected");callbacksRef.current.onConnectionChange("connected");}
       }catch(e){if(alive){const msg=e?.message||"Unable to connect to the Agora meeting.";setError(msg);setStatus("Connection error");callbacksRef.current.onConnectionChange("disconnected");callbacksRef.current.onError(msg);}}
