@@ -391,13 +391,11 @@ export default function ExecutiveOffices({ onBack }) {
     {repository.president && <div className="iy-presidential-control-panel"><div><span>LEADERSHIP CONTINUITY</span><b>{repository.actingAccessActive ? "Temporary acting access is active" : "Presidential Control is active"}</b><small>VP access is temporary and limited to the President’s Office.</small></div><button type="button" onClick={handleResumeControl} disabled={continuityBusy}>{continuityBusy ? "Restoring…" : "↺ Resume Presidential Control"}</button></div>}
 
     {!selected ? <>
-      <div className="iy-office-metrics">
-        <article><small>ACCESSIBLE OFFICES</small><b>{offices.length}</b><span>{repository.executiveOversight?"All 14 executive offices":"Offices assigned to your account"}</span></article>
-        <article><small>ACTIVE APPOINTMENTS</small><b>{offices.filter(o=>o.holder).length}</b><span>Confirmed appointment records</span></article>
-        <article><small>YOUR ACCESS</small><b>{repository.executiveOversight?(repository.president && !repository.superAdmin?"PRESIDENT":"SUPER ADMIN"):"OFFICE MEMBER"}</b><span>Verified through database permissions</span></article>
-        <article><small>WORKSPACE MODULES</small><b>08</b><span>Available within each office</span></article>
+      <div className="iy-office-list-intro">
+        <span className="iy-office-eyebrow">IYCON • OFFICIAL EXECUTIVE DIRECTORY</span>
+        <h2>Executive Offices</h2>
+        <p>Select an appointed office to open its individual workspace. Each office's records and permissions remain separate.</p>
       </div>
-      {repository.executiveOversight && <><ExecutiveIntelligenceCentre offices={offices} intelligence={intelligence} loading={intelligenceLoading} onRefresh={() => loadExecutiveIntelligence(repository.offices)} /><ExecutiveAccountabilityCentre offices={offices} /><ExecutiveDecisionCentre offices={offices} /><AppointmentManagementCentre offices={offices} /><ExecutiveReportsOverview /></>}
       <div className="iy-office-toolbar">
         <label className="iy-office-search">⌕ <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search offices or responsibilities"/></label>
         <select value={group} onChange={e=>setGroup(e.target.value)} aria-label="Filter offices">{groups.map(g=><option key={g}>{g}</option>)}</select>
