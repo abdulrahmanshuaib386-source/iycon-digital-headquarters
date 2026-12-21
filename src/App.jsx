@@ -34,6 +34,7 @@ import NotificationCentre from "./NotificationCentre.jsx";
 import EventsCentre from "./EventsCentre.jsx";
 import EventInvitationStudio from "./EventInvitationStudio.jsx";
 import DesignGraphicsCentre from "./DesignGraphicsCentre.jsx";
+import PublicationApprovalCentre from "./PublicationApprovalCentre.jsx";
 import FaceOfWeek from "./FaceOfWeek.jsx";
 import IYCONPublicLibrary from "./IYCONPublicLibrary.jsx";
 import IwoAnthem from "./IwoAnthem.jsx";
@@ -44,7 +45,7 @@ import "./auth/auth.css";
 const palaceImage = "https://upload.wikimedia.org/wikipedia/commons/b/b4/King%27s_palace_in_Iwo.jpg";
 const commissioningImage = "/images/iycon-development-illustration.svg";
 const primaryLinks = [{label:"Community",route:"Community",icon:"users2"},{label:"Communication Centre",route:"Communication Centre",icon:"message"},{label:"Meeting Centre",route:"Meeting Centre",icon:"calendar"},{label:"Cultural Heritage",route:"Cultural Heritage",icon:"landmark"},{label:"Events",route:"Events",icon:"calendar"},{label:"IYCON AI",route:"IYCON AI",icon:"zap"}];
-const secondaryLinks = ["IYCON AI", "Communication Centre", "Events", "Event Invitation Studio", "Meeting Register", "Meeting Centre", "Executives", "Member Directory", "My Profile", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Documents", "Reports", "Settings", "Help & Support", "Heritage Review Desk", "Administration Centre", "Software & Development Office", "Simulation & Inspection Centre", "Super Admin Inspection", "SDO Technical Inspection"];
+const secondaryLinks = ["IYCON AI", "Communication Centre", "Events", "Event Invitation Studio", "Meeting Register", "Meeting Centre", "Executives", "Member Directory", "My Profile", "Finance", "IYCON Voice", "Cultural Heritage", "Constitution & Governance", "Design & Graphics", "Publication Approval Centre", "Documents", "Reports", "Settings", "Help & Support", "Heritage Review Desk", "Administration Centre", "Software & Development Office", "Simulation & Inspection Centre", "Super Admin Inspection", "SDO Technical Inspection"];
 
 function Icon({ name, size = 20 }) {
   const paths = {
@@ -354,6 +355,7 @@ function App() {
     {active === "Events" && <main className="dashboard"><EventsCentre onBack={() => select("Community")} /></main>}
     {active === "Event Invitation Studio" && <main className="dashboard"><EventInvitationStudio onBack={() => select("Community")} /></main>}
     {active === "Design & Graphics" && <main className="dashboard"><DesignGraphicsCentre onBack={() => select("Community")} /></main>}
+     {active === "Publication Approval Centre" && <main className="dashboard"><PublicationApprovalCentre onBack={() => select("Community")} /></main>}
     {active === "Iwo Anthem" && <main className="dashboard"><IwoAnthem onBack={() => select("Community")} /></main>}
     {active === "Face of the Week" && <main className="dashboard iy-face-fullscreen-page"><FaceOfWeek onBack={() => select("Community")} /></main>}
     {active === "Meet the Executives" && <main className="dashboard"><MeetTheExecutives onBack={() => select("Community")} /></main>}
