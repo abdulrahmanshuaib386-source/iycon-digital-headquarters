@@ -28,7 +28,7 @@ const TOOLKIT = {
   "General Secretary":["Incoming correspondence","Outgoing letter","Meeting minutes","Resolution register"],
   "Assistant General Secretary":["Draft minutes","Records checklist","Correspondence follow-up","Document index"],
   "Financial Secretary":["Contribution schedule","Member payment query","Financial statement","Reconciliation note"],
-  "Treasurer":["Receipt register","Payment voucher","Cashbook entry","Bank reconciliation"],
+  "Treasurer":["Receipt Generator","Receipt register","Payment voucher","Cashbook entry","Bank reconciliation"],
   "Public Relations Officer":["Official announcement","Press statement","Media enquiry","Stakeholder response"],
   "Director of Media & Publicity":["Media plan","Publication brief","Photo/video assignment","Campaign report"],
   "Director of Welfare":["Welfare intake checklist","Case follow-up","Assistance assessment","Confidential referral"],
@@ -154,7 +154,7 @@ function OfficePerformanceDashboard({ records, office }) {
   </div>;
 }
 
-export default function ExecutiveOffices({ onBack }) {
+export default function ExecutiveOffices({ onBack, onOpenReceiptGenerator }) {
   const [repository,setRepository] = useState({ user:null, superAdmin:false, president:false, executiveOversight:false, offices:[], memberships:[], appointments:[] });
   const [selected,setSelected] = useState(null);
   const [activeModule,setActiveModule] = useState("Overview");
@@ -413,7 +413,7 @@ export default function ExecutiveOffices({ onBack }) {
     </> : <>
       <button className="iy-office-back" onClick={()=>{setSelected(null);refreshRepository();}}>← All accessible offices</button>
       <div className="iy-office-workspace-head"><div><span className="iy-office-eyebrow">{(selected.office_key||"").replaceAll("_"," ").toUpperCase()} • LIVE WORKSPACE</span><h2>{selected.office_name}</h2><p>{selected.description}</p></div><span className="iy-office-live-tag">DATABASE CONNECTED</span></div>
-      <div className="iy-office-special-banner"><b>Office mandate</b><span>{selected.responsibilities || selected.description || "Responsibilities will be maintained by the authorised office leadership."}</span><div>{officeTools.map(t=><button key={t} onClick={()=>{setActiveModule(t.toLowerCase().includes("letter")||t.toLowerCase().includes("statement")?"Correspondence":t.toLowerCase().includes("report")||t.toLowerCase().includes("memo")?"Documents & Reports":"Tasks & Assignments");setEntry(x=>({...x,title:t}));}}>{t}</button>)}</div></div>
+      <div className="iy-office-special-banner"><b>Office mandate</b><span>{selected.responsibilities || selected.description || "Responsibilities will be maintained by the authorised office leadership."}</span><div>{officeTools.map(t=><button key={t} onClick={()=>{if(t==="Receipt Generator" && selected.office_name==="Treasurer" && onOpenReceiptGenerator){onOpenReceiptGenerator();return;}setActiveModule(t.toLowerCase().includes("letter")||t.toLowerCase().includes("statement")?"Correspondence":t.toLowerCase().includes("report")||t.toLowerCase().includes("memo")?"Documents & Reports":"Tasks & Assignments");setEntry(x=>({...x,title:t}));}}>{t==="Receipt Generator"?"🧾 ":""}{t}</button>)}</div></div>
       <div className="iy-office-workspace">
         <nav className="iy-office-nav" aria-label="Office workspace sections">{MODULES.map(([name,icon,desc])=><button key={name} className={activeModule===name?"active":""} onClick={()=>setActiveModule(name)}><span>{icon}</span><b>{name}</b><small>{desc}</small></button>)}</nav>
         <main className="iy-office-content">
