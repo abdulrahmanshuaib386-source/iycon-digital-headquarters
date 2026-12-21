@@ -19,7 +19,7 @@ const themes=[
  {id:"celebration",name:"Celebration",bg:"#164d78",accent:"#ffe6b0"}
 ];
 const initial={title:"",category:"poster",headline:"",message:"",date:"",venue:"",contact:"",template:"executive"};
-const wrap=(ctx,value,max)=>{const lines=[];let line="";for(const word of String(value||"").split(/\\s+/)){const test=line?line+" "+word:word;if(ctx.measureText(test).width>max&&line){lines.push(line);line=word;}else line=test;}if(line)lines.push(line);return lines;};
+const wrap=(ctx,value,max)=>{const lines=[];let line="";for(const word of String(value||"").split(/\s+/)){const test=line?line+" "+word:word;if(ctx.measureText(test).width>max&&line){lines.push(line);line=word;}else line=test;}if(line)lines.push(line);return lines;};
 
 export default function DesignGraphicsCentre({onBack}){
  const [form,setForm]=useState(initial),[items,setItems]=useState([]),[tab,setTab]=useState("home"),[user,setUser]=useState(null),[canApprove,setCanApprove]=useState(false),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[notice,setNotice]=useState(""),[error,setError]=useState(""),[editing,setEditing]=useState(null),[background,setBackground]=useState("");
