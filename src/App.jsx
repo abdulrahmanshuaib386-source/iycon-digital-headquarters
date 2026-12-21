@@ -33,6 +33,7 @@ import SettingsCentre from "./SettingsCentre.jsx";
 import NotificationCentre from "./NotificationCentre.jsx";
 import EventsCentre from "./EventsCentre.jsx";
 import EventInvitationStudio from "./EventInvitationStudio.jsx";
+import DesignGraphicsCentre from "./DesignGraphicsCentre.jsx";
 import FaceOfWeek from "./FaceOfWeek.jsx";
 import IYCONPublicLibrary from "./IYCONPublicLibrary.jsx";
 import IwoAnthem from "./IwoAnthem.jsx";
@@ -352,6 +353,7 @@ function App() {
     </aside>
     {active === "Events" && <main className="dashboard"><EventsCentre onBack={() => select("Community")} /></main>}
     {active === "Event Invitation Studio" && <main className="dashboard"><EventInvitationStudio onBack={() => select("Community")} /></main>}
+    {active === "Design & Graphics" && <main className="dashboard"><DesignGraphicsCentre onBack={() => select("Community")} /></main>}
     {active === "Iwo Anthem" && <main className="dashboard"><IwoAnthem onBack={() => select("Community")} /></main>}
     {active === "Face of the Week" && <main className="dashboard iy-face-fullscreen-page"><FaceOfWeek onBack={() => select("Community")} /></main>}
     {active === "Meet the Executives" && <main className="dashboard"><MeetTheExecutives onBack={() => select("Community")} /></main>}
@@ -385,7 +387,7 @@ function App() {
     {active === "Documents" && <main className="dashboard member-services-page"><IYCONPublicLibrary onBack={() => select("Community")} /></main>}
     {active === "Settings" && <main className="dashboard settings-centre-page"><SettingsCentre onBack={() => select("Community")} onNavigate={select} /></main>}
     {active === "Notifications" && <main className="dashboard"><NotificationCentre onBack={() => select("Community")} onOpenChat={() => select("Communication Centre")} /></main>}
-    {["Reports","Help & Support","IYCON Voice","Design & Graphics"].includes(active) && <main className="dashboard member-services-page"><MemberServices page={active} onBack={() => select("Community")} onNavigate={select} /></main>}
+    {["Reports","Help & Support","IYCON Voice"].includes(active) && <main className="dashboard member-services-page"><MemberServices page={active} onBack={() => select("Community")} onNavigate={select} /></main>}
     {active !== "IYCON AI" && <button type="button" className="iycon-floating-ai" onClick={() => select("IYCON AI")} aria-label="Open IYCON AI"><span className="iycon-floating-ai-icon">✦</span><span className="iycon-floating-ai-copy"><b>IYCON AI</b><small>Ask your community assistant</small></span></button>}
     {active !== "Community" && active !== "Communication Centre" && <footer className="dashboard-footer"><span className="footer-brand"><span className="footer-brand-icon"><Icon name="landmark" size={18}/></span><span>© {new Date().getFullYear()} Iwo Youth Community of Nigeria (IYCON)</span></span><span className="footer-motto">One Community. One Vision. One Organised Future.</span><button className="footer-help-button" onClick={() => select("Help & Support")}><span className="footer-help-icon"><Icon name="message" size={15}/></span>Help &amp; Support</button></footer>}
     {active !== "Community" && active !== "Communication Centre" && <nav className="mobile-bottom-nav">{[["Community","users2"],["Events","calendar"],["Projects","folder"]].map(([label,icon],index)=><button key={label} onClick={()=>select(label)} className={active===label?"current":""}><span className={`mobile-nav-icon mobile-nav-icon-${index}`}><Icon name={icon} size={18}/></span>{label}</button>)}<button onClick={()=>setDrawerOpen(true)}><span className="mobile-nav-icon mobile-nav-icon-menu"><Icon name="menu" size={18}/></span>Menu</button></nav>}
